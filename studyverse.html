@@ -1,0 +1,3002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STUDYVERSE 2.0 — Handcrafted Learning Platform & Admin Studio</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter for clean readability + Patrick Hand for handcrafted notebook accents -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F7F5EF',
+            'paper-deep': '#EDE9DD',
+            navy: '#172554',
+            'pencil-blue': '#5577B8',
+            'soft-purple': '#A78BFA',
+            ink: '#1E293B',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            hand: ['"Patrick Hand"', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+       STUDYVERSE 2.0 — HANDCRAFTED NOTEBOOK DESIGN SYSTEM
+       Colors: Paper #F7F5EF | Navy #172554 | Pencil Blue #5577B8 | Purple #A78BFA | Ink #1E293B
+       ========================================================================= */
+    :root {
+      --paper: #F7F5EF;
+      --paper-deep: #EDE9DD;
+      --navy: #172554;
+      --pencil-blue: #5577B8;
+      --soft-purple: #A78BFA;
+      --ink: #1E293B;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, sans-serif;
+      background-image: radial-gradient(rgba(85, 119, 184, 0.16) 1px, transparent 1px);
+      background-size: 22px 22px;
+      overflow-x: hidden;
+    }
+
+    /* Ruled notebook lines for description & reading blocks */
+    .ruled-paper {
+      background-color: #FCFBF8;
+      background-image: linear-gradient(to bottom, transparent 31px, rgba(85, 119, 184, 0.14) 32px);
+      background-size: 100% 32px;
+      line-height: 32px;
+    }
+
+    /* Hand-drawn sketch card with offset ink shadow */
+    .sketch-card {
+      background-color: #FCFBF8;
+      border: 2px solid var(--navy);
+      border-radius: 14px 18px 16px 14px;
+      box-shadow: 4px 4px 0px rgba(23, 37, 84, 0.16);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .sketch-card-hover:hover {
+      transform: translate(-1px, -2px);
+      box-shadow: 6px 6px 0px rgba(85, 119, 184, 0.28);
+      border-color: var(--pencil-blue);
+    }
+
+    /* Hand-drawn dashed box for Coming Soon / Empty states */
+    .sketch-dashed {
+      border: 2px dashed rgba(85, 119, 184, 0.55);
+      background-color: rgba(252, 251, 248, 0.75);
+      border-radius: 16px;
+    }
+
+    /* Tactile handcrafted button */
+    .btn-sketch {
+      border: 2px solid var(--navy);
+      border-radius: 12px;
+      box-shadow: 3px 3px 0px var(--navy);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      font-weight: 600;
+    }
+
+    .btn-sketch:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--navy);
+    }
+
+    .btn-sketch:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--navy);
+    }
+
+    .btn-sketch:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Sticky tape accent */
+    .washi-tape {
+      position: relative;
+    }
+    .washi-tape::before {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 84px;
+      height: 18px;
+      background: rgba(167, 139, 250, 0.35);
+      border: 1px solid rgba(167, 139, 250, 0.5);
+      border-radius: 3px;
+      pointer-events: none;
+    }
+
+    /* Pencil underline highlight */
+    .pencil-underline {
+      background-image: linear-gradient(120deg, rgba(167, 139, 250, 0.28) 0%, rgba(85, 119, 184, 0.22) 100%);
+      background-repeat: no-repeat;
+      background-size: 100% 36%;
+      background-position: 0 88%;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--paper-deep);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(85, 119, 184, 0.45);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--pencil-blue);
+    }
+
+    /* Subtle entrance animation */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeSlideUp 0.24s ease-out forwards;
+    }
+
+    /* Form inputs with notebook styling */
+    .notebook-input {
+      background-color: #FFFFFF;
+      border: 2px solid rgba(23, 37, 84, 0.28);
+      border-radius: 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .notebook-input:focus {
+      outline: none;
+      border-color: var(--pencil-blue);
+      box-shadow: 0 0 0 3px rgba(85, 119, 184, 0.18);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-ink antialiased selection:bg-soft-purple/30 selection:text-navy">
+
+  <!-- =========================================================================
+       TOP NAVIGATION HEADER
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur border-b-2 border-navy/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+
+        <!-- Brand Identity -->
+        <button id="brandHomeBtn" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-navy text-paper flex items-center justify-center border-2 border-navy shadow-[2px_2px_0px_#5577B8] group-hover:scale-105 transition-transform">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              <path d="M9 7h6" />
+              <path d="M9 11h6" />
+              <path d="M9 15h4" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-hand text-2xl sm:text-3xl font-bold tracking-wide text-navy leading-none">STUDYVERSE</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-soft-purple/25 text-navy border border-soft-purple">2.0</span>
+            </div>
+            <p class="text-xs text-slate-600 hidden sm:block">Handcrafted Notebook Learning Platform</p>
+          </div>
+        </button>
+
+        <!-- Mode Switcher & Draft Status -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Sync / Draft Status Pill -->
+          <div id="draftStatusBadge" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border"></div>
+
+          <!-- View Mode Toggle (Passcode-gated for Admin) -->
+          <div id="viewToggleWrap" class="inline-flex p-1 rounded-xl bg-paper-deep border-2 border-navy/20">
+            <button id="navStudentBtn" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span>Student View</span>
+            </button>
+            <button id="navAdminBtn" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span id="navAdminLabel">Admin</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       UNPUBLISHED DRAFT WARNING BAR (Shown when LocalStorage edits exist)
+       ========================================================================= -->
+  <div id="draftNoticeBar" class="hidden bg-amber-50 border-b-2 border-amber-300 text-amber-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-amber-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>
+          <strong>Local Draft Active:</strong> Your edits are saved safely in this browser's LocalStorage only. Export your JSON files and upload them to GitHub to publish for all students.
+        </span>
+      </div>
+      <button id="quickGoPublishBtn" class="px-3 py-1 rounded-lg bg-navy text-paper text-xs font-semibold hover:bg-pencil-blue transition-colors">
+        Export &amp; Publish JSON →
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MAIN APPLICATION ROOT
+       ========================================================================= -->
+  <main id="appRoot" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Rendered dynamically by JS -->
+  </main>
+
+  <!-- =========================================================================
+       FOOTER
+       ========================================================================= -->
+  <footer class="mt-auto border-t-2 border-navy/10 bg-paper-deep/60 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+      <div class="flex items-center gap-2">
+        <span class="font-hand text-lg text-navy font-bold">STUDYVERSE 2.0</span>
+        <span>·</span>
+        <span>© 2026 Omm Sairam Mahanta. All Rights Reserved.</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button id="footerImportBtn" class="text-pencil-blue hover:underline font-medium">Import Repo JSON</button>
+        <button id="footerAdminBtn" class="text-navy hover:underline font-medium">Open Admin Studio</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       CUSTOM MODAL OVERLAY (Replaces alert() / confirm() & Hosts Live Preview)
+       ========================================================================= -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-navy/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="modalContainer" class="sketch-card w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-fade-in">
+      <div class="flex items-center justify-between px-5 py-4 border-b-2 border-navy/10 bg-paper">
+        <h3 id="modalTitle" class="font-hand text-2xl font-bold text-navy">Dialog</h3>
+        <button id="modalCloseBtn" class="p-1.5 rounded-lg text-slate-500 hover:bg-paper-deep hover:text-navy transition-colors" aria-label="Close modal">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto flex-1 bg-paper/40"></div>
+      <div id="modalFooter" class="px-5 py-3.5 border-t-2 border-navy/10 bg-paper flex items-center justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       TOAST NOTIFICATION CONTAINER
+       ========================================================================= -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- Hidden File Input for Importing Existing Repository JSON Files -->
+  <input id="jsonFileImporter" type="file" accept=".json,application/json" multiple class="hidden" />
+
+  <!-- =========================================================================
+       STUDYVERSE 2.0 APPLICATION ENGINE (VANILLA JAVASCRIPT)
+       ========================================================================= -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         1. CONSTANTS & STORAGE KEYS
+         ----------------------------------------------------------------------- */
+      const STORAGE_KEYS = {
+        DRAFT_DATA: 'studyverse_admin_draft_v2',
+        STUDENT_PREFS: 'studyverse_student_prefs_v2',
+        ADMIN_PIN: 'studyverse_admin_pin_v2',
+        ADMIN_SESSION: 'studyverse_admin_unlocked_v2',
+      };
+
+      const DEFAULT_ADMIN_PIN = '2026';
+
+      /* -----------------------------------------------------------------------
+         2. APPLICATION STATE
+         ----------------------------------------------------------------------- */
+      const state = {
+        mode: 'student', // 'student' | 'admin'
+        adminUnlocked: sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === '1',
+        adminTab: 'dashboard', // 'dashboard' | 'studio' | 'subjects' | 'videos' | 'notes' | 'questions' | 'publish'
+        studentView: 'home', // 'home' | 'subject' | 'topic'
+        activeSubjectId: null,
+        activeTopicId: null,
+        searchQuery: '',
+        hasLocalDraft: false,
+        repoSnapshot: null,
+        editingTopicRef: null, // { subjectId, chapterId, topicId }
+        data: {
+          subjects: [],
+          videos: [],
+          notes: [],
+          questions: [],
+        },
+        studentPrefs: {
+          completedTopics: [],
+        },
+      };
+
+      /* -----------------------------------------------------------------------
+         3. UTILITY & SECURITY HELPERS
+         ----------------------------------------------------------------------- */
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function slugify(text) {
+        return String(text || '')
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'item';
+      }
+
+      function uid(prefix = 'id') {
+        return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      }
+
+      function getSubjectById(subjectId) {
+        return state.data.subjects.find(s => s.id === subjectId) || null;
+      }
+
+      function getChapterById(subject, chapterId) {
+        if (!subject || !Array.isArray(subject.chapters)) return null;
+        return subject.chapters.find(c => c.id === chapterId) || null;
+      }
+
+      function getAllTopicsFlat() {
+        const list = [];
+        state.data.subjects.forEach(s => {
+          (s.chapters || []).forEach(c => {
+            (c.topics || []).forEach(t => list.push({ subject: s, chapter: c, topic: t }));
+          });
+        });
+        return list;
+      }
+
+      function copyTextToClipboard(text) {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (ok) {
+            showToast('Copied to clipboard!', 'success');
+          } else {
+            showToast('Unable to copy automatically.', 'error');
+          }
+        } catch (err) {
+          showToast('Copy failed in this browser.', 'error');
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         4. TOAST & CUSTOM MODAL SYSTEM (ZERO alert() / confirm())
+         ----------------------------------------------------------------------- */
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+
+        const colors = {
+          success: 'bg-emerald-50 border-emerald-700 text-emerald-950',
+          error: 'bg-rose-50 border-rose-700 text-rose-950',
+          info: 'bg-white border-navy text-navy',
+        };
+
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto p-3.5 rounded-xl border-2 shadow-[3px_3px_0px_rgba(23,37,84,0.2)] text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 animate-fade-in ${colors[type] || colors.info}`;
+        toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => toast.remove(), 220);
+        }, 3200);
+      }
+
+      function openModal({ title, bodyHtml, footerButtons = [], maxWidthClass = 'max-w-lg', onMount = null }) {
+        const backdrop = document.getElementById('modalBackdrop');
+        const container = document.getElementById('modalContainer');
+        const titleEl = document.getElementById('modalTitle');
+        const bodyEl = document.getElementById('modalBody');
+        const footerEl = document.getElementById('modalFooter');
+
+        container.className = `sketch-card w-full ${maxWidthClass} max-h-[90vh] flex flex-col overflow-hidden animate-fade-in`;
+        titleEl.textContent = title || 'STUDYVERSE';
+        bodyEl.innerHTML = bodyHtml || '';
+        footerEl.innerHTML = '';
+
+        footerButtons.forEach(btnCfg => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = btnCfg.className || 'px-4 py-2 rounded-xl border-2 border-navy/20 text-sm font-semibold';
+          btn.textContent = btnCfg.label;
+          btn.addEventListener('click', () => {
+            if (typeof btnCfg.onClick === 'function') {
+              btnCfg.onClick();
+            }
+            if (btnCfg.closeOnClick !== false) {
+              closeModal();
+            }
+          });
+          footerEl.appendChild(btn);
+        });
+
+        backdrop.classList.remove('hidden');
+        if (typeof onMount === 'function') {
+          onMount(bodyEl);
+        }
+      }
+
+      function closeModal() {
+        document.getElementById('modalBackdrop')?.classList.add('hidden');
+      }
+
+      function confirmDialog({ title, message, confirmLabel = 'Confirm', danger = false, onConfirm }) {
+        openModal({
+          title,
+          bodyHtml: `<p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(message)}</p>`,
+          footerButtons: [
+            { label: 'Cancel', className: 'px-4 py-2 rounded-xl border-2 border-navy/20 text-sm font-semibold text-slate-700 hover:bg-paper-deep' },
+            {
+              label: confirmLabel,
+              className: danger
+                ? 'btn-sketch px-4 py-2 text-sm bg-rose-600 text-white border-rose-900'
+                : 'btn-sketch px-4 py-2 text-sm bg-navy text-paper',
+              onClick: onConfirm,
+            },
+          ],
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         5. STRICT YOUTUBE & GOOGLE DRIVE URL VALIDATORS
+         ----------------------------------------------------------------------- */
+      function parseYouTubeUrl(rawUrl) {
+        const trimmed = String(rawUrl || '').trim();
+        if (!trimmed) {
+          return { valid: true, empty: true, videoId: '', cleanUrl: '', embedUrl: '' };
+        }
+
+        let urlObj;
+        try {
+          urlObj = new URL(trimmed);
+        } catch {
+          return { valid: false, empty: false, error: 'Please enter a complete URL starting with https://...' };
+        }
+
+        const host = urlObj.hostname.replace(/^www\./, '').toLowerCase();
+        let videoId = '';
+
+        if (host === 'youtu.be') {
+          videoId = urlObj.pathname.split('/').filter(Boolean)[0] || '';
+        } else if (host === 'youtube.com' || host === 'm.youtube.com') {
+          if (urlObj.pathname === '/watch') {
+            videoId = urlObj.searchParams.get('v') || '';
+          } else if (urlObj.pathname.startsWith('/embed/')) {
+            videoId = urlObj.pathname.split('/')[2] || '';
+          } else if (urlObj.pathname.startsWith('/shorts/')) {
+            videoId = urlObj.pathname.split('/')[2] || '';
+          } else if (urlObj.pathname.startsWith('/live/')) {
+            videoId = urlObj.pathname.split('/')[2] || '';
+          }
+        }
+
+        // Standard YouTube video IDs are 11 characters [A-Za-z0-9_-]
+        if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+          return {
+            valid: false,
+            empty: false,
+            error: 'Invalid YouTube video URL. Use a standard watch, youtu.be, or shorts link with an 11-character video ID.',
+          };
+        }
+
+        return {
+          valid: true,
+          empty: false,
+          videoId,
+          cleanUrl: `https://www.youtube.com/watch?v=${videoId}`,
+          embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}`,
+        };
+      }
+
+      function parseGoogleDriveUrl(rawUrl) {
+        const trimmed = String(rawUrl || '').trim();
+        if (!trimmed) {
+          return { valid: true, empty: true, fileId: '', cleanUrl: '', previewUrl: '', downloadUrl: '' };
+        }
+
+        let urlObj;
+        try {
+          urlObj = new URL(trimmed);
+        } catch {
+          return { valid: false, empty: false, error: 'Please enter a valid Google Drive URL starting with https://...' };
+        }
+
+        const host = urlObj.hostname.replace(/^www\./, '').toLowerCase();
+        if (host !== 'drive.google.com' && host !== 'docs.google.com') {
+          return {
+            valid: false,
+            empty: false,
+            error: 'URL must be from drive.google.com or docs.google.com.',
+          };
+        }
+
+        let fileId = '';
+        const dMatch = urlObj.pathname.match(/\/d\/([a-zA-Z0-9_-]{15,})/);
+        if (dMatch) {
+          fileId = dMatch[1];
+        } else if (urlObj.searchParams.get('id')) {
+          fileId = urlObj.searchParams.get('id');
+        }
+
+        if (!/^[a-zA-Z0-9_-]{15,}$/.test(fileId)) {
+          return {
+            valid: false,
+            empty: false,
+            error: 'Could not extract a valid Google Drive File ID. Paste the full sharing link (e.g. drive.google.com/file/d/FILE_ID/view).',
+          };
+        }
+
+        return {
+          valid: true,
+          empty: false,
+          fileId,
+          cleanUrl: `https://drive.google.com/file/d/${fileId}/view`,
+          previewUrl: `https://drive.google.com/file/d/${fileId}/preview`,
+          downloadUrl: `https://drive.google.com/uc?export=download&id=${fileId}`,
+        };
+      }
+
+      /* -----------------------------------------------------------------------
+         6. DATA LOADING, LOCALSTORAGE DRAFTS & JSON IMPORT/EXPORT
+         ----------------------------------------------------------------------- */
+      function normalizeDataset(raw) {
+        const subjects = Array.isArray(raw?.subjects) ? raw.subjects : [];
+        const videos = Array.isArray(raw?.videos) ? raw.videos : [];
+        const notes = Array.isArray(raw?.notes) ? raw.notes : [];
+        const questions = Array.isArray(raw?.questions) ? raw.questions : [];
+
+        subjects.forEach(sub => {
+          if (!Array.isArray(sub.chapters)) sub.chapters = [];
+          sub.chapters.forEach(ch => {
+            if (!Array.isArray(ch.topics)) ch.topics = [];
+          });
+        });
+
+        return { subjects, videos, notes, questions };
+      }
+
+      async function fetchJsonSafe(path) {
+        try {
+          const res = await fetch(path, { cache: 'no-store' });
+          if (!res.ok) return null;
+          return await res.json();
+        } catch {
+          return null;
+        }
+      }
+
+      async function initializeData() {
+        // Load personal student preferences
+        try {
+          const savedPrefs = JSON.parse(localStorage.getItem(STORAGE_KEYS.STUDENT_PREFS) || 'null');
+          if (savedPrefs && Array.isArray(savedPrefs.completedTopics)) {
+            state.studentPrefs.completedTopics = savedPrefs.completedTopics;
+          }
+        } catch {
+          // Ignore malformed prefs
+        }
+
+        // Attempt to fetch static repository JSON files (works when hosted on GitHub Pages or local server)
+        const [repoSubjects, repoVideos, repoNotes, repoQuestions] = await Promise.all([
+          fetchJsonSafe('./data/subjects.json'),
+          fetchJsonSafe('./data/videos.json'),
+          fetchJsonSafe('./data/notes.json'),
+          fetchJsonSafe('./data/questions.json'),
+        ]);
+
+        if (repoSubjects || repoVideos || repoNotes || repoQuestions) {
+          state.repoSnapshot = normalizeDataset({
+            subjects: Array.isArray(repoSubjects) ? repoSubjects : (repoSubjects?.subjects || []),
+            videos: Array.isArray(repoVideos) ? repoVideos : (repoVideos?.videos || []),
+            notes: Array.isArray(repoNotes) ? repoNotes : (repoNotes?.notes || []),
+            questions: Array.isArray(repoQuestions) ? repoQuestions : (repoQuestions?.questions || []),
+          });
+        }
+
+        // Check if Admin has unpublished LocalStorage edits
+        try {
+          const draftRaw = localStorage.getItem(STORAGE_KEYS.DRAFT_DATA);
+          if (draftRaw) {
+            state.data = normalizeDataset(JSON.parse(draftRaw));
+            state.hasLocalDraft = true;
+          } else if (state.repoSnapshot) {
+            state.data = JSON.parse(JSON.stringify(state.repoSnapshot));
+            state.hasLocalDraft = false;
+          }
+        } catch {
+          if (state.repoSnapshot) {
+            state.data = JSON.parse(JSON.stringify(state.repoSnapshot));
+          }
+        }
+
+        updateHeaderStatus();
+        renderApp();
+      }
+
+      function saveDraftToLocalStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.DRAFT_DATA, JSON.stringify(state.data));
+          state.hasLocalDraft = true;
+          updateHeaderStatus();
+        } catch (err) {
+          showToast('Could not save to LocalStorage (storage quota full).', 'error');
+        }
+      }
+
+      function saveStudentPrefs() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.STUDENT_PREFS, JSON.stringify(state.studentPrefs));
+        } catch {
+          // Ignore storage error
+        }
+      }
+
+      async function handleJsonImportFiles(fileList) {
+        if (!fileList || fileList.length === 0) return;
+
+        let importedCount = 0;
+        for (const file of Array.from(fileList)) {
+          try {
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            const name = file.name.toLowerCase();
+
+            if (name.includes('subject')) {
+              const arr = Array.isArray(parsed) ? parsed : parsed.subjects;
+              if (Array.isArray(arr)) {
+                state.data.subjects = arr;
+                importedCount++;
+              }
+            } else if (name.includes('video')) {
+              const arr = Array.isArray(parsed) ? parsed : parsed.videos;
+              if (Array.isArray(arr)) {
+                state.data.videos = arr;
+                importedCount++;
+              }
+            } else if (name.includes('note')) {
+              const arr = Array.isArray(parsed) ? parsed : parsed.notes;
+              if (Array.isArray(arr)) {
+                state.data.notes = arr;
+                importedCount++;
+              }
+            } else if (name.includes('question')) {
+              const arr = Array.isArray(parsed) ? parsed : parsed.questions;
+              if (Array.isArray(arr)) {
+                state.data.questions = arr;
+                importedCount++;
+              }
+            } else if (parsed && typeof parsed === 'object' && (parsed.subjects || parsed.videos || parsed.notes || parsed.questions)) {
+              state.data = normalizeDataset(parsed);
+              importedCount++;
+            }
+          } catch (err) {
+            showToast(`Failed to parse ${file.name}: Invalid JSON.`, 'error');
+          }
+        }
+
+        if (importedCount > 0) {
+          state.data = normalizeDataset(state.data);
+          saveDraftToLocalStorage();
+          showToast(`Imported ${importedCount} JSON file(s) into workspace!`, 'success');
+          renderApp();
+        }
+      }
+
+      function downloadJsonFile(filename, payload) {
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      /* -----------------------------------------------------------------------
+         7. HEADER & STATUS BAR SYNCHRONIZATION
+         ----------------------------------------------------------------------- */
+      function updateHeaderStatus() {
+        const badge = document.getElementById('draftStatusBadge');
+        const bar = document.getElementById('draftNoticeBar');
+        const studentBtn = document.getElementById('navStudentBtn');
+        const adminBtn = document.getElementById('navAdminBtn');
+        const adminLabel = document.getElementById('navAdminLabel');
+
+        if (adminLabel) {
+          adminLabel.textContent = state.adminUnlocked ? 'Admin Studio' : 'Admin';
+        }
+
+        if (!state.adminUnlocked) {
+          studentBtn.classList.add('hidden');
+          adminBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 text-slate-600 hover:text-navy hover:bg-paper';
+        } else {
+          studentBtn.classList.remove('hidden');
+          if (state.mode === 'student') {
+            studentBtn.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-navy text-paper shadow-xs';
+            adminBtn.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-navy hover:bg-paper';
+          } else {
+            adminBtn.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-navy text-paper shadow-xs';
+            studentBtn.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-navy hover:bg-paper';
+          }
+        }
+
+        if (badge) {
+          if (state.hasLocalDraft && state.adminUnlocked) {
+            badge.className = 'hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border bg-amber-50 border-amber-400 text-amber-900';
+            badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Unpublished Local Draft</span>`;
+          } else {
+            badge.className = 'hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border bg-emerald-50/80 border-emerald-400 text-emerald-900';
+            badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>Static JSON Mode</span>`;
+          }
+        }
+
+        if (bar) {
+          if (state.hasLocalDraft && state.adminUnlocked) {
+            bar.classList.remove('hidden');
+          } else {
+            bar.classList.add('hidden');
+          }
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         8. AUTOMATIC LEARNING SECTION TEMPLATE (SHARED BY STUDENT & PREVIEW)
+         ----------------------------------------------------------------------- */
+      function buildAutoTopicLearningHtml({
+        subject,
+        chapter,
+        topic,
+        videos = [],
+        notes = [],
+        questions = [],
+        allSubjectTopics = [],
+        isPreview = false,
+      }) {
+        const isCompleted = state.studentPrefs.completedTopics.includes(topic.id);
+
+        // Find Previous and Next topics in the same subject
+        const currentIndex = allSubjectTopics.findIndex(item => item.topic.id === topic.id);
+        const prevItem = currentIndex > 0 ? allSubjectTopics[currentIndex - 1] : null;
+        const nextItem = currentIndex >= 0 && currentIndex < allSubjectTopics.length - 1 ? allSubjectTopics[currentIndex + 1] : null;
+
+        // Related materials in the same chapter (excluding current topic)
+        const relatedTopics = allSubjectTopics.filter(
+          item => item.chapter.id === chapter.id && item.topic.id !== topic.id
+        );
+
+        return `
+          <div class="space-y-6 animate-fade-in">
+            ${!isPreview ? `
+              <!-- Breadcrumb & Progress Bar -->
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <nav class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600">
+                  <button type="button" data-nav-home class="hover:text-navy hover:underline">Subjects</button>
+                  <span>/</span>
+                  <button type="button" data-nav-subject="${escapeHtml(subject.id)}" class="hover:text-navy hover:underline font-semibold text-pencil-blue">${escapeHtml(subject.name)}</button>
+                  <span>/</span>
+                  <span class="text-slate-500">${escapeHtml(chapter.title)}</span>
+                </nav>
+
+                <button type="button" data-toggle-complete="${escapeHtml(topic.id)}"
+                  class="px-3.5 py-1.5 rounded-xl border-2 text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                    isCompleted
+                      ? 'bg-emerald-600 text-white border-emerald-900'
+                      : 'bg-white text-navy border-navy/25 hover:border-navy'
+                  }">
+                  <span>${isCompleted ? '✓ Completed' : '○ Mark as Studied'}</span>
+                </button>
+              </div>
+            ` : `
+              <div class="px-3.5 py-2 rounded-xl bg-soft-purple/20 border border-soft-purple text-xs font-semibold text-navy">
+                Live Preview Mode — This exact layout is automatically generated for students.
+              </div>
+            `}
+
+            <!-- Topic Header Card -->
+            <div class="sketch-card washi-tape p-5 sm:p-7 bg-white">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-paper-deep border border-navy/15 text-xs font-bold text-pencil-blue mb-3">
+                <span>${escapeHtml(subject.name)}</span>
+                <span>•</span>
+                <span>${escapeHtml(chapter.title)}</span>
+              </div>
+              <h1 class="font-hand text-3xl sm:text-4xl font-bold text-navy leading-tight">
+                ${escapeHtml(topic.title)}
+              </h1>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <!-- Main Learning Column -->
+              <div class="lg:col-span-8 space-y-6">
+
+                <!-- 1. VIDEO LECTURE SECTION -->
+                <section class="sketch-card p-5 space-y-4">
+                  <div class="flex items-center justify-between">
+                    <h2 class="font-hand text-2xl font-bold text-navy flex items-center gap-2">
+                      <span class="w-7 h-7 rounded-lg bg-navy text-paper inline-flex items-center justify-center text-sm">▶</span>
+                      <span>Video Lecture</span>
+                    </h2>
+                    ${videos.length > 0 ? `<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">${videos.length} Video${videos.length > 1 ? 's' : ''}</span>` : ''}
+                  </div>
+
+                  ${videos.length === 0 ? `
+                    <div class="sketch-dashed p-8 text-center space-y-2">
+                      <div class="font-hand text-2xl font-bold text-navy">Video Lecture — Coming Soon</div>
+                      <p class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
+                        No verified YouTube lecture has been published for this topic yet. Check back soon or explore the study notes below.
+                      </p>
+                    </div>
+                  ` : `
+                    <div class="space-y-5">
+                      ${videos.map(v => {
+                        const parsed = parseYouTubeUrl(v.youtubeUrl);
+                        const vidId = parsed.valid && !parsed.empty ? parsed.videoId : v.videoId;
+                        return `
+                          <div class="space-y-2.5">
+                            <div class="aspect-video w-full rounded-xl overflow-hidden border-2 border-navy bg-slate-950 shadow-sm">
+                              <iframe
+                                class="w-full h-full"
+                                src="https://www.youtube-nocookie.com/embed/${escapeHtml(vidId)}"
+                                title="${escapeHtml(v.title || topic.title)}"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                allowfullscreen>
+                              </iframe>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                              <span class="font-bold text-navy">${escapeHtml(v.title || topic.title)}</span>
+                              <a href="https://www.youtube.com/watch?v=${escapeHtml(vidId)}" target="_blank" rel="noopener noreferrer"
+                                class="text-pencil-blue font-semibold hover:underline">
+                                Watch on YouTube ↗
+                              </a>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  `}
+                </section>
+
+                <!-- 2. TOPIC DESCRIPTION (RULED NOTEBOOK PAPER) -->
+                <section class="sketch-card p-5 sm:p-6 space-y-3">
+                  <h2 class="font-hand text-2xl font-bold text-navy">Topic Overview &amp; Key Concepts</h2>
+                  ${topic.description ? `
+                    <div class="ruled-paper p-4 sm:p-5 rounded-xl border border-navy/15 text-sm sm:text-base text-ink whitespace-pre-line">
+                      ${escapeHtml(topic.description)}
+                    </div>
+                  ` : `
+                    <div class="sketch-dashed p-5 text-center text-xs sm:text-sm text-slate-600">
+                      Topic summary — Coming Soon.
+                    </div>
+                  `}
+                </section>
+
+                <!-- 3. PDF STUDY NOTES SECTION -->
+                <section class="sketch-card p-5 space-y-4">
+                  <div class="flex items-center justify-between">
+                    <h2 class="font-hand text-2xl font-bold text-navy flex items-center gap-2">
+                      <span class="w-7 h-7 rounded-lg bg-pencil-blue text-white inline-flex items-center justify-center text-sm">📄</span>
+                      <span>PDF Study Notes</span>
+                    </h2>
+                  </div>
+
+                  ${notes.length === 0 ? `
+                    <div class="sketch-dashed p-7 text-center space-y-1.5">
+                      <div class="font-hand text-2xl font-bold text-navy">PDF Notes — Coming Soon</div>
+                      <p class="text-xs sm:text-sm text-slate-600">Handwritten or typed PDF notes for this topic have not been uploaded yet.</p>
+                    </div>
+                  ` : `
+                    <div class="space-y-4">
+                      ${notes.map((n, idx) => {
+                        const parsed = parseGoogleDriveUrl(n.driveUrl);
+                        const fid = parsed.valid && !parsed.empty ? parsed.fileId : n.fileId;
+                        const previewSrc = `https://drive.google.com/file/d/${fid}/preview`;
+                        const viewHref = `https://drive.google.com/file/d/${fid}/view`;
+                        const dlHref = `https://drive.google.com/uc?export=download&id=${fid}`;
+                        const frameId = `pdfFrame_${idx}_${escapeHtml(fid)}`;
+                        return `
+                          <div class="p-4 rounded-xl bg-paper border-2 border-navy/15 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                              <div>
+                                <div class="font-bold text-navy text-sm sm:text-base">${escapeHtml(n.title || `${topic.title} — PDF Notes`)}</div>
+                                <div class="text-xs text-slate-500">Google Drive Document</div>
+                              </div>
+                              <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" data-toggle-pdf="${frameId}"
+                                  class="btn-sketch px-3.5 py-1.5 text-xs bg-soft-purple/30 text-navy">
+                                  👁 Toggle Preview
+                                </button>
+                                <a href="${escapeHtml(viewHref)}" target="_blank" rel="noopener noreferrer"
+                                  class="btn-sketch px-3.5 py-1.5 text-xs bg-white text-navy">
+                                  Open PDF ↗
+                                </a>
+                                <a href="${escapeHtml(dlHref)}" target="_blank" rel="noopener noreferrer"
+                                  class="btn-sketch px-3.5 py-1.5 text-xs bg-navy text-paper">
+                                  ↓ Download
+                                </a>
+                              </div>
+                            </div>
+
+                            <!-- Embedded Google Drive PDF Viewer -->
+                            <div id="${frameId}" class="hidden space-y-2 pt-2">
+                              <div class="w-full h-[460px] rounded-xl overflow-hidden border-2 border-navy/25 bg-white">
+                                <iframe src="${escapeHtml(previewSrc)}" class="w-full h-full" loading="lazy" title="${escapeHtml(n.title || 'PDF Preview')}"></iframe>
+                              </div>
+                              <p class="text-[11px] text-slate-600">
+                                If Google Drive shows a permission screen, the file owner must set sharing access to <strong>"Anyone with the link → Viewer"</strong>, or click <strong>Open PDF ↗</strong>.
+                              </p>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  `}
+                </section>
+
+                <!-- 4. IMPORTANT QUESTIONS SECTION -->
+                <section class="sketch-card p-5 space-y-4">
+                  <h2 class="font-hand text-2xl font-bold text-navy">Important Exam &amp; Practice Questions</h2>
+                  ${questions.length === 0 ? `
+                    <div class="sketch-dashed p-6 text-center text-xs sm:text-sm text-slate-600">
+                      Important questions for this topic — Coming Soon.
+                    </div>
+                  ` : `
+                    <div class="space-y-3">
+                      ${questions.map((q, idx) => `
+                        <div class="p-4 rounded-xl bg-paper border-2 border-navy/15 space-y-2">
+                          <div class="font-bold text-navy text-sm">Q${idx + 1}. ${escapeHtml(q.question)}</div>
+                          ${q.answer ? `
+                            <details class="text-xs sm:text-sm text-slate-700">
+                              <summary class="cursor-pointer font-semibold text-pencil-blue hover:underline select-none">Show Answer / Key Points</summary>
+                              <div class="mt-2 p-3 rounded-lg bg-white border border-navy/10 whitespace-pre-line">${escapeHtml(q.answer)}</div>
+                            </details>
+                          ` : ''}
+                        </div>
+                      `).join('')}
+                    </div>
+                  `}
+                </section>
+
+                <!-- 5. PREVIOUS / NEXT TOPIC NAVIGATION -->
+                ${!isPreview && (prevItem || nextItem) ? `
+                  <nav class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                    ${prevItem ? `
+                      <button type="button" data-open-topic="${escapeHtml(subject.id)}|${escapeHtml(prevItem.topic.id)}"
+                        class="sketch-card sketch-card-hover p-4 text-left">
+                        <div class="text-xs font-semibold text-slate-500">← Previous Topic</div>
+                        <div class="font-bold text-navy text-sm mt-0.5 truncate">${escapeHtml(prevItem.topic.title)}</div>
+                      </button>
+                    ` : `<div></div>`}
+                    ${nextItem ? `
+                      <button type="button" data-open-topic="${escapeHtml(subject.id)}|${escapeHtml(nextItem.topic.id)}"
+                        class="sketch-card sketch-card-hover p-4 text-right">
+                        <div class="text-xs font-semibold text-slate-500">Next Topic →</div>
+                        <div class="font-bold text-navy text-sm mt-0.5 truncate">${escapeHtml(nextItem.topic.title)}</div>
+                      </button>
+                    ` : `<div></div>`}
+                  </nav>
+                ` : ''}
+              </div>
+
+              <!-- Right Sidebar: Chapter Navigation & Related Study Material -->
+              <aside class="lg:col-span-4 space-y-5">
+                ${!isPreview && Array.isArray(subject.chapters) && subject.chapters.length > 0 ? `
+                  <div class="sketch-card p-4 sm:p-5 space-y-3">
+                    <h3 class="font-hand text-xl font-bold text-navy border-b border-navy/10 pb-2">Chapter Navigation</h3>
+                    <div class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+                      ${subject.chapters.map(ch => `
+                        <div class="space-y-1.5">
+                          <div class="text-xs font-bold text-slate-600 uppercase tracking-wide">${escapeHtml(ch.title)}</div>
+                          <div class="space-y-1">
+                            ${ch.topics.map(tp => {
+                              const isCurrent = tp.id === topic.id;
+                              const done = state.studentPrefs.completedTopics.includes(tp.id);
+                              return `
+                                <button type="button" data-open-topic="${escapeHtml(subject.id)}|${escapeHtml(tp.id)}"
+                                  class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-between gap-2 ${
+                                    isCurrent
+                                      ? 'bg-navy text-paper'
+                                      : 'bg-paper hover:bg-paper-deep text-navy'
+                                  }">
+                                  <span class="truncate">${escapeHtml(tp.title)}</span>
+                                  ${done ? `<span class="text-emerald-400 shrink-0">✓</span>` : ''}
+                                </button>
+                              `;
+                            }).join('')}
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+
+                <!-- Related Study Material -->
+                <div class="sketch-card p-4 sm:p-5 space-y-3">
+                  <h3 class="font-hand text-xl font-bold text-navy border-b border-navy/10 pb-2">Related Study Material</h3>
+                  ${relatedTopics.length === 0 ? `
+                    <p class="text-xs text-slate-600">No additional topics in this chapter yet.</p>
+                  ` : `
+                    <div class="space-y-2">
+                      ${relatedTopics.map(rel => `
+                        <button type="button" data-open-topic="${escapeHtml(subject.id)}|${escapeHtml(rel.topic.id)}"
+                          class="w-full text-left p-2.5 rounded-xl bg-paper hover:bg-paper-deep border border-navy/10 transition-colors">
+                          <div class="text-xs font-bold text-navy">${escapeHtml(rel.topic.title)}</div>
+                          <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(rel.chapter.title)}</div>
+                        </button>
+                      `).join('')}
+                    </div>
+                  `}
+                </div>
+              </aside>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindTopicInteractiveControls(containerEl) {
+        containerEl.querySelectorAll('[data-toggle-pdf]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = document.getElementById(btn.dataset.togglePdf);
+            if (target) {
+              target.classList.toggle('hidden');
+            }
+          });
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         9. STUDENT VIEW RENDERER (HOME, SUBJECT, TOPIC)
+         ----------------------------------------------------------------------- */
+      function renderStudentView(root) {
+        const stats = {
+          subjects: state.data.subjects.length,
+          topics: getAllTopicsFlat().length,
+          videos: state.data.videos.length,
+          notes: state.data.notes.length,
+        };
+
+        // 9A. TOPIC LEARNING PAGE
+        if (state.studentView === 'topic' && state.activeSubjectId && state.activeTopicId) {
+          const subject = getSubjectById(state.activeSubjectId);
+          if (subject) {
+            const allSubjectTopics = [];
+            let foundChapter = null;
+            let foundTopic = null;
+
+            subject.chapters.forEach(ch => {
+              ch.topics.forEach(tp => {
+                allSubjectTopics.push({ chapter: ch, topic: tp });
+                if (tp.id === state.activeTopicId) {
+                  foundChapter = ch;
+                  foundTopic = tp;
+                }
+              });
+            });
+
+            if (foundChapter && foundTopic) {
+              const topicVideos = state.data.videos.filter(v => v.topicId === foundTopic.id);
+              const topicNotes = state.data.notes.filter(n => n.topicId === foundTopic.id);
+              const topicQuestions = state.data.questions.filter(q => q.topicId === foundTopic.id);
+
+              root.innerHTML = buildAutoTopicLearningHtml({
+                subject,
+                chapter: foundChapter,
+                topic: foundTopic,
+                videos: topicVideos,
+                notes: topicNotes,
+                questions: topicQuestions,
+                allSubjectTopics,
+                isPreview: false,
+              });
+
+              bindTopicInteractiveControls(root);
+
+              root.querySelector('[data-nav-home]')?.addEventListener('click', () => {
+                state.studentView = 'home';
+                renderApp();
+              });
+
+              root.querySelectorAll('[data-nav-subject]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                  state.activeSubjectId = btn.dataset.navSubject;
+                  state.studentView = 'subject';
+                  renderApp();
+                });
+              });
+
+              root.querySelectorAll('[data-open-topic]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                  const [sid, tid] = btn.dataset.openTopic.split('|');
+                  state.activeSubjectId = sid;
+                  state.activeTopicId = tid;
+                  state.studentView = 'topic';
+                  renderApp();
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+              });
+
+              root.querySelector('[data-toggle-complete]')?.addEventListener('click', e => {
+                const tid = e.currentTarget.dataset.toggleComplete;
+                const idx = state.studentPrefs.completedTopics.indexOf(tid);
+                if (idx >= 0) {
+                  state.studentPrefs.completedTopics.splice(idx, 1);
+                  showToast('Marked as not yet studied.', 'info');
+                } else {
+                  state.studentPrefs.completedTopics.push(tid);
+                  showToast('Great job! Topic marked as studied.', 'success');
+                }
+                saveStudentPrefs();
+                renderApp();
+              });
+              return;
+            }
+          }
+          state.studentView = 'home';
+        }
+
+        // 9B. SUBJECT CHAPTERS & TOPICS PAGE
+        if (state.studentView === 'subject' && state.activeSubjectId) {
+          const subject = getSubjectById(state.activeSubjectId);
+          if (subject) {
+            root.innerHTML = `
+              <div class="space-y-6 animate-fade-in">
+                <button type="button" id="backToSubjectsBtn" class="text-xs sm:text-sm font-semibold text-pencil-blue hover:underline">
+                  ← Back to All Subjects
+                </button>
+
+                <div class="sketch-card washi-tape p-6 bg-white space-y-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h1 class="font-hand text-3xl sm:text-4xl font-bold text-navy">${escapeHtml(subject.name)}</h1>
+                    ${subject.code ? `<span class="px-2.5 py-0.5 rounded-full bg-paper-deep border border-navy/15 text-xs font-bold text-navy">${escapeHtml(subject.code)}</span>` : ''}
+                  </div>
+                  ${subject.description ? `<p class="text-sm text-slate-600 max-w-3xl">${escapeHtml(subject.description)}</p>` : ''}
+                </div>
+
+                ${subject.chapters.length === 0 ? `
+                  <div class="sketch-dashed p-10 text-center space-y-2">
+                    <div class="font-hand text-2xl font-bold text-navy">Chapters &amp; Topics — Coming Soon</div>
+                    <p class="text-xs sm:text-sm text-slate-600">Study material for ${escapeHtml(subject.name)} is currently being prepared.</p>
+                  </div>
+                ` : `
+                  <div class="space-y-5">
+                    ${subject.chapters.map((ch, idx) => `
+                      <section class="sketch-card p-5 space-y-4">
+                        <div class="flex items-center justify-between border-b border-navy/10 pb-2.5">
+                          <h2 class="font-hand text-2xl font-bold text-navy">
+                            <span class="text-pencil-blue mr-1">0${idx + 1}.</span> ${escapeHtml(ch.title)}
+                          </h2>
+                          <span class="text-xs font-semibold text-slate-500">${ch.topics.length} Topic${ch.topics.length === 1 ? '' : 's'}</span>
+                        </div>
+
+                        ${ch.topics.length === 0 ? `
+                          <div class="sketch-dashed p-5 text-center text-xs text-slate-600">Topics for this chapter — Coming Soon.</div>
+                        ` : `
+                          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            ${ch.topics.map(tp => {
+                              const hasVid = state.data.videos.some(v => v.topicId === tp.id);
+                              const hasPdf = state.data.notes.some(n => n.topicId === tp.id);
+                              const hasQ = state.data.questions.some(q => q.topicId === tp.id);
+                              const done = state.studentPrefs.completedTopics.includes(tp.id);
+                              return `
+                                <button type="button" data-open-topic="${escapeHtml(subject.id)}|${escapeHtml(tp.id)}"
+                                  class="sketch-card sketch-card-hover p-4 text-left flex flex-col justify-between gap-3 bg-white">
+                                  <div>
+                                    <div class="flex items-start justify-between gap-2">
+                                      <h3 class="font-bold text-navy text-sm sm:text-base leading-snug">${escapeHtml(tp.title)}</h3>
+                                      ${done ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">✓ Done</span>` : ''}
+                                    </div>
+                                    ${tp.description ? `<p class="text-xs text-slate-600 line-clamp-2 mt-1.5">${escapeHtml(tp.description)}</p>` : ''}
+                                  </div>
+                                  <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                    ${hasVid ? `<span class="px-2 py-0.5 rounded-md bg-navy/10 text-navy text-[11px] font-semibold">▶ Video</span>` : ''}
+                                    ${hasPdf ? `<span class="px-2 py-0.5 rounded-md bg-pencil-blue/15 text-pencil-blue text-[11px] font-semibold">📄 PDF Notes</span>` : ''}
+                                    ${hasQ ? `<span class="px-2 py-0.5 rounded-md bg-soft-purple/25 text-navy text-[11px] font-semibold">? Q&amp;A</span>` : ''}
+                                    ${!hasVid && !hasPdf && !hasQ ? `<span class="px-2 py-0.5 rounded-md bg-paper-deep text-slate-500 text-[11px] font-semibold">Coming Soon</span>` : ''}
+                                  </div>
+                                </button>
+                              `;
+                            }).join('')}
+                          </div>
+                        `}
+                      </section>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            `;
+
+            document.getElementById('backToSubjectsBtn')?.addEventListener('click', () => {
+              state.studentView = 'home';
+              renderApp();
+            });
+
+            root.querySelectorAll('[data-open-topic]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const [sid, tid] = btn.dataset.openTopic.split('|');
+                state.activeSubjectId = sid;
+                state.activeTopicId = tid;
+                state.studentView = 'topic';
+                renderApp();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              });
+            });
+            return;
+          }
+          state.studentView = 'home';
+        }
+
+        // 9C. STUDENT HOME DASHBOARD
+        const query = state.searchQuery.trim().toLowerCase();
+        const filteredSubjects = state.data.subjects.filter(sub => {
+          if (!query) return true;
+          if (sub.name.toLowerCase().includes(query) || (sub.code || '').toLowerCase().includes(query)) return true;
+          return sub.chapters.some(ch =>
+            ch.title.toLowerCase().includes(query) ||
+            ch.topics.some(tp => tp.title.toLowerCase().includes(query))
+          );
+        });
+
+        root.innerHTML = `
+          <div class="space-y-8 animate-fade-in">
+            <!-- Hero Notebook Banner -->
+            <section class="sketch-card washi-tape p-6 sm:p-9 bg-white relative overflow-hidden">
+              <div class="max-w-2xl space-y-4 relative z-10">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-soft-purple/20 border border-soft-purple text-xs font-bold text-navy">
+                  <span>✦ Organized Notes • Video Lectures • Practice Questions</span>
+                </div>
+                <h1 class="font-hand text-4xl sm:text-5xl font-bold text-navy leading-tight">
+                  Your Handcrafted <span class="pencil-underline">Study Notebook</span>
+                </h1>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                  Browse subjects chapter-by-chapter, watch curated YouTube lectures, preview or download PDF notes, and track your study progress.
+                </p>
+
+                <!-- Search & Quick Action -->
+                <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                  <div class="relative flex-1">
+                    <input id="studentSearchInput" type="search" value="${escapeHtml(state.searchQuery)}"
+                      placeholder="Search subjects, chapters, or topics..."
+                      class="notebook-input w-full pl-10 pr-4 py-2.5 text-sm" />
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  </div>
+                  <button id="heroOpenAdminBtn" class="btn-sketch px-5 py-2.5 text-sm bg-navy text-paper shrink-0">
+                    ${state.adminUnlocked ? 'Open Admin Studio →' : 'Explore Subjects ↓'}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Decorative Pencil SVG Doodle -->
+              <svg class="hidden lg:block absolute right-8 bottom-4 w-36 h-36 text-pencil-blue/15 pointer-events-none" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 98l8-28L82 18l20 20-52 52-28 8z"/>
+                <path d="M70 30l20 20"/>
+                <path d="M22 98l12-4"/>
+              </svg>
+            </section>
+
+            <!-- Quick Overview Counters -->
+            <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+              <div class="sketch-card p-4 text-center">
+                <div class="font-hand text-3xl font-bold text-navy">${stats.subjects}</div>
+                <div class="text-xs font-semibold text-slate-600">Subjects</div>
+              </div>
+              <div class="sketch-card p-4 text-center">
+                <div class="font-hand text-3xl font-bold text-pencil-blue">${stats.topics}</div>
+                <div class="text-xs font-semibold text-slate-600">Topics</div>
+              </div>
+              <div class="sketch-card p-4 text-center">
+                <div class="font-hand text-3xl font-bold text-navy">${stats.videos}</div>
+                <div class="text-xs font-semibold text-slate-600">Video Lectures</div>
+              </div>
+              <div class="sketch-card p-4 text-center">
+                <div class="font-hand text-3xl font-bold text-pencil-blue">${stats.notes}</div>
+                <div class="text-xs font-semibold text-slate-600">PDF Notes</div>
+              </div>
+            </section>
+
+            <!-- Subjects Grid -->
+            <section id="subjectsLibrarySection" class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="font-hand text-3xl font-bold text-navy">Subjects Library</h2>
+                ${state.adminUnlocked ? `
+                  <button id="homeImportBtn" class="text-xs sm:text-sm font-semibold text-pencil-blue hover:underline">
+                    ↑ Import Existing Repository JSON
+                  </button>
+                ` : ''}
+              </div>
+
+              ${filteredSubjects.length === 0 ? `
+                <div class="sketch-dashed p-10 text-center space-y-3">
+                  <div class="font-hand text-2xl font-bold text-navy">
+                    ${state.data.subjects.length === 0 ? 'Subjects — Coming Soon' : 'No matching subjects or topics found'}
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
+                    ${state.data.subjects.length === 0
+                      ? 'No published subjects are loaded yet. Course content will appear here once added and published.'
+                      : 'Try clearing your search filter to see all available subjects.'}
+                  </p>
+                  ${state.adminUnlocked ? `
+                    <button id="emptyOpenStudioBtn" class="btn-sketch px-5 py-2 text-xs sm:text-sm bg-navy text-paper">
+                      + Add Your First Topic in Admin Studio
+                    </button>
+                  ` : ''}
+                </div>
+              ` : `
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  ${filteredSubjects.map(sub => {
+                    const topicCount = sub.chapters.reduce((sum, ch) => sum + ch.topics.length, 0);
+                    const completedCount = sub.chapters.reduce(
+                      (sum, ch) => sum + ch.topics.filter(t => state.studentPrefs.completedTopics.includes(t.id)).length,
+                      0
+                    );
+                    const pct = topicCount > 0 ? Math.round((completedCount / topicCount) * 100) : 0;
+
+                    return `
+                      <div data-select-subject="${escapeHtml(sub.id)}"
+                        class="sketch-card sketch-card-hover p-5 flex flex-col justify-between gap-4 cursor-pointer bg-white">
+                        <div class="space-y-2">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-paper-deep border border-navy/15 text-[11px] font-bold text-pencil-blue">
+                              ${sub.chapters.length} Chapter${sub.chapters.length === 1 ? '' : 's'}
+                            </span>
+                            ${sub.code ? `<span class="text-xs font-bold text-slate-500">${escapeHtml(sub.code)}</span>` : ''}
+                          </div>
+                          <h3 class="font-hand text-2xl font-bold text-navy leading-snug">${escapeHtml(sub.name)}</h3>
+                          <p class="text-xs text-slate-600 line-clamp-2">
+                            ${escapeHtml(sub.description || 'Explore structured chapters, video lectures, and downloadable PDF notes.')}
+                          </p>
+                        </div>
+
+                        <div class="space-y-2 pt-2 border-t border-navy/10">
+                          <div class="flex items-center justify-between text-xs font-semibold">
+                            <span class="text-slate-600">${topicCount} Topic${topicCount === 1 ? '' : 's'}</span>
+                            <span class="text-navy">${pct}% Studied</span>
+                          </div>
+                          <div class="w-full h-2 rounded-full bg-paper-deep overflow-hidden border border-navy/10">
+                            <div class="h-full bg-pencil-blue transition-all" style="width: ${pct}%"></div>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </section>
+          </div>
+        `;
+
+        document.getElementById('studentSearchInput')?.addEventListener('input', e => {
+          state.searchQuery = e.target.value;
+          renderApp();
+          const newInput = document.getElementById('studentSearchInput');
+          if (newInput) {
+            newInput.focus();
+            newInput.setSelectionRange(newInput.value.length, newInput.value.length);
+          }
+        });
+
+        document.getElementById('heroOpenAdminBtn')?.addEventListener('click', () => {
+          if (state.adminUnlocked) {
+            switchMode('admin', 'studio');
+          } else {
+            document.getElementById('subjectsLibrarySection')?.scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+
+        document.getElementById('homeImportBtn')?.addEventListener('click', () => {
+          document.getElementById('jsonFileImporter').click();
+        });
+
+        document.getElementById('emptyOpenStudioBtn')?.addEventListener('click', () => {
+          switchMode('admin', 'studio');
+        });
+
+        root.querySelectorAll('[data-select-subject]').forEach(card => {
+          card.addEventListener('click', () => {
+            state.activeSubjectId = card.dataset.selectSubject;
+            state.studentView = 'subject';
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         10. ADMIN CONTENT STUDIO SHELL & TABS
+         ----------------------------------------------------------------------- */
+      function renderAdminStudio(root) {
+        const tabs = [
+          { id: 'dashboard', label: 'Dashboard' },
+          { id: 'studio', label: '+ Add / Edit Topic' },
+          { id: 'subjects', label: `Subjects (${state.data.subjects.length})` },
+          { id: 'videos', label: `Videos (${state.data.videos.length})` },
+          { id: 'notes', label: `PDF Notes (${state.data.notes.length})` },
+          { id: 'questions', label: `Questions (${state.data.questions.length})` },
+          { id: 'publish', label: 'Export & Publish JSON' },
+        ];
+
+        root.innerHTML = `
+          <div class="space-y-6 animate-fade-in">
+            <!-- Admin Studio Top Banner -->
+            <div class="sketch-card p-5 bg-white flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-2 text-xs font-bold text-pencil-blue uppercase tracking-wider">
+                  <span>✦ STUDYVERSE 2.0</span>
+                  <span>•</span>
+                  <span>No-Code Content Studio</span>
+                </div>
+                <h1 class="font-hand text-3xl sm:text-4xl font-bold text-navy mt-0.5">Admin Content Management Studio</h1>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="adminImportBtn" class="btn-sketch px-3.5 py-2 text-xs bg-paper text-navy">
+                  ↑ Import JSON
+                </button>
+                <button id="adminQuickAddBtn" class="btn-sketch px-3.5 py-2 text-xs bg-pencil-blue text-white">
+                  + New Topic
+                </button>
+                <button id="adminQuickExportBtn" class="btn-sketch px-3.5 py-2 text-xs bg-navy text-paper">
+                  ↓ Export JSON
+                </button>
+                <button id="adminChangePinBtn" class="px-3 py-2 rounded-xl border-2 border-navy/20 text-xs font-semibold text-navy hover:bg-paper-deep">
+                  🔑 Passcode
+                </button>
+                <button id="adminLockBtn" class="px-3 py-2 rounded-xl border-2 border-rose-300 text-xs font-semibold text-rose-700 hover:bg-rose-50">
+                  🔒 Lock
+                </button>
+              </div>
+            </div>
+
+            <!-- Admin Tab Navigation -->
+            <div class="flex flex-wrap gap-2 border-b-2 border-navy/10 pb-3">
+              ${tabs.map(t => `
+                <button type="button" data-admin-tab="${t.id}"
+                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all border-2 ${
+                    state.adminTab === t.id
+                      ? 'bg-navy text-paper border-navy shadow-[2px_2px_0px_#5577B8]'
+                      : 'bg-white text-navy border-navy/15 hover:border-pencil-blue'
+                  }">
+                  ${escapeHtml(t.label)}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Active Tab Panel -->
+            <div id="adminTabPanel"></div>
+          </div>
+        `;
+
+        document.getElementById('adminImportBtn')?.addEventListener('click', () => {
+          document.getElementById('jsonFileImporter').click();
+        });
+        document.getElementById('adminQuickAddBtn')?.addEventListener('click', () => {
+          state.editingTopicRef = null;
+          state.adminTab = 'studio';
+          renderApp();
+        });
+        document.getElementById('adminQuickExportBtn')?.addEventListener('click', () => {
+          state.adminTab = 'publish';
+          renderApp();
+        });
+        document.getElementById('adminChangePinBtn')?.addEventListener('click', openChangePinModal);
+        document.getElementById('adminLockBtn')?.addEventListener('click', () => {
+          state.adminUnlocked = false;
+          sessionStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+          showToast('Admin Studio locked.', 'info');
+          switchMode('student');
+        });
+
+        root.querySelectorAll('[data-admin-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.adminTab = btn.dataset.adminTab;
+            if (state.adminTab !== 'studio') {
+              state.editingTopicRef = null;
+            }
+            renderApp();
+          });
+        });
+
+        const panel = document.getElementById('adminTabPanel');
+        switch (state.adminTab) {
+          case 'studio':
+            renderAdminTopicStudio(panel);
+            break;
+          case 'subjects':
+            renderAdminSubjects(panel);
+            break;
+          case 'videos':
+            renderAdminVideos(panel);
+            break;
+          case 'notes':
+            renderAdminNotes(panel);
+            break;
+          case 'questions':
+            renderAdminQuestions(panel);
+            break;
+          case 'publish':
+            renderAdminPublish(panel);
+            break;
+          case 'dashboard':
+          default:
+            renderAdminDashboard(panel);
+            break;
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         11A. ADMIN DASHBOARD OVERVIEW
+         ----------------------------------------------------------------------- */
+      function renderAdminDashboard(panel) {
+        const allTopics = getAllTopicsFlat();
+
+        panel.innerHTML = `
+          <div class="space-y-6">
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="sketch-card p-5 bg-white">
+                <div class="text-xs font-bold text-slate-500 uppercase">Subjects</div>
+                <div class="font-hand text-4xl font-bold text-navy mt-1">${state.data.subjects.length}</div>
+                <button type="button" data-jump-tab="subjects" class="text-xs font-semibold text-pencil-blue hover:underline mt-2">Manage Subjects →</button>
+              </div>
+              <div class="sketch-card p-5 bg-white">
+                <div class="text-xs font-bold text-slate-500 uppercase">Topics</div>
+                <div class="font-hand text-4xl font-bold text-pencil-blue mt-1">${allTopics.length}</div>
+                <button type="button" data-jump-tab="studio" class="text-xs font-semibold text-pencil-blue hover:underline mt-2">+ Add Topic →</button>
+              </div>
+              <div class="sketch-card p-5 bg-white">
+                <div class="text-xs font-bold text-slate-500 uppercase">YouTube Videos</div>
+                <div class="font-hand text-4xl font-bold text-navy mt-1">${state.data.videos.length}</div>
+                <button type="button" data-jump-tab="videos" class="text-xs font-semibold text-pencil-blue hover:underline mt-2">Manage Videos →</button>
+              </div>
+              <div class="sketch-card p-5 bg-white">
+                <div class="text-xs font-bold text-slate-500 uppercase">Google Drive PDFs</div>
+                <div class="font-hand text-4xl font-bold text-pencil-blue mt-1">${state.data.notes.length}</div>
+                <button type="button" data-jump-tab="notes" class="text-xs font-semibold text-pencil-blue hover:underline mt-2">Manage PDFs →</button>
+              </div>
+            </div>
+
+            <!-- Curriculum Tree & Quick Edit -->
+            <div class="sketch-card p-5 sm:p-6 bg-white space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-navy/10 pb-3">
+                <div>
+                  <h2 class="font-hand text-2xl font-bold text-navy">Curriculum Overview &amp; Quick Edit</h2>
+                  <p class="text-xs text-slate-600">Click any topic chip below to edit its description, YouTube video, or Google Drive PDF.</p>
+                </div>
+                ${state.hasLocalDraft ? `
+                  <button type="button" id="resetDraftBtn" class="px-3 py-1.5 rounded-xl border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50">
+                    Reset Local Draft
+                  </button>
+                ` : ''}
+              </div>
+
+              ${state.data.subjects.length === 0 ? `
+                <div class="sketch-dashed p-8 text-center space-y-3">
+                  <p class="font-hand text-xl font-bold text-navy">Your content library is currently empty</p>
+                  <p class="text-xs text-slate-600">Import your existing <code class="bg-paper-deep px-1 rounded">data/*.json</code> files or create your first topic now.</p>
+                  <button id="dashAddFirstBtn" class="btn-sketch px-4 py-2 text-xs bg-navy text-paper">+ Launch Add Topic Studio</button>
+                </div>
+              ` : `
+                <div class="space-y-3">
+                  ${state.data.subjects.map(sub => `
+                    <div class="rounded-xl border-2 border-navy/15 bg-paper/60 p-4 space-y-2.5">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <span class="font-bold text-navy">${escapeHtml(sub.name)}</span>
+                          <span class="text-xs text-slate-500 ml-2">ID: ${escapeHtml(sub.id)}</span>
+                        </div>
+                        <button type="button" data-preview-subject="${escapeHtml(sub.id)}" class="text-xs font-semibold text-pencil-blue hover:underline">
+                          View as Student →
+                        </button>
+                      </div>
+                      ${sub.chapters.length === 0 ? `<p class="text-xs text-slate-500 italic">No chapters yet.</p>` : `
+                        <div class="pl-3 border-l-2 border-pencil-blue/40 space-y-2">
+                          ${sub.chapters.map(ch => `
+                            <div>
+                              <div class="text-xs font-bold text-slate-700">${escapeHtml(ch.title)}</div>
+                              <div class="flex flex-wrap gap-2 mt-1">
+                                ${ch.topics.map(tp => `
+                                  <button type="button" data-quick-edit="${escapeHtml(sub.id)}|${escapeHtml(ch.id)}|${escapeHtml(tp.id)}"
+                                    class="px-2.5 py-1 rounded-lg bg-white border border-navy/20 hover:border-pencil-blue text-xs font-medium text-navy flex items-center gap-1.5">
+                                    <span>${escapeHtml(tp.title)}</span>
+                                    <span class="text-pencil-blue text-[10px]">✎</span>
+                                  </button>
+                                `).join('')}
+                              </div>
+                            </div>
+                          `).join('')}
+                        </div>
+                      `}
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+
+        panel.querySelectorAll('[data-jump-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.adminTab = btn.dataset.jumpTab;
+            renderApp();
+          });
+        });
+
+        document.getElementById('dashAddFirstBtn')?.addEventListener('click', () => {
+          state.adminTab = 'studio';
+          renderApp();
+        });
+
+        panel.querySelectorAll('[data-preview-subject]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeSubjectId = btn.dataset.previewSubject;
+            state.studentView = 'subject';
+            switchMode('student');
+          });
+        });
+
+        panel.querySelectorAll('[data-quick-edit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [subjectId, chapterId, topicId] = btn.dataset.quickEdit.split('|');
+            state.editingTopicRef = { subjectId, chapterId, topicId };
+            state.adminTab = 'studio';
+            renderApp();
+          });
+        });
+
+        document.getElementById('resetDraftBtn')?.addEventListener('click', () => {
+          confirmDialog({
+            title: 'Reset LocalStorage Draft?',
+            message: 'This will discard your unpublished LocalStorage edits and restore either your loaded repository JSON or a clean empty workspace.',
+            confirmLabel: 'Reset Draft',
+            danger: true,
+            onConfirm: () => {
+              localStorage.removeItem(STORAGE_KEYS.DRAFT_DATA);
+              state.hasLocalDraft = false;
+              state.data = state.repoSnapshot
+                ? JSON.parse(JSON.stringify(state.repoSnapshot))
+                : { subjects: [], videos: [], notes: [], questions: [] };
+              updateHeaderStatus();
+              showToast('LocalStorage draft cleared.', 'info');
+              renderApp();
+            },
+          });
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         11B. ADD / EDIT TOPIC STUDIO (AUTOMATIC DESIGN GENERATOR FORM)
+         ----------------------------------------------------------------------- */
+      function renderAdminTopicStudio(panel) {
+        let editCtx = null;
+        if (state.editingTopicRef) {
+          const { subjectId, chapterId, topicId } = state.editingTopicRef;
+          const sub = getSubjectById(subjectId);
+          const ch = getChapterById(sub, chapterId);
+          const tp = ch?.topics.find(t => t.id === topicId);
+          if (sub && ch && tp) {
+            const existingVideo = state.data.videos.find(v => v.topicId === topicId);
+            const existingNote = state.data.notes.find(n => n.topicId === topicId);
+            const existingQuestions = state.data.questions.filter(q => q.topicId === topicId);
+            editCtx = { sub, ch, tp, existingVideo, existingNote, existingQuestions };
+          } else {
+            state.editingTopicRef = null;
+          }
+        }
+
+        const isEdit = Boolean(editCtx);
+
+        panel.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left Form Column -->
+            <form id="topicStudioForm" class="lg:col-span-7 sketch-card p-5 sm:p-6 bg-white space-y-5">
+              <div class="flex items-center justify-between border-b-2 border-navy/10 pb-3">
+                <div>
+                  <h2 class="font-hand text-2xl sm:text-3xl font-bold text-navy">
+                    ${isEdit ? 'Edit Topic &amp; Linked Media' : 'Auto-Design Topic Studio'}
+                  </h2>
+                  <p class="text-xs text-slate-600">Enter topic details below — STUDYVERSE automatically generates the complete learning page.</p>
+                </div>
+                ${isEdit ? `<button type="button" id="cancelEditTopicBtn" class="text-xs font-semibold text-rose-700 hover:underline">Cancel Edit</button>` : ''}
+              </div>
+
+              <!-- Subject Selection or Creation -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1.5">Subject *</label>
+                  <select id="studioSubjectSelect" class="notebook-input w-full px-3 py-2.5 text-sm">
+                    <option value="__new__">+ Create New Subject...</option>
+                    ${state.data.subjects.map(s => `
+                      <option value="${escapeHtml(s.id)}" ${editCtx?.sub.id === s.id ? 'selected' : ''}>
+                        ${escapeHtml(s.name)} (${escapeHtml(s.id)})
+                      </option>
+                    `).join('')}
+                  </select>
+                </div>
+                <div id="newSubjectNameWrap" class="${state.data.subjects.length === 0 || !isEdit ? '' : 'hidden'}">
+                  <label class="block text-xs font-bold text-navy mb-1.5">New Subject Name *</label>
+                  <input id="studioNewSubjectName" type="text" placeholder="e.g., Data Structures" class="notebook-input w-full px-3 py-2.5 text-sm" />
+                </div>
+              </div>
+
+              <!-- Chapter Selection or Creation -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1.5">Chapter *</label>
+                  <select id="studioChapterSelect" class="notebook-input w-full px-3 py-2.5 text-sm">
+                    <option value="__new__">+ Create New Chapter...</option>
+                  </select>
+                </div>
+                <div id="newChapterNameWrap">
+                  <label class="block text-xs font-bold text-navy mb-1.5">New Chapter Title *</label>
+                  <input id="studioNewChapterTitle" type="text" placeholder="e.g., Unit 1: Fundamentals" class="notebook-input w-full px-3 py-2.5 text-sm" />
+                </div>
+              </div>
+
+              <!-- Topic Name -->
+              <div>
+                <label class="block text-xs font-bold text-navy mb-1.5">Topic Name *</label>
+                <input id="studioTopicTitle" type="text" required value="${escapeHtml(editCtx?.tp.title || '')}" placeholder="Enter the exact topic title" class="notebook-input w-full px-3.5 py-2.5 text-sm" />
+              </div>
+
+              <!-- Topic Description -->
+              <div>
+                <label class="block text-xs font-bold text-navy mb-1.5">Topic Description</label>
+                <textarea id="studioTopicDesc" rows="4" placeholder="Write a clear explanation or syllabus summary for students..." class="notebook-input w-full px-3.5 py-2.5 text-sm">${escapeHtml(editCtx?.tp.description || '')}</textarea>
+              </div>
+
+              <!-- YouTube Video URL + Live Validator -->
+              <div class="p-4 rounded-xl bg-paper border-2 border-navy/15 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold text-navy">YouTube Video URL (Optional)</label>
+                  <span class="text-[11px] text-slate-500">Leave blank to show "Coming Soon"</span>
+                </div>
+                <input id="studioYoutubeUrl" type="url" value="${escapeHtml(editCtx?.existingVideo?.youtubeUrl || '')}" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..." class="notebook-input w-full px-3.5 py-2 text-sm" />
+                <input id="studioVideoTitle" type="text" value="${escapeHtml(editCtx?.existingVideo?.title || '')}" placeholder="Custom video title (optional, defaults to topic name)" class="notebook-input w-full px-3.5 py-2 text-xs" />
+                <div id="youtubeValidationMsg" class="text-xs"></div>
+              </div>
+
+              <!-- Google Drive PDF URL + Live Validator -->
+              <div class="p-4 rounded-xl bg-paper border-2 border-navy/15 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold text-navy">Google Drive PDF Link (Optional)</label>
+                  <span class="text-[11px] text-slate-500">Leave blank to show "Coming Soon"</span>
+                </div>
+                <input id="studioDriveUrl" type="url" value="${escapeHtml(editCtx?.existingNote?.driveUrl || '')}" placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing" class="notebook-input w-full px-3.5 py-2 text-sm" />
+                <input id="studioNoteTitle" type="text" value="${escapeHtml(editCtx?.existingNote?.title || '')}" placeholder="Custom PDF notes title (optional)" class="notebook-input w-full px-3.5 py-2 text-xs" />
+                <div id="driveValidationMsg" class="text-xs"></div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">
+                  <strong>Tip:</strong> In Google Drive, click <em>Share → General access → Anyone with the link (Viewer)</em> so every student can preview and download the PDF without permission errors.
+                </p>
+              </div>
+
+              <!-- Optional Quick Important Question -->
+              ${!isEdit ? `
+                <div class="p-4 rounded-xl bg-paper border-2 border-navy/15 space-y-2.5">
+                  <label class="block text-xs font-bold text-navy">Quick Important Question (Optional)</label>
+                  <input id="studioQuickQuestion" type="text" placeholder="Add an important exam question for this topic..." class="notebook-input w-full px-3.5 py-2 text-sm" />
+                  <textarea id="studioQuickAnswer" rows="2" placeholder="Optional answer or key points..." class="notebook-input w-full px-3.5 py-2 text-xs"></textarea>
+                </div>
+              ` : ''}
+
+              <!-- Submit & Preview Actions -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <button type="button" id="studioLivePreviewBtn" class="btn-sketch px-4 py-2.5 text-sm bg-soft-purple/30 text-navy">
+                  👁 Full-Screen Preview
+                </button>
+                <div class="flex items-center gap-2">
+                  ${isEdit ? `
+                    <button type="button" id="studioDeleteTopicBtn" class="btn-sketch px-4 py-2.5 text-sm bg-rose-600 text-white border-rose-900">
+                      Delete Topic
+                    </button>
+                  ` : ''}
+                  <button type="submit" class="btn-sketch px-5 py-2.5 text-sm bg-navy text-paper">
+                    ${isEdit ? 'Save Topic Changes ✓' : 'Save & Generate Page ✓'}
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <!-- Right Live Auto-Design Inspector -->
+            <div class="lg:col-span-5 sketch-card p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-navy/10 pb-2.5">
+                <h3 class="font-hand text-2xl font-bold text-navy">Live Blueprint Summary</h3>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Auto-Template</span>
+              </div>
+              <div id="studioMiniPreview" class="space-y-3 text-xs"></div>
+            </div>
+          </div>
+        `;
+
+        const subSelect = document.getElementById('studioSubjectSelect');
+        const newSubWrap = document.getElementById('newSubjectNameWrap');
+        const newSubInput = document.getElementById('studioNewSubjectName');
+        const chSelect = document.getElementById('studioChapterSelect');
+        const newChWrap = document.getElementById('newChapterNameWrap');
+        const newChInput = document.getElementById('studioNewChapterTitle');
+        const topicTitleInput = document.getElementById('studioTopicTitle');
+        const topicDescInput = document.getElementById('studioTopicDesc');
+        const ytInput = document.getElementById('studioYoutubeUrl');
+        const ytTitleInput = document.getElementById('studioVideoTitle');
+        const ytMsg = document.getElementById('youtubeValidationMsg');
+        const driveInput = document.getElementById('studioDriveUrl');
+        const driveTitleInput = document.getElementById('studioNoteTitle');
+        const driveMsg = document.getElementById('driveValidationMsg');
+        const miniPreview = document.getElementById('studioMiniPreview');
+
+        if (!isEdit && state.data.subjects.length > 0) {
+          subSelect.value = state.data.subjects[0].id;
+        }
+
+        function refreshChapterDropdown() {
+          const sid = subSelect.value;
+          const isNewSub = sid === '__new__';
+          newSubWrap.classList.toggle('hidden', !isNewSub);
+          newSubInput.required = isNewSub;
+
+          const sub = getSubjectById(sid);
+          const chapters = sub ? sub.chapters : [];
+
+          chSelect.innerHTML = `<option value="__new__">+ Create New Chapter...</option>` +
+            chapters.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)}</option>`).join('');
+
+          if (editCtx && editCtx.sub.id === sid) {
+            chSelect.value = editCtx.ch.id;
+          } else if (chapters.length > 0) {
+            chSelect.value = chapters[0].id;
+          } else {
+            chSelect.value = '__new__';
+          }
+          refreshChapterInputVisibility();
+        }
+
+        function refreshChapterInputVisibility() {
+          const isNewCh = chSelect.value === '__new__';
+          newChWrap.classList.toggle('hidden', !isNewCh);
+          newChInput.required = isNewCh;
+        }
+
+        function updateLiveValidationAndMiniPreview() {
+          const yt = parseYouTubeUrl(ytInput.value);
+          const drv = parseGoogleDriveUrl(driveInput.value);
+
+          if (yt.empty) {
+            ytMsg.innerHTML = `<span class="text-slate-500">No video entered → Will display a clean "Coming Soon" card.</span>`;
+          } else if (yt.valid) {
+            ytMsg.innerHTML = `<span class="text-emerald-700 font-semibold">✓ Valid YouTube Video ID: <code class="bg-emerald-50 px-1.5 py-0.5 rounded">${escapeHtml(yt.videoId)}</code></span>`;
+          } else {
+            ytMsg.innerHTML = `<span class="text-rose-700 font-semibold">✕ ${escapeHtml(yt.error)}</span>`;
+          }
+
+          if (drv.empty) {
+            driveMsg.innerHTML = `<span class="text-slate-500">No PDF entered → Will display a clean "Coming Soon" card.</span>`;
+          } else if (drv.valid) {
+            driveMsg.innerHTML = `<span class="text-emerald-700 font-semibold">✓ Valid Google Drive File ID: <code class="bg-emerald-50 px-1.5 py-0.5 rounded">${escapeHtml(drv.fileId.slice(0, 18))}…</code></span>`;
+          } else {
+            driveMsg.innerHTML = `<span class="text-rose-700 font-semibold">✕ ${escapeHtml(drv.error)}</span>`;
+          }
+
+          const subName = subSelect.value === '__new__'
+            ? (newSubInput.value.trim() || 'New Subject')
+            : (getSubjectById(subSelect.value)?.name || 'Subject');
+          const chName = chSelect.value === '__new__'
+            ? (newChInput.value.trim() || 'New Chapter')
+            : (getChapterById(getSubjectById(subSelect.value), chSelect.value)?.title || 'Chapter');
+          const tName = topicTitleInput.value.trim() || 'Untitled Topic';
+
+          miniPreview.innerHTML = `
+            <div class="p-3.5 rounded-xl bg-white border-2 border-navy/15 space-y-2">
+              <div class="text-[11px] font-bold text-pencil-blue">${escapeHtml(subName)} / ${escapeHtml(chName)}</div>
+              <div class="font-hand text-xl font-bold text-navy leading-tight">${escapeHtml(tName)}</div>
+              <p class="text-slate-600 line-clamp-3">${escapeHtml(topicDescInput.value.trim() || 'Description will appear on ruled notebook paper.')}</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="p-3 rounded-xl border ${yt.valid && !yt.empty ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-paper-deep border-navy/15 text-slate-600'}">
+                <div class="font-bold">Video Player</div>
+                <div class="text-[11px] mt-0.5">${yt.empty ? 'Coming Soon' : yt.valid ? 'Embed Ready ✓' : 'Invalid URL ✕'}</div>
+              </div>
+              <div class="p-3 rounded-xl border ${drv.valid && !drv.empty ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-paper-deep border-navy/15 text-slate-600'}">
+                <div class="font-bold">PDF Notes</div>
+                <div class="text-[11px] mt-0.5">${drv.empty ? 'Coming Soon' : drv.valid ? 'Preview &amp; DL Ready ✓' : 'Invalid URL ✕'}</div>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500">
+              Click <strong>Full-Screen Preview</strong> to inspect the exact student learning page before saving.
+            </p>
+          `;
+        }
+
+        subSelect.addEventListener('change', () => {
+          refreshChapterDropdown();
+          updateLiveValidationAndMiniPreview();
+        });
+        chSelect.addEventListener('change', () => {
+          refreshChapterInputVisibility();
+          updateLiveValidationAndMiniPreview();
+        });
+        [newSubInput, newChInput, topicTitleInput, topicDescInput, ytInput, driveInput].forEach(el => {
+          el.addEventListener('input', updateLiveValidationAndMiniPreview);
+        });
+
+        refreshChapterDropdown();
+        updateLiveValidationAndMiniPreview();
+
+        document.getElementById('cancelEditTopicBtn')?.addEventListener('click', () => {
+          state.editingTopicRef = null;
+          renderApp();
+        });
+
+        document.getElementById('studioLivePreviewBtn')?.addEventListener('click', () => {
+          const yt = parseYouTubeUrl(ytInput.value);
+          const drv = parseGoogleDriveUrl(driveInput.value);
+          if (!yt.valid) return showToast(yt.error, 'error');
+          if (!drv.valid) return showToast(drv.error, 'error');
+
+          const previewSubject = subSelect.value === '__new__'
+            ? { id: 'preview-sub', name: newSubInput.value.trim() || 'New Subject' }
+            : (getSubjectById(subSelect.value) || { id: 'preview-sub', name: 'Subject' });
+          const previewChapter = chSelect.value === '__new__'
+            ? { id: 'preview-ch', title: newChInput.value.trim() || 'New Chapter' }
+            : (getChapterById(previewSubject, chSelect.value) || { id: 'preview-ch', title: 'Chapter' });
+          const previewTopic = {
+            id: 'preview-topic',
+            title: topicTitleInput.value.trim() || 'Untitled Topic',
+            description: topicDescInput.value.trim(),
+          };
+
+          const previewVideos = !yt.empty ? [{ id: 'pv1', title: ytTitleInput.value.trim() || previewTopic.title, youtubeUrl: yt.cleanUrl, videoId: yt.videoId }] : [];
+          const previewNotes = !drv.empty ? [{ id: 'pn1', title: driveTitleInput.value.trim() || `${previewTopic.title} — PDF Notes`, driveUrl: drv.cleanUrl, fileId: drv.fileId }] : [];
+          const quickQ = document.getElementById('studioQuickQuestion')?.value.trim();
+          const quickA = document.getElementById('studioQuickAnswer')?.value.trim();
+          const previewQuestions = isEdit
+            ? editCtx.existingQuestions
+            : (quickQ ? [{ id: 'pq1', question: quickQ, answer: quickA || '' }] : []);
+
+          openModal({
+            title: 'Auto-Generated Learning Page Preview',
+            maxWidthClass: 'max-w-4xl',
+            bodyHtml: buildAutoTopicLearningHtml({
+              subject: previewSubject,
+              chapter: previewChapter,
+              topic: previewTopic,
+              videos: previewVideos,
+              notes: previewNotes,
+              questions: previewQuestions,
+              isPreview: true,
+            }),
+            footerButtons: [{ label: 'Close Preview', className: 'btn-sketch px-5 py-2 text-sm bg-navy text-paper' }],
+            onMount: (bodyEl) => bindTopicInteractiveControls(bodyEl),
+          });
+        });
+
+        document.getElementById('studioDeleteTopicBtn')?.addEventListener('click', () => {
+          if (!editCtx) return;
+          confirmDialog({
+            title: 'Delete Topic?',
+            message: `Are you sure you want to delete "${editCtx.tp.title}" along with its linked videos, PDF notes, and questions?`,
+            confirmLabel: 'Delete Topic',
+            danger: true,
+            onConfirm: () => {
+              deleteTopicById(editCtx.sub.id, editCtx.ch.id, editCtx.tp.id);
+              state.editingTopicRef = null;
+              saveDraftToLocalStorage();
+              showToast('Topic deleted from local draft.', 'info');
+              renderApp();
+            },
+          });
+        });
+
+        document.getElementById('topicStudioForm').addEventListener('submit', e => {
+          e.preventDefault();
+
+          const yt = parseYouTubeUrl(ytInput.value);
+          const drv = parseGoogleDriveUrl(driveInput.value);
+
+          if (!yt.valid) {
+            showToast(yt.error, 'error');
+            ytInput.focus();
+            return;
+          }
+          if (!drv.valid) {
+            showToast(drv.error, 'error');
+            driveInput.focus();
+            return;
+          }
+
+          const title = topicTitleInput.value.trim();
+          if (!title) {
+            showToast('Please enter a topic name.', 'error');
+            return;
+          }
+
+          let subject;
+          if (subSelect.value === '__new__') {
+            const sName = newSubInput.value.trim();
+            if (!sName) return showToast('Please enter a name for the new subject.', 'error');
+            let newId = slugify(sName);
+            if (getSubjectById(newId)) newId = `${newId}-${Date.now().toString(36).slice(-3)}`;
+            subject = { id: newId, name: sName, code: '', description: '', color: '#5577B8', chapters: [] };
+            state.data.subjects.push(subject);
+          } else {
+            subject = getSubjectById(subSelect.value);
+          }
+
+          let chapter;
+          if (chSelect.value === '__new__') {
+            const cTitle = newChInput.value.trim();
+            if (!cTitle) return showToast('Please enter a title for the new chapter.', 'error');
+            chapter = {
+              id: `${subject.id}-${slugify(cTitle)}`,
+              title: cTitle,
+              order: subject.chapters.length + 1,
+              topics: [],
+            };
+            subject.chapters.push(chapter);
+          } else {
+            chapter = getChapterById(subject, chSelect.value);
+          }
+
+          let topicId;
+          if (isEdit) {
+            topicId = editCtx.tp.id;
+            if (editCtx.sub.id !== subject.id || editCtx.ch.id !== chapter.id) {
+              editCtx.ch.topics = editCtx.ch.topics.filter(t => t.id !== topicId);
+              chapter.topics.push({
+                id: topicId,
+                title,
+                description: topicDescInput.value.trim(),
+                order: chapter.topics.length + 1,
+                updatedAt: new Date().toISOString(),
+              });
+            } else {
+              editCtx.tp.title = title;
+              editCtx.tp.description = topicDescInput.value.trim();
+              editCtx.tp.updatedAt = new Date().toISOString();
+            }
+
+            if (!yt.empty) {
+              if (editCtx.existingVideo) {
+                editCtx.existingVideo.subjectId = subject.id;
+                editCtx.existingVideo.chapterId = chapter.id;
+                editCtx.existingVideo.title = ytTitleInput.value.trim() || title;
+                editCtx.existingVideo.youtubeUrl = yt.cleanUrl;
+                editCtx.existingVideo.videoId = yt.videoId;
+              } else {
+                state.data.videos.push({
+                  id: uid('vid'),
+                  subjectId: subject.id,
+                  chapterId: chapter.id,
+                  topicId,
+                  title: ytTitleInput.value.trim() || title,
+                  youtubeUrl: yt.cleanUrl,
+                  videoId: yt.videoId,
+                });
+              }
+            } else if (editCtx.existingVideo) {
+              state.data.videos = state.data.videos.filter(v => v.id !== editCtx.existingVideo.id);
+            }
+
+            if (!drv.empty) {
+              if (editCtx.existingNote) {
+                editCtx.existingNote.subjectId = subject.id;
+                editCtx.existingNote.chapterId = chapter.id;
+                editCtx.existingNote.title = driveTitleInput.value.trim() || `${title} — Study Notes`;
+                editCtx.existingNote.driveUrl = drv.cleanUrl;
+                editCtx.existingNote.fileId = drv.fileId;
+              } else {
+                state.data.notes.push({
+                  id: uid('note'),
+                  subjectId: subject.id,
+                  chapterId: chapter.id,
+                  topicId,
+                  title: driveTitleInput.value.trim() || `${title} — Study Notes`,
+                  driveUrl: drv.cleanUrl,
+                  fileId: drv.fileId,
+                });
+              }
+            } else if (editCtx.existingNote) {
+              state.data.notes = state.data.notes.filter(n => n.id !== editCtx.existingNote.id);
+            }
+
+            state.editingTopicRef = null;
+            saveDraftToLocalStorage();
+            showToast(`Updated "${title}" successfully!`, 'success');
+          } else {
+            topicId = `${subject.id}-${slugify(title)}-${Date.now().toString(36).slice(-3)}`;
+            chapter.topics.push({
+              id: topicId,
+              title,
+              description: topicDescInput.value.trim(),
+              order: chapter.topics.length + 1,
+              updatedAt: new Date().toISOString(),
+            });
+
+            if (!yt.empty) {
+              state.data.videos.push({
+                id: uid('vid'),
+                subjectId: subject.id,
+                chapterId: chapter.id,
+                topicId,
+                title: ytTitleInput.value.trim() || title,
+                youtubeUrl: yt.cleanUrl,
+                videoId: yt.videoId,
+              });
+            }
+
+            if (!drv.empty) {
+              state.data.notes.push({
+                id: uid('note'),
+                subjectId: subject.id,
+                chapterId: chapter.id,
+                topicId,
+                title: driveTitleInput.value.trim() || `${title} — Study Notes`,
+                driveUrl: drv.cleanUrl,
+                fileId: drv.fileId,
+              });
+            }
+
+            const qText = document.getElementById('studioQuickQuestion')?.value.trim();
+            const aText = document.getElementById('studioQuickAnswer')?.value.trim();
+            if (qText) {
+              state.data.questions.push({
+                id: uid('q'),
+                subjectId: subject.id,
+                chapterId: chapter.id,
+                topicId,
+                question: qText,
+                answer: aText || '',
+              });
+            }
+
+            saveDraftToLocalStorage();
+            showToast(`Created "${title}" and auto-generated its learning page!`, 'success');
+          }
+
+          state.activeSubjectId = subject.id;
+          state.activeTopicId = topicId;
+          renderApp();
+        });
+      }
+
+      function deleteTopicById(subjectId, chapterId, topicId) {
+        const sub = getSubjectById(subjectId);
+        const ch = getChapterById(sub, chapterId);
+        if (ch) {
+          ch.topics = ch.topics.filter(t => t.id !== topicId);
+        }
+        state.data.videos = state.data.videos.filter(v => v.topicId !== topicId);
+        state.data.notes = state.data.notes.filter(n => n.topicId !== topicId);
+        state.data.questions = state.data.questions.filter(q => q.topicId !== topicId);
+      }
+
+      /* -----------------------------------------------------------------------
+         11C. SUBJECTS & CHAPTERS MANAGER
+         ----------------------------------------------------------------------- */
+      function renderAdminSubjects(panel) {
+        panel.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <form id="subjectManagerForm" class="lg:col-span-5 sketch-card p-5 bg-white space-y-4">
+              <h2 class="font-hand text-2xl font-bold text-navy">Add New Subject</h2>
+              <div>
+                <label class="block text-xs font-bold text-navy mb-1">Subject Name *</label>
+                <input id="subNameInput" type="text" required placeholder="e.g., Operating Systems" class="notebook-input w-full px-3 py-2 text-sm" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Subject ID (Preserved)</label>
+                  <input id="subIdInput" type="text" placeholder="auto-generated" class="notebook-input w-full px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Course Code</label>
+                  <input id="subCodeInput" type="text" placeholder="e.g., CS301" class="notebook-input w-full px-3 py-2 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy mb-1">Description</label>
+                <textarea id="subDescInput" rows="3" placeholder="Brief subject overview..." class="notebook-input w-full px-3 py-2 text-sm"></textarea>
+              </div>
+              <button type="submit" class="btn-sketch w-full py-2.5 text-sm bg-navy text-paper">+ Add Subject</button>
+            </form>
+
+            <div class="lg:col-span-7 space-y-4">
+              ${state.data.subjects.length === 0 ? `
+                <div class="sketch-dashed p-8 text-center">
+                  <p class="font-hand text-xl font-bold text-navy">No Subjects Yet</p>
+                  <p class="text-xs text-slate-600 mt-1">Create your first subject using the form on the left.</p>
+                </div>
+              ` : state.data.subjects.map(sub => `
+                <div class="sketch-card p-5 space-y-3">
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <h3 class="font-hand text-2xl font-bold text-navy">${escapeHtml(sub.name)}</h3>
+                      <div class="text-xs text-slate-500">Verified ID: <code class="bg-paper-deep px-1.5 py-0.5 rounded">${escapeHtml(sub.id)}</code> ${sub.code ? `• ${escapeHtml(sub.code)}` : ''}</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button type="button" data-add-chapter="${escapeHtml(sub.id)}" class="px-3 py-1 rounded-lg border border-pencil-blue text-pencil-blue text-xs font-semibold hover:bg-pencil-blue/10">
+                        + Chapter
+                      </button>
+                      <button type="button" data-edit-subject="${escapeHtml(sub.id)}" class="px-3 py-1 rounded-lg border border-navy/25 text-navy text-xs font-semibold hover:bg-paper-deep">
+                        Edit
+                      </button>
+                      <button type="button" data-delete-subject="${escapeHtml(sub.id)}" class="px-3 py-1 rounded-lg border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50">
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                  ${sub.description ? `<p class="text-xs text-slate-600">${escapeHtml(sub.description)}</p>` : ''}
+
+                  <div class="pt-2 border-t border-navy/10 space-y-2">
+                    <div class="text-xs font-bold text-slate-500 uppercase">Chapters (${sub.chapters.length})</div>
+                    ${sub.chapters.length === 0 ? `<p class="text-xs text-slate-500 italic">No chapters added yet.</p>` : sub.chapters.map(ch => `
+                      <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-paper border border-navy/10 text-xs">
+                        <div>
+                          <span class="font-bold text-navy">${escapeHtml(ch.title)}</span>
+                          <span class="text-slate-500 ml-2">(${ch.topics.length} topic${ch.topics.length === 1 ? '' : 's'})</span>
+                        </div>
+                        <button type="button" data-delete-chapter="${escapeHtml(sub.id)}|${escapeHtml(ch.id)}" class="text-rose-600 hover:underline font-semibold">Remove</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        const nameInput = document.getElementById('subNameInput');
+        const idInput = document.getElementById('subIdInput');
+        nameInput.addEventListener('input', () => {
+          if (!idInput.dataset.manual) {
+            idInput.value = slugify(nameInput.value);
+          }
+        });
+        idInput.addEventListener('input', () => {
+          idInput.dataset.manual = idInput.value ? '1' : '';
+        });
+
+        document.getElementById('subjectManagerForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const name = nameInput.value.trim();
+          const id = slugify(idInput.value.trim() || name);
+          if (!name) return;
+          if (getSubjectById(id)) {
+            showToast(`Subject ID "${id}" already exists. Choose a unique ID.`, 'error');
+            return;
+          }
+          state.data.subjects.push({
+            id,
+            name,
+            code: document.getElementById('subCodeInput').value.trim(),
+            description: document.getElementById('subDescInput').value.trim(),
+            color: '#5577B8',
+            chapters: [],
+          });
+          saveDraftToLocalStorage();
+          showToast(`Subject "${name}" added!`, 'success');
+          renderApp();
+        });
+
+        panel.querySelectorAll('[data-add-chapter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sub = getSubjectById(btn.dataset.addChapter);
+            if (!sub) return;
+            openModal({
+              title: `Add Chapter to ${sub.name}`,
+              bodyHtml: `
+                <div class="space-y-3">
+                  <label class="block text-xs font-bold text-navy">Chapter Title *</label>
+                  <input id="modalChapterTitle" type="text" placeholder="e.g., Chapter 1: Introduction" class="notebook-input w-full px-3.5 py-2.5 text-sm" />
+                </div>
+              `,
+              footerButtons: [
+                { label: 'Cancel', className: 'px-4 py-2 rounded-xl border-2 border-navy/20 text-sm font-semibold' },
+                {
+                  label: 'Add Chapter',
+                  className: 'btn-sketch px-4 py-2 text-sm bg-navy text-paper',
+                  onClick: () => {
+                    const cTitle = document.getElementById('modalChapterTitle')?.value.trim();
+                    if (!cTitle) return showToast('Chapter title is required.', 'error');
+                    sub.chapters.push({
+                      id: `${sub.id}-${slugify(cTitle)}-${Date.now().toString(36).slice(-2)}`,
+                      title: cTitle,
+                      order: sub.chapters.length + 1,
+                      topics: [],
+                    });
+                    saveDraftToLocalStorage();
+                    showToast(`Chapter "${cTitle}" added!`, 'success');
+                    renderApp();
+                  },
+                },
+              ],
+            });
+          });
+        });
+
+        panel.querySelectorAll('[data-edit-subject]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sub = getSubjectById(btn.dataset.editSubject);
+            if (!sub) return;
+            openModal({
+              title: `Edit Subject (${sub.id})`,
+              bodyHtml: `
+                <div class="space-y-3">
+                  <p class="text-xs text-slate-500">Verified Subject ID <code class="bg-paper-deep px-1.5 py-0.5 rounded">${escapeHtml(sub.id)}</code> is preserved automatically.</p>
+                  <div>
+                    <label class="block text-xs font-bold text-navy mb-1">Subject Name *</label>
+                    <input id="editSubName" type="text" value="${escapeHtml(sub.name)}" class="notebook-input w-full px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-navy mb-1">Course Code</label>
+                    <input id="editSubCode" type="text" value="${escapeHtml(sub.code || '')}" class="notebook-input w-full px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-navy mb-1">Description</label>
+                    <textarea id="editSubDesc" rows="3" class="notebook-input w-full px-3 py-2 text-sm">${escapeHtml(sub.description || '')}</textarea>
+                  </div>
+                </div>
+              `,
+              footerButtons: [
+                { label: 'Cancel', className: 'px-4 py-2 rounded-xl border-2 border-navy/20 text-sm font-semibold' },
+                {
+                  label: 'Save Changes',
+                  className: 'btn-sketch px-4 py-2 text-sm bg-navy text-paper',
+                  onClick: () => {
+                    const n = document.getElementById('editSubName')?.value.trim();
+                    if (!n) return showToast('Subject name cannot be empty.', 'error');
+                    sub.name = n;
+                    sub.code = document.getElementById('editSubCode')?.value.trim() || '';
+                    sub.description = document.getElementById('editSubDesc')?.value.trim() || '';
+                    saveDraftToLocalStorage();
+                    showToast('Subject updated!', 'success');
+                    renderApp();
+                  },
+                },
+              ],
+            });
+          });
+        });
+
+        panel.querySelectorAll('[data-delete-subject]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sub = getSubjectById(btn.dataset.deleteSubject);
+            if (!sub) return;
+            confirmDialog({
+              title: 'Delete Subject?',
+              message: `Delete "${sub.name}" and all of its chapters, topics, linked videos, PDFs, and questions?`,
+              confirmLabel: 'Delete Subject',
+              danger: true,
+              onConfirm: () => {
+                state.data.subjects = state.data.subjects.filter(s => s.id !== sub.id);
+                state.data.videos = state.data.videos.filter(v => v.subjectId !== sub.id);
+                state.data.notes = state.data.notes.filter(n => n.subjectId !== sub.id);
+                state.data.questions = state.data.questions.filter(q => q.subjectId !== sub.id);
+                saveDraftToLocalStorage();
+                showToast(`Deleted "${sub.name}".`, 'info');
+                renderApp();
+              },
+            });
+          });
+        });
+
+        panel.querySelectorAll('[data-delete-chapter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [sid, cid] = btn.dataset.deleteChapter.split('|');
+            const sub = getSubjectById(sid);
+            const ch = getChapterById(sub, cid);
+            if (!ch) return;
+            confirmDialog({
+              title: 'Delete Chapter?',
+              message: `Remove chapter "${ch.title}" and all topics inside it?`,
+              confirmLabel: 'Remove Chapter',
+              danger: true,
+              onConfirm: () => {
+                const topicIds = new Set(ch.topics.map(t => t.id));
+                sub.chapters = sub.chapters.filter(c => c.id !== cid);
+                state.data.videos = state.data.videos.filter(v => !topicIds.has(v.topicId));
+                state.data.notes = state.data.notes.filter(n => !topicIds.has(n.topicId));
+                state.data.questions = state.data.questions.filter(q => !topicIds.has(q.topicId));
+                saveDraftToLocalStorage();
+                showToast('Chapter removed.', 'info');
+                renderApp();
+              },
+            });
+          });
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         11D. VIDEO MANAGER
+         ----------------------------------------------------------------------- */
+      function renderAdminVideos(panel) {
+        const allTopics = getAllTopicsFlat();
+        panel.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <form id="addVideoForm" class="lg:col-span-5 sketch-card p-5 bg-white space-y-4">
+              <h2 class="font-hand text-2xl font-bold text-navy">Add YouTube Video</h2>
+              ${allTopics.length === 0 ? `
+                <p class="text-xs text-amber-800 bg-amber-50 p-3 rounded-xl border border-amber-300">Create a topic first in the Add Topic Studio before attaching extra videos.</p>
+              ` : `
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Link to Topic *</label>
+                  <select id="vidTopicSelect" class="notebook-input w-full px-3 py-2 text-sm">
+                    ${allTopics.map(item => `<option value="${escapeHtml(item.subject.id)}|${escapeHtml(item.chapter.id)}|${escapeHtml(item.topic.id)}">${escapeHtml(item.subject.name)} → ${escapeHtml(item.topic.title)}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Video Title *</label>
+                  <input id="vidTitleInput" type="text" required placeholder="e.g., Part 2: Solved Examples" class="notebook-input w-full px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">YouTube URL *</label>
+                  <input id="vidUrlInput" type="url" required placeholder="https://www.youtube.com/watch?v=..." class="notebook-input w-full px-3 py-2 text-sm" />
+                  <div id="vidUrlStatus" class="text-xs mt-1"></div>
+                </div>
+                <button type="submit" class="btn-sketch w-full py-2.5 text-sm bg-navy text-paper">+ Add Video</button>
+              `}
+            </form>
+
+            <div class="lg:col-span-7 space-y-3">
+              ${state.data.videos.length === 0 ? `
+                <div class="sketch-dashed p-8 text-center">
+                  <p class="font-hand text-xl font-bold text-navy">No YouTube Videos Linked Yet</p>
+                </div>
+              ` : state.data.videos.map(v => `
+                <div class="sketch-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="font-bold text-navy text-sm truncate">${escapeHtml(v.title)}</div>
+                    <div class="text-xs text-slate-500 mt-0.5">
+                      Video ID: <code class="bg-paper-deep px-1.5 py-0.5 rounded">${escapeHtml(v.videoId)}</code> • Topic: ${escapeHtml(v.topicId)}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <a href="${escapeHtml(v.youtubeUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg border border-pencil-blue text-pencil-blue text-xs font-semibold">Open ↗</a>
+                    <button type="button" data-delete-video="${escapeHtml(v.id)}" class="px-3 py-1 rounded-lg border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50">Delete</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        const urlIn = document.getElementById('vidUrlInput');
+        const urlSt = document.getElementById('vidUrlStatus');
+        urlIn?.addEventListener('input', () => {
+          const parsed = parseYouTubeUrl(urlIn.value);
+          urlSt.innerHTML = parsed.empty ? '' : parsed.valid
+            ? `<span class="text-emerald-700 font-semibold">✓ Valid Video ID: ${escapeHtml(parsed.videoId)}</span>`
+            : `<span class="text-rose-700 font-semibold">✕ ${escapeHtml(parsed.error)}</span>`;
+        });
+
+        document.getElementById('addVideoForm')?.addEventListener('submit', e => {
+          e.preventDefault();
+          const parsed = parseYouTubeUrl(urlIn.value);
+          if (!parsed.valid || parsed.empty) return showToast(parsed.error || 'Enter a valid YouTube URL.', 'error');
+          const [subjectId, chapterId, topicId] = document.getElementById('vidTopicSelect').value.split('|');
+          state.data.videos.push({
+            id: uid('vid'),
+            subjectId,
+            chapterId,
+            topicId,
+            title: document.getElementById('vidTitleInput').value.trim(),
+            youtubeUrl: parsed.cleanUrl,
+            videoId: parsed.videoId,
+          });
+          saveDraftToLocalStorage();
+          showToast('Video added!', 'success');
+          renderApp();
+        });
+
+        panel.querySelectorAll('[data-delete-video]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            confirmDialog({
+              title: 'Delete Video?',
+              message: 'Remove this YouTube video link from your draft?',
+              confirmLabel: 'Delete',
+              danger: true,
+              onConfirm: () => {
+                state.data.videos = state.data.videos.filter(v => v.id !== btn.dataset.deleteVideo);
+                saveDraftToLocalStorage();
+                showToast('Video deleted.', 'info');
+                renderApp();
+              },
+            });
+          });
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         11E. PDF NOTES MANAGER
+         ----------------------------------------------------------------------- */
+      function renderAdminNotes(panel) {
+        const allTopics = getAllTopicsFlat();
+        panel.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <form id="addNoteForm" class="lg:col-span-5 sketch-card p-5 bg-white space-y-4">
+              <h2 class="font-hand text-2xl font-bold text-navy">Add Google Drive PDF</h2>
+              ${allTopics.length === 0 ? `
+                <p class="text-xs text-amber-800 bg-amber-50 p-3 rounded-xl border border-amber-300">Create a topic first in the Add Topic Studio before attaching PDF notes.</p>
+              ` : `
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Link to Topic *</label>
+                  <select id="noteTopicSelect" class="notebook-input w-full px-3 py-2 text-sm">
+                    ${allTopics.map(item => `<option value="${escapeHtml(item.subject.id)}|${escapeHtml(item.chapter.id)}|${escapeHtml(item.topic.id)}">${escapeHtml(item.subject.name)} → ${escapeHtml(item.topic.title)}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Notes Title *</label>
+                  <input id="noteTitleInput" type="text" required placeholder="e.g., Handwritten Formula Sheet" class="notebook-input w-full px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Google Drive Sharing URL *</label>
+                  <input id="noteUrlInput" type="url" required placeholder="https://drive.google.com/file/d/FILE_ID/view" class="notebook-input w-full px-3 py-2 text-sm" />
+                  <div id="noteUrlStatus" class="text-xs mt-1"></div>
+                </div>
+                <button type="submit" class="btn-sketch w-full py-2.5 text-sm bg-navy text-paper">+ Add PDF Note</button>
+              `}
+            </form>
+
+            <div class="lg:col-span-7 space-y-3">
+              ${state.data.notes.length === 0 ? `
+                <div class="sketch-dashed p-8 text-center">
+                  <p class="font-hand text-xl font-bold text-navy">No Google Drive PDFs Linked Yet</p>
+                </div>
+              ` : state.data.notes.map(n => `
+                <div class="sketch-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="font-bold text-navy text-sm truncate">${escapeHtml(n.title)}</div>
+                    <div class="text-xs text-slate-500 mt-0.5">
+                      File ID: <code class="bg-paper-deep px-1.5 py-0.5 rounded">${escapeHtml(n.fileId)}</code> • Topic: ${escapeHtml(n.topicId)}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <a href="${escapeHtml(n.driveUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg border border-pencil-blue text-pencil-blue text-xs font-semibold">Drive ↗</a>
+                    <button type="button" data-delete-note="${escapeHtml(n.id)}" class="px-3 py-1 rounded-lg border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50">Delete</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        const urlIn = document.getElementById('noteUrlInput');
+        const urlSt = document.getElementById('noteUrlStatus');
+        urlIn?.addEventListener('input', () => {
+          const parsed = parseGoogleDriveUrl(urlIn.value);
+          urlSt.innerHTML = parsed.empty ? '' : parsed.valid
+            ? `<span class="text-emerald-700 font-semibold">✓ Valid Drive File ID: ${escapeHtml(parsed.fileId.slice(0, 18))}…</span>`
+            : `<span class="text-rose-700 font-semibold">✕ ${escapeHtml(parsed.error)}</span>`;
+        });
+
+        document.getElementById('addNoteForm')?.addEventListener('submit', e => {
+          e.preventDefault();
+          const parsed = parseGoogleDriveUrl(urlIn.value);
+          if (!parsed.valid || parsed.empty) return showToast(parsed.error || 'Enter a valid Google Drive URL.', 'error');
+          const [subjectId, chapterId, topicId] = document.getElementById('noteTopicSelect').value.split('|');
+          state.data.notes.push({
+            id: uid('note'),
+            subjectId,
+            chapterId,
+            topicId,
+            title: document.getElementById('noteTitleInput').value.trim(),
+            driveUrl: parsed.cleanUrl,
+            fileId: parsed.fileId,
+          });
+          saveDraftToLocalStorage();
+          showToast('PDF note added!', 'success');
+          renderApp();
+        });
+
+        panel.querySelectorAll('[data-delete-note]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            confirmDialog({
+              title: 'Delete PDF Note?',
+              message: 'Remove this Google Drive PDF link from your draft?',
+              confirmLabel: 'Delete',
+              danger: true,
+              onConfirm: () => {
+                state.data.notes = state.data.notes.filter(n => n.id !== btn.dataset.deleteNote);
+                saveDraftToLocalStorage();
+                showToast('PDF note deleted.', 'info');
+                renderApp();
+              },
+            });
+          });
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         11F. IMPORTANT QUESTIONS MANAGER
+         ----------------------------------------------------------------------- */
+      function renderAdminQuestions(panel) {
+        const allTopics = getAllTopicsFlat();
+        panel.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <form id="addQuestionForm" class="lg:col-span-5 sketch-card p-5 bg-white space-y-4">
+              <h2 class="font-hand text-2xl font-bold text-navy">Add Important Question</h2>
+              ${allTopics.length === 0 ? `
+                <p class="text-xs text-amber-800 bg-amber-50 p-3 rounded-xl border border-amber-300">Create a topic first in the Add Topic Studio before adding questions.</p>
+              ` : `
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Link to Topic *</label>
+                  <select id="qTopicSelect" class="notebook-input w-full px-3 py-2 text-sm">
+                    ${allTopics.map(item => `<option value="${escapeHtml(item.subject.id)}|${escapeHtml(item.chapter.id)}|${escapeHtml(item.topic.id)}">${escapeHtml(item.subject.name)} → ${escapeHtml(item.topic.title)}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Question *</label>
+                  <textarea id="qTextInput" rows="3" required placeholder="Enter the verified exam or practice question..." class="notebook-input w-full px-3 py-2 text-sm"></textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Answer / Hint (Optional)</label>
+                  <textarea id="qAnswerInput" rows="3" placeholder="Optional solution or key points..." class="notebook-input w-full px-3 py-2 text-sm"></textarea>
+                </div>
+                <button type="submit" class="btn-sketch w-full py-2.5 text-sm bg-navy text-paper">+ Add Question</button>
+              `}
+            </form>
+
+            <div class="lg:col-span-7 space-y-3">
+              ${state.data.questions.length === 0 ? `
+                <div class="sketch-dashed p-8 text-center">
+                  <p class="font-hand text-xl font-bold text-navy">No Questions Added Yet</p>
+                </div>
+              ` : state.data.questions.map(q => `
+                <div class="sketch-card p-4 space-y-2">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="font-bold text-navy text-sm">${escapeHtml(q.question)}</div>
+                    <button type="button" data-delete-question="${escapeHtml(q.id)}" class="px-2.5 py-1 rounded-lg border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50 shrink-0">Delete</button>
+                  </div>
+                  ${q.answer ? `<p class="text-xs text-slate-600 bg-paper p-2.5 rounded-lg">${escapeHtml(q.answer)}</p>` : ''}
+                  <div class="text-[11px] text-slate-400">Topic ID: ${escapeHtml(q.topicId)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('addQuestionForm')?.addEventListener('submit', e => {
+          e.preventDefault();
+          const [subjectId, chapterId, topicId] = document.getElementById('qTopicSelect').value.split('|');
+          state.data.questions.push({
+            id: uid('q'),
+            subjectId,
+            chapterId,
+            topicId,
+            question: document.getElementById('qTextInput').value.trim(),
+            answer: document.getElementById('qAnswerInput').value.trim(),
+          });
+          saveDraftToLocalStorage();
+          showToast('Question added!', 'success');
+          renderApp();
+        });
+
+        panel.querySelectorAll('[data-delete-question]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            confirmDialog({
+              title: 'Delete Question?',
+              message: 'Remove this question from your draft?',
+              confirmLabel: 'Delete',
+              danger: true,
+              onConfirm: () => {
+                state.data.questions = state.data.questions.filter(q => q.id !== btn.dataset.deleteQuestion);
+                saveDraftToLocalStorage();
+                showToast('Question removed.', 'info');
+                renderApp();
+              },
+            });
+          });
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         11G. EXPORT & GITHUB PAGES PUBLISHING WORKFLOW
+         ----------------------------------------------------------------------- */
+      function renderAdminPublish(panel) {
+        const files = [
+          { key: 'subjects', filename: 'subjects.json', count: state.data.subjects.length, desc: 'Subjects, chapters, and topic metadata' },
+          { key: 'videos', filename: 'videos.json', count: state.data.videos.length, desc: 'Validated YouTube video links & IDs' },
+          { key: 'notes', filename: 'notes.json', count: state.data.notes.length, desc: 'Validated Google Drive PDF links & IDs' },
+          { key: 'questions', filename: 'questions.json', count: state.data.questions.length, desc: 'Important questions & answers' },
+        ];
+
+        panel.innerHTML = `
+          <div class="space-y-6">
+            <!-- Safe Static Architecture Banner -->
+            <div class="sketch-card p-5 sm:p-6 bg-white space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-navy/10 pb-3">
+                <div>
+                  <h2 class="font-hand text-2xl sm:text-3xl font-bold text-navy">Export Updated JSON &amp; Publish to GitHub Pages</h2>
+                  <p class="text-xs sm:text-sm text-slate-600">
+                    Your edits are currently stored in browser LocalStorage. Download the updated JSON files below and commit them to your GitHub repository's <code class="bg-paper-deep px-1.5 py-0.5 rounded font-semibold">data/</code> folder so every student sees them live.
+                  </p>
+                </div>
+                <button type="button" id="downloadAllJsonBtn" class="btn-sketch px-5 py-2.5 text-sm bg-navy text-paper shrink-0">
+                  ↓ Download All 4 JSON Files
+                </button>
+              </div>
+
+              <!-- 4 Individual JSON Export Cards -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                ${files.map(f => `
+                  <div class="p-4 rounded-xl bg-paper border-2 border-navy/15 flex flex-col justify-between gap-3">
+                    <div>
+                      <div class="font-bold text-navy text-sm">data/${escapeHtml(f.filename)}</div>
+                      <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(f.desc)}</div>
+                      <div class="mt-2 inline-block px-2 py-0.5 rounded-full bg-white border border-navy/15 text-xs font-bold text-pencil-blue">
+                        ${f.count} item${f.count === 1 ? '' : 's'}
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 pt-1">
+                      <button type="button" data-download-json="${f.key}" class="btn-sketch flex-1 py-1.5 text-xs bg-white text-navy">
+                        ↓ Download
+                      </button>
+                      <button type="button" data-inspect-json="${f.key}" class="px-2.5 py-1.5 rounded-xl border-2 border-navy/20 text-xs font-semibold text-navy hover:bg-paper-deep">
+                        Inspect
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Step-by-Step GitHub Pages Publishing Guide -->
+            <div class="sketch-card p-5 sm:p-6 bg-white space-y-4">
+              <h3 class="font-hand text-2xl font-bold text-navy">How to Publish Your Changes Globally</h3>
+              <ol class="space-y-3 text-xs sm:text-sm text-slate-700 list-decimal pl-5">
+                <li>
+                  <strong>Download the JSON files above</strong> (<code class="bg-paper-deep px-1.5 py-0.5 rounded">subjects.json</code>, <code class="bg-paper-deep px-1.5 py-0.5 rounded">videos.json</code>, <code class="bg-paper-deep px-1.5 py-0.5 rounded">notes.json</code>, <code class="bg-paper-deep px-1.5 py-0.5 rounded">questions.json</code>).
+                </li>
+                <li>
+                  <strong>Open your GitHub repository</strong> (<code class="bg-paper-deep px-1.5 py-0.5 rounded">studyverse/data/</code>) and click <em>Add file → Upload files</em> (or replace via Git commit).
+                </li>
+                <li>
+                  <strong>Commit the updated files</strong> to your main branch. Never add any GitHub tokens or secrets to frontend files.
+                </li>
+                <li>
+                  <strong>Wait ~1–2 minutes for GitHub Pages to redeploy.</strong> Once complete, every student opening your site will immediately see all new subjects, YouTube lectures, Google Drive PDFs, and questions.
+                </li>
+              </ol>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('downloadAllJsonBtn')?.addEventListener('click', () => {
+          files.forEach((f, idx) => {
+            setTimeout(() => {
+              downloadJsonFile(f.filename, state.data[f.key]);
+            }, idx * 220);
+          });
+          showToast('Downloading all 4 JSON files...', 'success');
+        });
+
+        panel.querySelectorAll('[data-download-json]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.downloadJson;
+            const fileObj = files.find(f => f.key === key);
+            if (fileObj) {
+              downloadJsonFile(fileObj.filename, state.data[key]);
+              showToast(`Downloaded ${fileObj.filename}`, 'success');
+            }
+          });
+        });
+
+        panel.querySelectorAll('[data-inspect-json]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.inspectJson;
+            const fileObj = files.find(f => f.key === key);
+            const pretty = JSON.stringify(state.data[key], null, 2);
+            openModal({
+              title: `data/${fileObj.filename}`,
+              maxWidthClass: 'max-w-2xl',
+              bodyHtml: `<pre class="text-xs bg-slate-900 text-emerald-300 p-4 rounded-xl overflow-x-auto max-h-[60vh]">${escapeHtml(pretty)}</pre>`,
+              footerButtons: [
+                {
+                  label: 'Copy JSON',
+                  className: 'btn-sketch px-4 py-2 text-xs bg-paper text-navy',
+                  closeOnClick: false,
+                  onClick: () => copyTextToClipboard(pretty),
+                },
+                { label: 'Close', className: 'btn-sketch px-4 py-2 text-xs bg-navy text-paper' },
+              ],
+            });
+          });
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         12. ADMIN PASSCODE GATE & MASTER ROUTER
+         ----------------------------------------------------------------------- */
+      function getSavedAdminPin() {
+        return localStorage.getItem(STORAGE_KEYS.ADMIN_PIN) || DEFAULT_ADMIN_PIN;
+      }
+
+      function openAdminAuthModal(targetAdminTab = null) {
+        openModal({
+          title: '🔒 Admin Content Studio Access',
+          bodyHtml: `
+            <form id="adminAuthForm" class="space-y-4">
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Enter your Admin Passcode to unlock the Content Studio. Students cannot edit your live GitHub repository without your GitHub account.
+              </p>
+              <div>
+                <label class="block text-xs font-bold text-navy mb-1.5">Admin Passcode</label>
+                <input id="adminPinInput" type="password" autocomplete="current-password" required placeholder="Enter passcode (default: 2026)" class="notebook-input w-full px-3.5 py-2.5 text-sm" />
+                <p id="adminPinError" class="text-xs text-rose-700 font-semibold mt-1.5 hidden"></p>
+              </div>
+            </form>
+          `,
+          footerButtons: [
+            { label: 'Cancel', className: 'px-4 py-2 rounded-xl border-2 border-navy/20 text-sm font-semibold text-slate-700 hover:bg-paper-deep' },
+            {
+              label: 'Unlock Studio',
+              className: 'btn-sketch px-5 py-2 text-sm bg-navy text-paper',
+              closeOnClick: false,
+              onClick: () => {
+                const input = document.getElementById('adminPinInput');
+                const errEl = document.getElementById('adminPinError');
+                if (input && input.value.trim() === getSavedAdminPin()) {
+                  state.adminUnlocked = true;
+                  sessionStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, '1');
+                  closeModal();
+                  showToast('Admin Studio unlocked!', 'success');
+                  switchMode('admin', targetAdminTab);
+                } else if (errEl) {
+                  errEl.textContent = 'Incorrect passcode. Default passcode is 2026.';
+                  errEl.classList.remove('hidden');
+                  input?.focus();
+                }
+              },
+            },
+          ],
+          onMount: (bodyEl) => {
+            const form = bodyEl.querySelector('#adminAuthForm');
+            const input = bodyEl.querySelector('#adminPinInput');
+            input?.focus();
+            form?.addEventListener('submit', e => {
+              e.preventDefault();
+              document.querySelector('#modalFooter button:last-child')?.click();
+            });
+          },
+        });
+      }
+
+      function openChangePinModal() {
+        openModal({
+          title: '🔑 Set Custom Admin Passcode',
+          bodyHtml: `
+            <div class="space-y-3">
+              <p class="text-xs text-slate-600">Choose a custom passcode for unlocking Admin Studio in this browser.</p>
+              <div>
+                <label class="block text-xs font-bold text-navy mb-1">New Passcode *</label>
+                <input id="newAdminPinInput" type="password" placeholder="Enter new passcode (min 4 chars)" class="notebook-input w-full px-3.5 py-2 text-sm" />
+              </div>
+            </div>
+          `,
+          footerButtons: [
+            { label: 'Cancel', className: 'px-4 py-2 rounded-xl border-2 border-navy/20 text-sm font-semibold' },
+            {
+              label: 'Save Passcode',
+              className: 'btn-sketch px-4 py-2 text-sm bg-navy text-paper',
+              closeOnClick: false,
+              onClick: () => {
+                const val = document.getElementById('newAdminPinInput')?.value.trim();
+                if (!val || val.length < 4) {
+                  return showToast('Passcode must be at least 4 characters.', 'error');
+                }
+                localStorage.setItem(STORAGE_KEYS.ADMIN_PIN, val);
+                closeModal();
+                showToast('Custom Admin Passcode saved!', 'success');
+              },
+            },
+          ],
+        });
+      }
+
+      function switchMode(newMode, targetAdminTab = null) {
+        if (newMode === 'admin' && !state.adminUnlocked) {
+          openAdminAuthModal(targetAdminTab);
+          return;
+        }
+        state.mode = newMode;
+        if (targetAdminTab) state.adminTab = targetAdminTab;
+        updateHeaderStatus();
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderApp() {
+        const root = document.getElementById('appRoot');
+        try {
+          if (state.mode === 'admin') {
+            renderAdminStudio(root);
+          } else {
+            renderStudentView(root);
+          }
+        } catch (err) {
+          console.error('Render error:', err);
+          root.innerHTML = `
+            <div class="sketch-card p-6 bg-rose-50 border-rose-700 text-rose-950 space-y-2">
+              <h2 class="font-hand text-2xl font-bold">Something went wrong while rendering</h2>
+              <p class="text-sm">${escapeHtml(err.message)}</p>
+            </div>
+          `;
+        }
+      }
+
+      // Global static listeners
+      document.getElementById('brandHomeBtn').addEventListener('click', () => {
+        state.studentView = 'home';
+        switchMode('student');
+      });
+      document.getElementById('navStudentBtn').addEventListener('click', () => switchMode('student'));
+      document.getElementById('navAdminBtn').addEventListener('click', () => switchMode('admin'));
+      document.getElementById('footerAdminBtn').addEventListener('click', () => switchMode('admin'));
+      document.getElementById('footerImportBtn').addEventListener('click', () => document.getElementById('jsonFileImporter').click());
+      document.getElementById('quickGoPublishBtn').addEventListener('click', () => switchMode('admin', 'publish'));
+
+      // Modal close controls
+      document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+      document.getElementById('modalBackdrop').addEventListener('click', e => {
+        if (e.target.id === 'modalBackdrop') closeModal();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      // JSON File Importer listener
+      document.getElementById('jsonFileImporter').addEventListener('change', e => {
+        handleJsonImportFiles(e.target.files);
+        e.target.value = '';
+      });
+
+      // Boot STUDYVERSE 2.0
+      window.addEventListener('DOMContentLoaded', initializeData);
+    })();
+  </script>
+</body>
+</html>
