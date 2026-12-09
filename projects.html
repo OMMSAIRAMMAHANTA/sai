@@ -56,7 +56,7 @@
             height: min(380px, 60vh);
             transform: translate(-50%, -50%);
             border-radius: 50%;
-            background: radial-gradient(circle, var(--active-glow, rgba(37, 99, 235, 0.26)) 0%, transparent 70%);
+            background: radial-gradient(circle, var(--active-glow, rgba(167, 139, 250, 0.3)) 0%, transparent 70%);
             z-index: 1;
             pointer-events: none;
             transition: background 0.5s ease;
@@ -176,12 +176,74 @@
             cursor: grab;
         }
 
+        .carousel-viewport.is-dragging,
+        .carousel-viewport.is-wheel-scrolling {
+            scroll-snap-type: none;
+            scroll-behavior: auto;
+        }
+
+        .carousel-viewport.is-dragging {
+            cursor: grabbing;
+        }
+
         .carousel-viewport:active {
             cursor: grabbing;
         }
 
         .carousel-viewport::-webkit-scrollbar {
             display: none;
+        }
+
+        /* Desktop-Only Subtle Edge Arrows (Never shown on mobile/touchscreens) */
+        .desktop-nav-arrow {
+            display: none;
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(8, 12, 22, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 15px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 20;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+            transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, opacity 0.25s ease;
+        }
+
+        .desktop-nav-arrow.prev-arrow {
+            left: 26px;
+        }
+
+        .desktop-nav-arrow.next-arrow {
+            right: 26px;
+        }
+
+        .desktop-nav-arrow:hover {
+            background: rgba(0, 234, 255, 0.16);
+            border-color: var(--primary-accent);
+            color: var(--primary-accent);
+            transform: translateY(-50%) scale(1.08);
+        }
+
+        .desktop-nav-arrow:active {
+            transform: translateY(-50%) scale(0.96);
+        }
+
+        .desktop-nav-arrow.is-disabled {
+            opacity: 0.22;
+            pointer-events: none;
+        }
+
+        @media (hover: hover) and (pointer: fine) and (min-width: 769px) {
+            .desktop-nav-arrow {
+                display: flex;
+            }
         }
 
         .carousel-track {
@@ -295,6 +357,18 @@
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
         }
 
+        .rank-badge {
+            font-size: 0.64rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: #e9d5ff;
+            background: rgba(109, 40, 217, 0.45);
+            border: 1px solid rgba(196, 181, 253, 0.38);
+            padding: 3px 8px;
+            border-radius: 999px;
+            backdrop-filter: blur(6px);
+        }
+
         /* Bottom Info Overlay */
         .poster-info {
             position: absolute;
@@ -337,42 +411,64 @@
             color: var(--text-muted);
         }
 
-        /* Subtle Indicator Dots */
+        /* Sleek Bottom Dock for Dots & Dim Copyright */
+        .bottom-dock {
+            position: fixed;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            z-index: 12;
+            pointer-events: none;
+        }
+
+        /* Subtle Micro Indicator Dots */
         .carousel-dots {
             display: flex;
             align-items: center;
-            gap: 7px;
-            margin-top: 8px;
-            z-index: 10;
+            gap: 5px;
+            padding: 3px 8px;
+            pointer-events: auto;
+            touch-action: none;
         }
 
         .dot {
-            width: 6px;
-            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            width: 4px;
+            height: 4px;
+            min-width: 4px;
+            min-height: 4px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.14);
             border: none;
+            outline: none;
             padding: 0;
+            margin: 0;
             cursor: pointer;
-            transition: width 0.3s ease, background-color 0.3s ease;
+            transition: width 0.28s ease, background-color 0.28s ease;
+        }
+
+        .dot:hover {
+            background: rgba(255, 255, 255, 0.32);
         }
 
         .dot.active {
-            width: 20px;
-            background: rgba(255, 255, 255, 0.85);
+            width: 14px;
+            background: rgba(255, 255, 255, 0.45);
         }
 
         footer {
-            position: fixed;
-            bottom: 14px;
-            left: 0;
-            right: 0;
             text-align: center;
-            color: rgba(255, 255, 255, 0.28);
-            font-size: 0.74rem;
-            letter-spacing: 0.6px;
-            pointer-events: none;
-            z-index: 5;
+            color: rgba(255, 255, 255, 0.22);
+            font-size: 0.64rem;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            line-height: 1.2;
+            padding: 0 16px;
         }
 
         /* Compact Mobile Optimization */
@@ -432,9 +528,28 @@
                 font-size: 0.63rem;
             }
 
+            .bottom-dock {
+                bottom: 8px;
+                gap: 6px;
+            }
+
+            .carousel-dots {
+                gap: 4px;
+            }
+
+            .dot {
+                width: 3.5px;
+                height: 3.5px;
+                min-width: 3.5px;
+                min-height: 3.5px;
+            }
+
+            .dot.active {
+                width: 12px;
+            }
+
             footer {
-                font-size: 0.68rem;
-                bottom: 10px;
+                font-size: 0.58rem;
             }
         }
 
@@ -483,11 +598,80 @@
 
     <!-- PLATFORMS SHOWCASE -->
     <main class="content-wrapper">
+        <!-- Desktop-Only Side Navigation Arrows (Hidden on Phones) -->
+        <button type="button" class="desktop-nav-arrow prev-arrow" id="prevPlatformBtn" aria-label="Previous Platform" title="Previous (Click or Hold)">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button type="button" class="desktop-nav-arrow next-arrow" id="nextPlatformBtn" aria-label="Next Platform" title="Next (Click or Hold)">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
         <div class="carousel-viewport" id="carouselViewport" aria-label="Platforms Gallery">
             <div class="carousel-track" id="carouselTrack">
 
-                <!-- 1. AstraNiti -->
-                <a href="astraniti.html" class="platform-poster" data-index="0" data-glow="rgba(37, 99, 235, 0.28)">
+                <!-- 1. StudyVerse 2.0 (First Platform #1) -->
+                <a href="studyverse.html" class="platform-poster is-active" data-index="0" data-glow="rgba(167, 139, 250, 0.32)">
+                    <div class="poster-media">
+                        <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="StudyVerse 2.0 Artwork">
+                            <defs>
+                                <radialGradient id="studyBg" cx="50%" cy="38%" r="74%">
+                                    <stop offset="0%" stop-color="#312e81"/>
+                                    <stop offset="52%" stop-color="#111836"/>
+                                    <stop offset="100%" stop-color="#03050c"/>
+                                </radialGradient>
+                                <linearGradient id="notebookCover" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.28"/>
+                                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.12"/>
+                                </linearGradient>
+                                <filter id="studyGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                    <feGaussianBlur stdDeviation="7" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                            </defs>
+                            <rect width="400" height="600" fill="url(#studyBg)"/>
+                            <!-- Dot-Grid Notebook Texture -->
+                            <g fill="rgba(167, 139, 250, 0.16)">
+                                <circle cx="95" cy="130" r="2"/><circle cx="130" cy="130" r="2"/><circle cx="165" cy="130" r="2"/><circle cx="200" cy="130" r="2"/><circle cx="235" cy="130" r="2"/><circle cx="270" cy="130" r="2"/><circle cx="305" cy="130" r="2"/>
+                                <circle cx="95" cy="165" r="2"/><circle cx="305" cy="165" r="2"/>
+                                <circle cx="95" cy="310" r="2"/><circle cx="305" cy="310" r="2"/>
+                                <circle cx="95" cy="345" r="2"/><circle cx="130" cy="345" r="2"/><circle cx="165" cy="345" r="2"/><circle cx="200" cy="345" r="2"/><circle cx="235" cy="345" r="2"/><circle cx="270" cy="345" r="2"/><circle cx="305" cy="345" r="2"/>
+                            </g>
+                            <!-- Glowing Open Study Notebook -->
+                            <g filter="url(#studyGlow)">
+                                <rect x="112" y="148" width="176" height="186" rx="18" fill="url(#notebookCover)" stroke="#a78bfa" stroke-width="4"/>
+                                <!-- Notebook Spine Rings -->
+                                <line x1="138" y1="148" x2="138" y2="334" stroke="rgba(196, 181, 253, 0.5)" stroke-width="2.5"/>
+                                <!-- Ruled Study Lines -->
+                                <line x1="160" y1="194" x2="258" y2="194" stroke="#e9d5ff" stroke-width="5" stroke-linecap="round"/>
+                                <line x1="160" y1="226" x2="242" y2="226" stroke="#7dd3fc" stroke-width="4.5" stroke-linecap="round"/>
+                                <line x1="160" y1="258" x2="226" y2="258" stroke="rgba(196, 181, 253, 0.7)" stroke-width="4.5" stroke-linecap="round"/>
+                                <!-- Knowledge Spark & Play Core -->
+                                <circle cx="242" cy="292" r="14" fill="#00eaff"/>
+                                <polygon points="239,286 239,298 249,292" fill="#040508"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="poster-shade"></div>
+                    <div class="poster-top">
+                        <span class="platform-emblem" style="background: #6d28d9;">
+                            <i class="fa-solid fa-book-open-reader"></i>
+                        </span>
+                        <span class="rank-badge">#01</span>
+                    </div>
+                    <div class="poster-info">
+                        <h2 class="poster-title">StudyVerse 2.0</h2>
+                        <div class="poster-tags">
+                            <span class="tag-pill">Learning</span>
+                            <span class="tag-sub">Notes &bull; Studio</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- 2. AstraNiti -->
+                <a href="astraniti.html" class="platform-poster is-neighbor" data-index="1" data-glow="rgba(37, 99, 235, 0.28)">
                     <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="AstraNiti Artwork">
                             <defs>
@@ -530,8 +714,8 @@
                     </div>
                 </a>
 
-                <!-- 2. AstraBill (Default Active Center Card) -->
-                <a href="astrabill.html" class="platform-poster is-active" data-index="1" data-glow="rgba(6, 182, 212, 0.28)">
+                <!-- 3. AstraBill -->
+                <a href="astrabill.html" class="platform-poster" data-index="2" data-glow="rgba(6, 182, 212, 0.28)">
                     <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="AstraBill Artwork">
                             <defs>
@@ -587,8 +771,8 @@
                     </div>
                 </a>
 
-                <!-- 3. Lostt -->
-                <a href="https://www.youtube.com/@Lostt426" target="_blank" rel="noopener noreferrer" class="platform-poster" data-index="2" data-glow="rgba(225, 29, 72, 0.3)">
+                <!-- 4. Lostt -->
+                <a href="https://www.youtube.com/@Lostt426" target="_blank" rel="noopener noreferrer" class="platform-poster" data-index="3" data-glow="rgba(225, 29, 72, 0.3)">
                     <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Lostt Channel Artwork">
                             <defs>
@@ -628,8 +812,8 @@
                     </div>
                 </a>
 
-                <!-- 4. Student Tools -->
-                <a href="studentools.html" class="platform-poster" data-index="3" data-glow="rgba(139, 92, 246, 0.28)">
+                <!-- 5. Student Tools -->
+                <a href="studentools.html" class="platform-poster" data-index="4" data-glow="rgba(139, 92, 246, 0.28)">
                     <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Student Tools Artwork">
                             <defs>
@@ -673,8 +857,8 @@
                     </div>
                 </a>
 
-                <!-- 5. Developer Tools -->
-                <a href="developertools.html" class="platform-poster" data-index="4" data-glow="rgba(14, 165, 233, 0.28)">
+                <!-- 6. Developer Tools -->
+                <a href="developertools.html" class="platform-poster" data-index="5" data-glow="rgba(14, 165, 233, 0.28)">
                     <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Developer Tools Artwork">
                             <defs>
@@ -720,8 +904,8 @@
                     </div>
                 </a>
 
-                <!-- 6. File Tools -->
-                <a href="filetools.html" class="platform-poster" data-index="5" data-glow="rgba(245, 158, 11, 0.25)">
+                <!-- 7. File Tools -->
+                <a href="filetools.html" class="platform-poster" data-index="6" data-glow="rgba(245, 158, 11, 0.25)">
                     <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="File Tools Artwork">
                             <defs>
@@ -762,8 +946,8 @@
                     </div>
                 </a>
 
-                <!-- 7. Privacy Tools -->
-                <a href="privacytools.html" class="platform-poster" data-index="6" data-glow="rgba(16, 185, 129, 0.26)">
+                <!-- 8. Privacy Tools -->
+                <a href="privacytools.html" class="platform-poster" data-index="7" data-glow="rgba(16, 185, 129, 0.26)">
                     <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Privacy Tools Artwork">
                             <defs>
@@ -808,8 +992,8 @@
                     </div>
                 </a>
 
-                <!-- 8. AstraGoo (Upcoming) -->
-                <a href="#astragoo" class="platform-poster is-upcoming" data-index="7" data-upcoming="true" data-glow="rgba(100, 116, 139, 0.22)">
+                <!-- 9. AstraGoo (Upcoming) -->
+                <a href="#astragoo" class="platform-poster is-upcoming" data-index="8" data-upcoming="true" data-glow="rgba(100, 116, 139, 0.22)">
                     <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="AstraGoo Artwork">
                             <defs>
@@ -845,8 +1029,8 @@
                     </div>
                 </a>
 
-                <!-- 9. Astra Tools (Upcoming) -->
-                <a href="#astratools" class="platform-poster is-upcoming" data-index="8" data-upcoming="true" data-glow="rgba(100, 116, 139, 0.22)">
+                <!-- 10. Astra Tools (Upcoming) -->
+                <a href="#astratools" class="platform-poster is-upcoming" data-index="9" data-upcoming="true" data-glow="rgba(100, 116, 139, 0.22)">
                     <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Astra Tools Artwork">
                             <defs>
@@ -882,20 +1066,23 @@
             </div>
         </div>
 
-        <!-- Subtle Carousel Indicators -->
-        <div class="carousel-dots" id="carouselDots" role="tablist" aria-label="Select Platform">
-            <button class="dot" data-index="0" aria-label="AstraNiti"></button>
-            <button class="dot active" data-index="1" aria-label="AstraBill"></button>
-            <button class="dot" data-index="2" aria-label="Lostt"></button>
-            <button class="dot" data-index="3" aria-label="Student Tools"></button>
-            <button class="dot" data-index="4" aria-label="Developer Tools"></button>
-            <button class="dot" data-index="5" aria-label="File Tools"></button>
-            <button class="dot" data-index="6" aria-label="Privacy Tools"></button>
-            <button class="dot" data-index="7" aria-label="AstraGoo"></button>
-            <button class="dot" data-index="8" aria-label="Astra Tools"></button>
-        </div>
+        <!-- Clean Bottom Dock: Micro Dots + Dim Copyright -->
+        <div class="bottom-dock">
+            <div class="carousel-dots" id="carouselDots" role="tablist" aria-label="Select Platform">
+                <button class="dot active" data-index="0" aria-label="StudyVerse 2.0"></button>
+                <button class="dot" data-index="1" aria-label="AstraNiti"></button>
+                <button class="dot" data-index="2" aria-label="AstraBill"></button>
+                <button class="dot" data-index="3" aria-label="Lostt"></button>
+                <button class="dot" data-index="4" aria-label="Student Tools"></button>
+                <button class="dot" data-index="5" aria-label="Developer Tools"></button>
+                <button class="dot" data-index="6" aria-label="File Tools"></button>
+                <button class="dot" data-index="7" aria-label="Privacy Tools"></button>
+                <button class="dot" data-index="8" aria-label="AstraGoo"></button>
+                <button class="dot" data-index="9" aria-label="Astra Tools"></button>
+            </div>
 
-        <footer>&copy; 2026 Omm Sairam Mahanta | AstraGoo Network. All Rights Reserved.</footer>
+            <footer>&copy; 2026 Omm Sairam Mahanta | AstraGoo Network. All Rights Reserved.</footer>
+        </div>
     </main>
 
     <!-- JAVASCRIPT -->
@@ -947,13 +1134,34 @@
             }
         }
 
-        // Lightweight Carousel Controller
+        // Lightweight Carousel Controller (Defaults to Platform #01: StudyVerse 2.0)
         const viewport = document.getElementById('carouselViewport');
         const posters = Array.from(document.querySelectorAll('.platform-poster'));
+        const dotsContainer = document.getElementById('carouselDots');
         const dots = Array.from(document.querySelectorAll('.dot'));
         const ambientGlow = document.getElementById('ambientGlow');
-        let activeIndex = 1;
+        const prevBtn = document.getElementById('prevPlatformBtn');
+        const nextBtn = document.getElementById('nextPlatformBtn');
+        let activeIndex = 0;
         let scrollTicking = false;
+        let hasDragged = false;
+
+        function getClosestCardIndex(targetScrollLeft = viewport.scrollLeft) {
+            const viewportCenter = targetScrollLeft + viewport.clientWidth / 2;
+            let closestIdx = activeIndex;
+            let minDistance = Infinity;
+
+            posters.forEach((poster, idx) => {
+                const cardCenter = poster.offsetLeft + poster.offsetWidth / 2;
+                const dist = Math.abs(viewportCenter - cardCenter);
+                if (dist < minDistance) {
+                    minDistance = dist;
+                    closestIdx = idx;
+                }
+            });
+
+            return closestIdx;
+        }
 
         function setActiveCard(index) {
             if (index < 0 || index >= posters.length) return;
@@ -968,6 +1176,9 @@
                 dot.classList.toggle('active', idx === activeIndex);
             });
 
+            if (prevBtn) prevBtn.classList.toggle('is-disabled', activeIndex === 0);
+            if (nextBtn) nextBtn.classList.toggle('is-disabled', activeIndex === posters.length - 1);
+
             const glow = posters[activeIndex].getAttribute('data-glow');
             if (glow) {
                 ambientGlow.style.setProperty('--active-glow', glow);
@@ -975,30 +1186,19 @@
         }
 
         function centerCard(index, smooth = true) {
-            const card = posters[index];
+            const clamped = Math.max(0, Math.min(posters.length - 1, index));
+            const card = posters[clamped];
             if (!card) return;
             const targetLeft = card.offsetLeft - (viewport.clientWidth - card.offsetWidth) / 2;
             viewport.scrollTo({
                 left: targetLeft,
                 behavior: smooth ? 'smooth' : 'auto'
             });
-            setActiveCard(index);
+            setActiveCard(clamped);
         }
 
         function updateActiveFromScroll() {
-            const viewportCenter = viewport.scrollLeft + viewport.clientWidth / 2;
-            let closestIdx = activeIndex;
-            let minDistance = Infinity;
-
-            posters.forEach((poster, idx) => {
-                const cardCenter = poster.offsetLeft + poster.offsetWidth / 2;
-                const dist = Math.abs(viewportCenter - cardCenter);
-                if (dist < minDistance) {
-                    minDistance = dist;
-                    closestIdx = idx;
-                }
-            });
-
+            const closestIdx = getClosestCardIndex();
             if (closestIdx !== activeIndex) {
                 setActiveCard(closestIdx);
             }
@@ -1012,15 +1212,113 @@
             }
         }, { passive: true });
 
+        // Prevent native browser ghost-link dragging so click-and-drag works on cards
+        viewport.addEventListener('dragstart', (e) => e.preventDefault());
+
+        // True Mouse Click-and-Drag with Momentum Fling (Desktop)
+        let isMouseDown = false;
+        let dragStartX = 0;
+        let dragStartScrollLeft = 0;
+        let lastDragX = 0;
+        let lastDragTime = 0;
+        let dragVelocity = 0;
+
+        viewport.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            isMouseDown = true;
+            hasDragged = false;
+            dragStartX = e.pageX;
+            dragStartScrollLeft = viewport.scrollLeft;
+            lastDragX = e.pageX;
+            lastDragTime = performance.now();
+            dragVelocity = 0;
+            viewport.classList.add('is-dragging');
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isMouseDown) return;
+            const dx = e.pageX - dragStartX;
+            if (Math.abs(dx) > 6) {
+                hasDragged = true;
+            }
+            if (hasDragged) {
+                e.preventDefault();
+                viewport.scrollLeft = dragStartScrollLeft - dx * 1.25;
+                const now = performance.now();
+                const dt = now - lastDragTime;
+                if (dt > 0) {
+                    dragVelocity = (e.pageX - lastDragX) / dt;
+                    lastDragX = e.pageX;
+                    lastDragTime = now;
+                }
+            }
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (!isMouseDown) return;
+            isMouseDown = false;
+            viewport.classList.remove('is-dragging');
+
+            if (hasDragged) {
+                // Fling across multiple cards when dragged quickly
+                const projectedScroll = viewport.scrollLeft - dragVelocity * 260;
+                const targetIdx = getClosestCardIndex(projectedScroll);
+                centerCard(targetIdx, true);
+                setTimeout(() => {
+                    hasDragged = false;
+                }, 60);
+            }
+        });
+
+        // Smooth Mouse Wheel Glide across multiple cards
+        let wheelSnapTimer = null;
         viewport.addEventListener('wheel', (e) => {
             if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
                 e.preventDefault();
-                viewport.scrollLeft += e.deltaY;
+                viewport.classList.add('is-wheel-scrolling');
+                viewport.scrollLeft += e.deltaY * 1.15;
+
+                clearTimeout(wheelSnapTimer);
+                wheelSnapTimer = setTimeout(() => {
+                    viewport.classList.remove('is-wheel-scrolling');
+                    centerCard(getClosestCardIndex(), true);
+                }, 140);
             }
         }, { passive: false });
 
+        // Desktop Edge Arrows (Single step on click, rapid step on hold)
+        function bindEdgeArrow(btn, direction) {
+            if (!btn) return;
+            let holdInterval = null;
+            let holdTimeout = null;
+
+            const step = () => centerCard(activeIndex + direction, true);
+            const stopHold = () => {
+                clearTimeout(holdTimeout);
+                clearInterval(holdInterval);
+            };
+
+            btn.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                step();
+                holdTimeout = setTimeout(() => {
+                    holdInterval = setInterval(step, 190);
+                }, 360);
+            });
+
+            window.addEventListener('mouseup', stopHold);
+            btn.addEventListener('mouseleave', stopHold);
+        }
+
+        bindEdgeArrow(prevBtn, -1);
+        bindEdgeArrow(nextBtn, 1);
+
         posters.forEach((poster, idx) => {
             poster.addEventListener('click', (e) => {
+                if (hasDragged) {
+                    e.preventDefault();
+                    return;
+                }
                 if (idx !== activeIndex) {
                     e.preventDefault();
                     centerCard(idx, true);
@@ -1030,10 +1328,36 @@
             });
 
             poster.addEventListener('mouseenter', () => {
-                if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+                if (!isMouseDown && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
                     setActiveCard(idx);
                 }
             });
+        });
+
+        // Interactive Dot Click & Scrubbing
+        let isScrubbingDots = false;
+
+        function scrubToPointer(clientX) {
+            const rect = dotsContainer.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+            const targetIdx = Math.round(ratio * (posters.length - 1));
+            if (targetIdx !== activeIndex) {
+                centerCard(targetIdx, true);
+            }
+        }
+
+        dotsContainer.addEventListener('pointerdown', (e) => {
+            isScrubbingDots = true;
+            dotsContainer.setPointerCapture(e.pointerId);
+            scrubToPointer(e.clientX);
+        });
+
+        dotsContainer.addEventListener('pointermove', (e) => {
+            if (isScrubbingDots) scrubToPointer(e.clientX);
+        });
+
+        dotsContainer.addEventListener('pointerup', () => {
+            isScrubbingDots = false;
         });
 
         dots.forEach((dot, idx) => {
@@ -1048,7 +1372,7 @@
             }
         });
 
-        window.addEventListener('load', () => centerCard(1, false));
+        window.addEventListener('load', () => centerCard(0, false));
         window.addEventListener('resize', () => centerCard(activeIndex, false));
     </script>
 </body>
