@@ -288,7 +288,7 @@
   </footer>
 
   <!-- =========================================================================
-       CUSTOM MODAL OVERLAY (Replaces alert() / confirm() & Hosts Live Preview)
+       CUSTOM MODAL OVERLAY
        ========================================================================= -->
   <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-navy/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div id="modalContainer" class="sketch-card w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-fade-in">
@@ -337,7 +337,7 @@
       'use strict';
 
       /* -----------------------------------------------------------------------
-         1. GITHUB PUBLIC REPOSITORY CONFIGURATION & SEPARATED STORAGE KEYS
+         1. GITHUB PUBLIC REPOSITORY CONFIGURATION & EXACT STORAGE KEYS
          ----------------------------------------------------------------------- */
       const GITHUB_PUBLIC_CONFIG = {
         owner: 'OMMSAIRAMMAHANTA',
@@ -354,19 +354,14 @@
 
       const STORAGE_KEYS = {
         ADMIN_DRAFT_CONTENT: 'studyverse_admin_draft_v2',
+        PRE_PUBLISH_BACKUP: 'studyverse_pre_publish_backup_v2',
         PERSONAL_STUDENT_DATA: 'studyverse_personal_student_v2',
-        LEGACY_STUDENT_PREFS: 'studyverse_student_prefs_v2',
-        LEGACY_ADMIN_PIN: 'studyverse_admin_pin_v2',
         ADMIN_CONVENIENCE_SESSION: 'studyverse_admin_unlocked_v2',
         WORKER_ENDPOINT_URL: 'studyverse_worker_endpoint_v2',
-        PRE_PUBLISH_BACKUP: 'studyverse_pre_publish_backup_v2',
+        LEGACY_STUDENT_PREFS: 'studyverse_student_prefs_v2',
+        LEGACY_ADMIN_PIN: 'studyverse_admin_pin_v2',
       };
 
-      /* -----------------------------------------------------------------------
-         CLOUDFLARE WORKER + CLOUDFLARE ACCESS SERVER-SIDE AUTH CONFIGURATION
-         (Zero secrets, passwords, or GitHub tokens exist in frontend code or
-          browser storage. Only the public HTTPS Worker URL is configured here.)
-         ----------------------------------------------------------------------- */
       const SERVER_AUTH_CONFIG = {
         workerBaseUrl: localStorage.getItem(STORAGE_KEYS.WORKER_ENDPOINT_URL) || '',
         sessionEndpoint: '/api/auth/session',
@@ -375,9 +370,6 @@
 
       /* -----------------------------------------------------------------------
          2. APPLICATION STATE (STRICTLY SEPARATED LAYERS)
-            - publishedContent: Live GitHub Pages public content for all visitors
-            - adminDraftContent: Admin edits stored locally in LocalStorage
-            - personalStudentData: Individual student progress, bookmarks & planner
          ----------------------------------------------------------------------- */
       const state = {
         mode: 'student', // 'student' | 'admin'
@@ -390,7 +382,7 @@
         adminSearchQuery: '',
         adminFilterSubjectId: 'all',
         editingTopicRef: null, // { subjectId, chapterId, topicId }
-        quizSelections: {}, // Ephemeral UI state for MCQ practice answers { [questionId]: selectedIndex }
+        quizSelections: {}, // { [questionId]: selectedIndex }
 
         // Server-side Cloudflare Access session state
         serverAuth: {
@@ -400,13 +392,13 @@
           message: '',
         },
 
-        // Automated GitHub Publishing state
+        // Atomic GitHub Publishing state
         publishState: {
           inProgress: false,
-          status: 'idle', // 'idle' | 'publishing' | 'success' | 'partial' | 'error'
+          status: 'idle', // 'idle' | 'publishing' | 'success' | 'error'
           summary: '',
+          commitSha: '',
           updatedFiles: [],
-          failedFiles: [],
           lastPublishedAt: null,
         },
 
@@ -447,7 +439,6 @@
         },
       };
 
-      // Focus Timer runtime state
       const timerState = {
         mode: 'focus', // 'focus' | 'break'
         secondsLeft: 25 * 60,
@@ -455,7 +446,7 @@
       };
 
       /* -----------------------------------------------------------------------
-         3. UTILITY & SECURITY HELPERS
+         3. UTILITY & SAFE DOM HELPERS
          ----------------------------------------------------------------------- */
       function escapeHtml(str) {
         if (str === null || str === undefined) return '';
@@ -465,6 +456,11 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
+      }
+
+      function sanitizeHexColor(color, fallback = '#5577B8') {
+        const str = String(color || '').trim();
+        return /^#[0-9a-fA-F]{6}$/.test(str) ? str : fallback;
       }
 
       function slugify(text) {
@@ -501,11 +497,19 @@
         return subject.chapters.find(c => c.id === chapterId) || null;
       }
 
+      function getSortedChapters(subject) {
+        return [...(subject?.chapters || [])].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+      }
+
+      function getSortedTopics(chapter) {
+        return [...(chapter?.topics || [])].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+      }
+
       function getAllPublicTopicsFlat() {
         const list = [];
         state.publishedContent.subjects.forEach(s => {
-          (s.chapters || []).forEach(c => {
-            (c.topics || []).forEach(t => list.push({ subject: s, chapter: c, topic: t }));
+          getSortedChapters(s).forEach(c => {
+            getSortedTopics(c).forEach(t => list.push({ subject: s, chapter: c, topic: t }));
           });
         });
         return list;
@@ -514,14 +518,24 @@
       function getAllDraftTopicsFlat() {
         const list = [];
         state.adminDraftContent.subjects.forEach(s => {
-          (s.chapters || []).forEach(c => {
-            (c.topics || []).forEach(t => list.push({ subject: s, chapter: c, topic: t }));
+          getSortedChapters(s).forEach(c => {
+            getSortedTopics(c).forEach(t => list.push({ subject: s, chapter: c, topic: t }));
           });
         });
         return list;
       }
 
       function copyTextToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast('Copied to clipboard!', 'success'))
+            .catch(() => fallbackCopyText(text));
+        } else {
+          fallbackCopyText(text);
+        }
+      }
+
+      function fallbackCopyText(text) {
         try {
           const textarea = document.createElement('textarea');
           textarea.value = text;
@@ -531,18 +545,14 @@
           textarea.select();
           const ok = document.execCommand('copy');
           document.body.removeChild(textarea);
-          if (ok) {
-            showToast('Copied to clipboard!', 'success');
-          } else {
-            showToast('Unable to copy automatically.', 'error');
-          }
+          showToast(ok ? 'Copied to clipboard!' : 'Unable to copy automatically.', ok ? 'success' : 'error');
         } catch {
           showToast('Copy failed in this browser.', 'error');
         }
       }
 
       /* -----------------------------------------------------------------------
-         4. TOAST & CUSTOM MODAL SYSTEM (ZERO alert() / confirm())
+         4. TOAST & CUSTOM MODAL SYSTEM
          ----------------------------------------------------------------------- */
       function showToast(message, type = 'info') {
         const container = document.getElementById('toastContainer');
@@ -556,14 +566,16 @@
 
         const toast = document.createElement('div');
         toast.className = `pointer-events-auto p-3.5 rounded-xl border-2 shadow-[3px_3px_0px_rgba(23,37,84,0.2)] text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 animate-fade-in ${colors[type] || colors.info}`;
-        toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+        const span = document.createElement('span');
+        span.textContent = message;
+        toast.appendChild(span);
         container.appendChild(toast);
 
         setTimeout(() => {
           toast.style.opacity = '0';
           toast.style.transition = 'opacity 0.2s ease';
           setTimeout(() => toast.remove(), 220);
-        }, 3200);
+        }, 3500);
       }
 
       function openModal({ title, bodyHtml, footerButtons = [], maxWidthClass = 'max-w-lg', onMount = null }) {
@@ -585,7 +597,8 @@
           btn.textContent = btnCfg.label;
           btn.addEventListener('click', () => {
             if (typeof btnCfg.onClick === 'function') {
-              btnCfg.onClick();
+              const keepOpen = btnCfg.onClick() === false;
+              if (keepOpen) return;
             }
             if (btnCfg.closeOnClick !== false) {
               closeModal();
@@ -662,7 +675,7 @@
           return {
             valid: false,
             empty: false,
-            error: 'Invalid YouTube video URL. Use a standard watch, youtu.be, or shorts link with an 11-character video ID.',
+            error: 'Invalid YouTube video URL. Use a standard watch, youtu.be, embed, live, or shorts link with an 11-character video ID.',
           };
         }
 
@@ -754,12 +767,8 @@
         };
       }
 
-      function parseGoogleDriveUrl(rawUrl) {
-        return parsePdfNoteUrl(rawUrl);
-      }
-
       /* -----------------------------------------------------------------------
-         6. STRICT JSON SCHEMA VALIDATION
+         6. STRICT ROOT-ARRAY & CROSS-FILE RELATIONSHIP VALIDATION
          ----------------------------------------------------------------------- */
       function isPlainObject(value) {
         return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -777,35 +786,33 @@
         return value === undefined || value === null || (typeof value === 'number' && Number.isFinite(value));
       }
 
-      function extractRootCollection(raw, key, filename) {
-        if (Array.isArray(raw)) {
-          return { valid: true, items: raw };
+      function requireRootArray(raw, filename) {
+        if (!Array.isArray(raw)) {
+          return {
+            valid: false,
+            error: `${filename}: Root value MUST be a JSON array [...]. Found ${raw === null ? 'null' : typeof raw}.`,
+          };
         }
-        if (isPlainObject(raw) && Array.isArray(raw[key])) {
-          return { valid: true, items: raw[key] };
-        }
-        return {
-          valid: false,
-          error: `${filename}: Invalid root structure. Expected a JSON array or an object containing a "${key}" array.`,
-        };
+        return { valid: true, items: raw };
       }
 
       function validateSubjectsSchema(raw, filename = 'data/subjects.json') {
-        const root = extractRootCollection(raw, 'subjects', filename);
+        const root = requireRootArray(raw, filename);
         if (!root.valid) return root;
 
         const seenSubjectIds = new Set();
         const seenChapterIds = new Set();
         const seenTopicIds = new Set();
+        const hierarchyMap = new Map(); // subjectId -> Map(chapterId -> Set(topicId))
         const validatedSubjects = [];
 
         for (let i = 0; i < root.items.length; i++) {
           const sub = root.items[i];
           if (!isPlainObject(sub)) {
-            return { valid: false, error: `${filename}[${i}]: Subject entry must be an object.` };
+            return { valid: false, error: `${filename}[${i}]: Subject record must be an object.` };
           }
           if (!isNonEmptyString(sub.id)) {
-            return { valid: false, error: `${filename}[${i}]: Missing or invalid required string field "id".` };
+            return { valid: false, error: `${filename}[${i}]: Missing or empty required string field "id".` };
           }
           const cleanSubId = sub.id.trim();
           if (seenSubjectIds.has(cleanSubId)) {
@@ -814,26 +821,28 @@
           seenSubjectIds.add(cleanSubId);
 
           if (!isNonEmptyString(sub.name)) {
-            return { valid: false, error: `${filename}[${i}] ("${cleanSubId}"): Missing or invalid required string field "name".` };
+            return { valid: false, error: `${filename}[${i}] (subject "${cleanSubId}"): Missing or empty required string field "name".` };
           }
           if (!isOptionalString(sub.code) || !isOptionalString(sub.description) || !isOptionalString(sub.color)) {
-            return { valid: false, error: `${filename}[${i}] ("${cleanSubId}"): "code", "description", and "color" must be strings.` };
+            return { valid: false, error: `${filename}[${i}] (subject "${cleanSubId}"): "code", "description", and "color" must be strings.` };
           }
           if (sub.semester !== undefined && sub.semester !== null && typeof sub.semester !== 'string' && typeof sub.semester !== 'number') {
-            return { valid: false, error: `${filename}[${i}] ("${cleanSubId}"): "semester" must be a string or number.` };
+            return { valid: false, error: `${filename}[${i}] (subject "${cleanSubId}"): "semester" must be a number or string.` };
           }
           if (!Array.isArray(sub.chapters)) {
-            return { valid: false, error: `${filename}[${i}] ("${cleanSubId}"): "chapters" must be an array.` };
+            return { valid: false, error: `${filename}[${i}] (subject "${cleanSubId}"): "chapters" must be an array.` };
           }
 
+          const chapterMap = new Map();
           const validatedChapters = [];
+
           for (let j = 0; j < sub.chapters.length; j++) {
             const ch = sub.chapters[j];
             if (!isPlainObject(ch)) {
-              return { valid: false, error: `${filename}[${i}].chapters[${j}]: Chapter entry must be an object.` };
+              return { valid: false, error: `${filename}[${i}].chapters[${j}]: Chapter record must be an object.` };
             }
             if (!isNonEmptyString(ch.id)) {
-              return { valid: false, error: `${filename}[${i}].chapters[${j}]: Missing or invalid required string field "id".` };
+              return { valid: false, error: `${filename}[${i}].chapters[${j}] (subject "${cleanSubId}"): Missing or empty required string field "id".` };
             }
             const cleanChId = ch.id.trim();
             if (seenChapterIds.has(cleanChId)) {
@@ -842,83 +851,98 @@
             seenChapterIds.add(cleanChId);
 
             if (!isNonEmptyString(ch.title)) {
-              return { valid: false, error: `${filename}[${i}].chapters[${j}] ("${cleanChId}"): Missing or invalid required string field "title".` };
+              return { valid: false, error: `${filename}[${i}].chapters[${j}] (chapter "${cleanChId}"): Missing or empty required string field "title".` };
             }
             if (!isOptionalNumber(ch.order)) {
-              return { valid: false, error: `${filename}[${i}].chapters[${j}] ("${cleanChId}"): "order" must be a finite number.` };
+              return { valid: false, error: `${filename}[${i}].chapters[${j}] (chapter "${cleanChId}"): "order" must be a finite number.` };
             }
             if (!Array.isArray(ch.topics)) {
-              return { valid: false, error: `${filename}[${i}].chapters[${j}] ("${cleanChId}"): "topics" must be an array.` };
+              return { valid: false, error: `${filename}[${i}].chapters[${j}] (chapter "${cleanChId}"): "topics" must be an array.` };
             }
 
+            const topicSet = new Set();
             const validatedTopics = [];
+
             for (let k = 0; k < ch.topics.length; k++) {
               const tp = ch.topics[k];
               if (!isPlainObject(tp)) {
-                return { valid: false, error: `${filename}[${i}].chapters[${j}].topics[${k}]: Topic entry must be an object.` };
+                return { valid: false, error: `${filename}[${i}].chapters[${j}].topics[${k}]: Topic record must be an object.` };
               }
               if (!isNonEmptyString(tp.id)) {
-                return { valid: false, error: `${filename}[${i}].chapters[${j}].topics[${k}]: Missing or invalid required string field "id".` };
+                return { valid: false, error: `${filename}[${i}].chapters[${j}].topics[${k}] (chapter "${cleanChId}"): Missing or empty required string field "id".` };
               }
               const cleanTpId = tp.id.trim();
               if (seenTopicIds.has(cleanTpId)) {
                 return { valid: false, error: `${filename}[${i}].chapters[${j}].topics[${k}]: Duplicate topic id "${cleanTpId}".` };
               }
               seenTopicIds.add(cleanTpId);
+              topicSet.add(cleanTpId);
 
               if (!isNonEmptyString(tp.title)) {
-                return { valid: false, error: `${filename}[${i}].chapters[${j}].topics[${k}] ("${cleanTpId}"): Missing or invalid required string field "title".` };
+                return { valid: false, error: `${filename}[${i}].chapters[${j}].topics[${k}] (topic "${cleanTpId}"): Missing or empty required string field "title".` };
               }
               if (!isOptionalString(tp.description) || !isOptionalString(tp.updatedAt)) {
-                return { valid: false, error: `${filename}[${i}].chapters[${j}].topics[${k}] ("${cleanTpId}"): "description" and "updatedAt" must be strings.` };
+                return { valid: false, error: `${filename}[${i}].chapters[${j}].topics[${k}] (topic "${cleanTpId}"): "description" and "updatedAt" must be strings.` };
               }
               if (!isOptionalNumber(tp.order)) {
-                return { valid: false, error: `${filename}[${i}].chapters[${j}].topics[${k}] ("${cleanTpId}"): "order" must be a finite number.` };
+                return { valid: false, error: `${filename}[${i}].chapters[${j}].topics[${k}] (topic "${cleanTpId}"): "order" must be a finite number.` };
               }
 
               validatedTopics.push({
-                ...tp,
                 id: cleanTpId,
                 title: tp.title.trim(),
                 description: typeof tp.description === 'string' ? tp.description : '',
+                order: typeof tp.order === 'number' ? tp.order : k + 1,
+                updatedAt: typeof tp.updatedAt === 'string' && tp.updatedAt.trim() ? tp.updatedAt.trim() : new Date().toISOString(),
               });
             }
 
+            chapterMap.set(cleanChId, topicSet);
             validatedChapters.push({
-              ...ch,
               id: cleanChId,
               title: ch.title.trim(),
+              order: typeof ch.order === 'number' ? ch.order : j + 1,
               topics: validatedTopics,
             });
           }
 
+          hierarchyMap.set(cleanSubId, chapterMap);
+          const semVal = sub.semester !== undefined && sub.semester !== null && String(sub.semester).trim() !== ''
+            ? (Number.isFinite(Number(sub.semester)) ? Number(sub.semester) : String(sub.semester).trim())
+            : '';
+
           validatedSubjects.push({
-            ...sub,
             id: cleanSubId,
             name: sub.name.trim(),
-            code: typeof sub.code === 'string' ? sub.code : '',
-            semester: sub.semester !== undefined && sub.semester !== null ? String(sub.semester) : '',
+            code: typeof sub.code === 'string' ? sub.code.trim() : '',
+            semester: semVal,
             description: typeof sub.description === 'string' ? sub.description : '',
+            color: sanitizeHexColor(sub.color, '#5577B8'),
             chapters: validatedChapters,
           });
         }
 
-        return { valid: true, items: validatedSubjects, topicIds: seenTopicIds };
+        return {
+          valid: true,
+          items: validatedSubjects,
+          hierarchyMap,
+        };
       }
 
       function validateVideosSchema(raw, filename = 'data/videos.json') {
-        const root = extractRootCollection(raw, 'videos', filename);
+        const root = requireRootArray(raw, filename);
         if (!root.valid) return root;
 
         const seenIds = new Set();
         const validatedVideos = [];
+
         for (let i = 0; i < root.items.length; i++) {
           const v = root.items[i];
           if (!isPlainObject(v)) {
-            return { valid: false, error: `${filename}[${i}]: Video entry must be an object.` };
+            return { valid: false, error: `${filename}[${i}]: Video record must be an object.` };
           }
           if (!isNonEmptyString(v.id)) {
-            return { valid: false, error: `${filename}[${i}]: Missing or invalid required string field "id".` };
+            return { valid: false, error: `${filename}[${i}]: Missing or empty required string field "id".` };
           }
           const cleanId = v.id.trim();
           if (seenIds.has(cleanId)) {
@@ -926,54 +950,43 @@
           }
           seenIds.add(cleanId);
 
+          if (!isNonEmptyString(v.subjectId)) {
+            return { valid: false, error: `${filename}[${i}] (video "${cleanId}"): Missing or empty required field "subjectId".` };
+          }
+          if (!isNonEmptyString(v.chapterId)) {
+            return { valid: false, error: `${filename}[${i}] (video "${cleanId}"): Missing or empty required field "chapterId".` };
+          }
           if (!isNonEmptyString(v.topicId)) {
-            return { valid: false, error: `${filename}[${i}] ("${cleanId}"): Missing or invalid required string field "topicId".` };
+            return { valid: false, error: `${filename}[${i}] (video "${cleanId}"): Missing or empty required field "topicId".` };
           }
           if (!isNonEmptyString(v.title)) {
-            return { valid: false, error: `${filename}[${i}] ("${cleanId}"): Missing or invalid required string field "title".` };
+            return { valid: false, error: `${filename}[${i}] (video "${cleanId}"): Missing or empty required field "title".` };
           }
-          if (!isOptionalString(v.subjectId) || !isOptionalString(v.chapterId) || !isOptionalString(v.description)) {
-            return { valid: false, error: `${filename}[${i}] ("${cleanId}"): "subjectId", "chapterId", and "description" must be strings.` };
+          if (!isOptionalString(v.description)) {
+            return { valid: false, error: `${filename}[${i}] (video "${cleanId}"): "description" must be a string.` };
           }
-
-          const hasUrl = isNonEmptyString(v.youtubeUrl);
-          const hasId = isNonEmptyString(v.videoId);
-          if (!hasUrl && !hasId) {
-            return { valid: false, error: `${filename}[${i}] ("${cleanId}"): Requires a non-empty "youtubeUrl" or "videoId".` };
-          }
-          if (v.youtubeUrl !== undefined && typeof v.youtubeUrl !== 'string') {
-            return { valid: false, error: `${filename}[${i}] ("${cleanId}"): "youtubeUrl" must be a string.` };
-          }
-          if (v.videoId !== undefined && typeof v.videoId !== 'string') {
-            return { valid: false, error: `${filename}[${i}] ("${cleanId}"): "videoId" must be a string.` };
+          if (!isNonEmptyString(v.youtubeUrl)) {
+            return { valid: false, error: `${filename}[${i}] (video "${cleanId}"): Missing or empty required field "youtubeUrl".` };
           }
 
-          let resolvedVideoId = '';
-          let resolvedCleanUrl = '';
-          if (hasUrl) {
-            const parsed = parseYouTubeUrl(v.youtubeUrl);
-            if (!parsed.valid || parsed.empty) {
-              return { valid: false, error: `${filename}[${i}] ("${cleanId}"): ${parsed.error || 'Invalid YouTube URL.'}` };
-            }
-            resolvedVideoId = parsed.videoId;
-            resolvedCleanUrl = parsed.cleanUrl;
-          } else {
-            const trimmedId = v.videoId.trim();
-            if (!/^[a-zA-Z0-9_-]{11}$/.test(trimmedId)) {
-              return { valid: false, error: `${filename}[${i}] ("${cleanId}"): "videoId" must be a valid 11-character YouTube ID.` };
-            }
-            resolvedVideoId = trimmedId;
-            resolvedCleanUrl = `https://www.youtube.com/watch?v=${trimmedId}`;
+          const parsed = parseYouTubeUrl(v.youtubeUrl);
+          if (!parsed.valid || parsed.empty) {
+            return { valid: false, error: `${filename}[${i}] (video "${cleanId}", field "youtubeUrl"): ${parsed.error || 'Invalid YouTube link.'}` };
+          }
+
+          if (isNonEmptyString(v.videoId) && v.videoId.trim() !== parsed.videoId) {
+            return { valid: false, error: `${filename}[${i}] (video "${cleanId}", field "videoId"): videoId "${v.videoId}" does not match youtubeUrl ID "${parsed.videoId}".` };
           }
 
           validatedVideos.push({
-            ...v,
             id: cleanId,
+            subjectId: v.subjectId.trim(),
+            chapterId: v.chapterId.trim(),
             topicId: v.topicId.trim(),
             title: v.title.trim(),
             description: typeof v.description === 'string' ? v.description : '',
-            youtubeUrl: resolvedCleanUrl,
-            videoId: resolvedVideoId,
+            youtubeUrl: parsed.cleanUrl,
+            videoId: parsed.videoId,
           });
         }
 
@@ -981,18 +994,19 @@
       }
 
       function validateNotesSchema(raw, filename = 'data/notes.json') {
-        const root = extractRootCollection(raw, 'notes', filename);
+        const root = requireRootArray(raw, filename);
         if (!root.valid) return root;
 
         const seenIds = new Set();
         const validatedNotes = [];
+
         for (let i = 0; i < root.items.length; i++) {
           const n = root.items[i];
           if (!isPlainObject(n)) {
-            return { valid: false, error: `${filename}[${i}]: Note entry must be an object.` };
+            return { valid: false, error: `${filename}[${i}]: Note record must be an object.` };
           }
           if (!isNonEmptyString(n.id)) {
-            return { valid: false, error: `${filename}[${i}]: Missing or invalid required string field "id".` };
+            return { valid: false, error: `${filename}[${i}]: Missing or empty required string field "id".` };
           }
           const cleanId = n.id.trim();
           if (seenIds.has(cleanId)) {
@@ -1000,57 +1014,49 @@
           }
           seenIds.add(cleanId);
 
+          if (!isNonEmptyString(n.subjectId)) {
+            return { valid: false, error: `${filename}[${i}] (note "${cleanId}"): Missing or empty required field "subjectId".` };
+          }
+          if (!isNonEmptyString(n.chapterId)) {
+            return { valid: false, error: `${filename}[${i}] (note "${cleanId}"): Missing or empty required field "chapterId".` };
+          }
           if (!isNonEmptyString(n.topicId)) {
-            return { valid: false, error: `${filename}[${i}] ("${cleanId}"): Missing or invalid required string field "topicId".` };
+            return { valid: false, error: `${filename}[${i}] (note "${cleanId}"): Missing or empty required field "topicId".` };
           }
           if (!isNonEmptyString(n.title)) {
-            return { valid: false, error: `${filename}[${i}] ("${cleanId}"): Missing or invalid required string field "title".` };
+            return { valid: false, error: `${filename}[${i}] (note "${cleanId}"): Missing or empty required field "title".` };
           }
-          if (!isOptionalString(n.subjectId) || !isOptionalString(n.chapterId) || !isOptionalString(n.description)) {
-            return { valid: false, error: `${filename}[${i}] ("${cleanId}"): "subjectId", "chapterId", and "description" must be strings.` };
+          if (!isOptionalString(n.description)) {
+            return { valid: false, error: `${filename}[${i}] (note "${cleanId}"): "description" must be a string.` };
           }
-
-          const hasUrl = isNonEmptyString(n.driveUrl);
-          const hasId = isNonEmptyString(n.fileId);
-          if (!hasUrl && !hasId) {
-            return { valid: false, error: `${filename}[${i}] ("${cleanId}"): Requires a non-empty "driveUrl" or "fileId".` };
-          }
-          if (n.driveUrl !== undefined && typeof n.driveUrl !== 'string') {
-            return { valid: false, error: `${filename}[${i}] ("${cleanId}"): "driveUrl" must be a string.` };
-          }
-          if (n.fileId !== undefined && typeof n.fileId !== 'string') {
-            return { valid: false, error: `${filename}[${i}] ("${cleanId}"): "fileId" must be a string.` };
+          if (!isNonEmptyString(n.driveUrl)) {
+            return { valid: false, error: `${filename}[${i}] (note "${cleanId}"): Missing or empty required field "driveUrl".` };
           }
 
-          let resolvedFileId = '';
-          let resolvedCleanUrl = '';
-          let resolvedSourceType = 'gdrive';
-          if (hasUrl) {
-            const parsed = parsePdfNoteUrl(n.driveUrl);
-            if (!parsed.valid || parsed.empty) {
-              return { valid: false, error: `${filename}[${i}] ("${cleanId}"): ${parsed.error || 'Invalid PDF or Google Drive URL.'}` };
+          const parsed = parsePdfNoteUrl(n.driveUrl);
+          if (!parsed.valid || parsed.empty) {
+            return { valid: false, error: `${filename}[${i}] (note "${cleanId}", field "driveUrl"): ${parsed.error || 'Invalid Google Drive or direct PDF link.'}` };
+          }
+
+          if (n.sourceType !== undefined && n.sourceType !== null && n.sourceType !== '') {
+            if (n.sourceType !== 'gdrive' && n.sourceType !== 'direct-pdf') {
+              return { valid: false, error: `${filename}[${i}] (note "${cleanId}", field "sourceType"): Must be "gdrive" or "direct-pdf".` };
             }
-            resolvedFileId = parsed.fileId;
-            resolvedCleanUrl = parsed.cleanUrl;
-            resolvedSourceType = parsed.sourceType;
-          } else {
-            const trimmedId = n.fileId.trim();
-            if (!/^[a-zA-Z0-9_-]{15,}$/.test(trimmedId)) {
-              return { valid: false, error: `${filename}[${i}] ("${cleanId}"): "fileId" must be a valid Google Drive File ID.` };
+            if (n.sourceType !== parsed.sourceType) {
+              return { valid: false, error: `${filename}[${i}] (note "${cleanId}", field "sourceType"): Declared "${n.sourceType}" does not match URL type "${parsed.sourceType}".` };
             }
-            resolvedFileId = trimmedId;
-            resolvedCleanUrl = `https://drive.google.com/file/d/${trimmedId}/view`;
           }
 
           validatedNotes.push({
-            ...n,
             id: cleanId,
+            subjectId: n.subjectId.trim(),
+            chapterId: n.chapterId.trim(),
             topicId: n.topicId.trim(),
             title: n.title.trim(),
             description: typeof n.description === 'string' ? n.description : '',
-            driveUrl: resolvedCleanUrl,
-            fileId: resolvedFileId,
-            sourceType: resolvedSourceType,
+            driveUrl: parsed.cleanUrl,
+            fileId: parsed.fileId,
+            sourceType: parsed.sourceType,
           });
         }
 
@@ -1058,18 +1064,19 @@
       }
 
       function validateQuestionsSchema(raw, filename = 'data/questions.json') {
-        const root = extractRootCollection(raw, 'questions', filename);
+        const root = requireRootArray(raw, filename);
         if (!root.valid) return root;
 
         const seenIds = new Set();
         const validatedQuestions = [];
+
         for (let i = 0; i < root.items.length; i++) {
           const q = root.items[i];
           if (!isPlainObject(q)) {
-            return { valid: false, error: `${filename}[${i}]: Question entry must be an object.` };
+            return { valid: false, error: `${filename}[${i}]: Question record must be an object.` };
           }
           if (!isNonEmptyString(q.id)) {
-            return { valid: false, error: `${filename}[${i}]: Missing or invalid required string field "id".` };
+            return { valid: false, error: `${filename}[${i}]: Missing or empty required string field "id".` };
           }
           const cleanId = q.id.trim();
           if (seenIds.has(cleanId)) {
@@ -1077,49 +1084,66 @@
           }
           seenIds.add(cleanId);
 
+          if (!isNonEmptyString(q.subjectId)) {
+            return { valid: false, error: `${filename}[${i}] (question "${cleanId}"): Missing or empty required field "subjectId".` };
+          }
+          if (!isNonEmptyString(q.chapterId)) {
+            return { valid: false, error: `${filename}[${i}] (question "${cleanId}"): Missing or empty required field "chapterId".` };
+          }
           if (!isNonEmptyString(q.topicId)) {
-            return { valid: false, error: `${filename}[${i}] ("${cleanId}"): Missing or invalid required string field "topicId".` };
+            return { valid: false, error: `${filename}[${i}] (question "${cleanId}"): Missing or empty required field "topicId".` };
           }
           if (!isNonEmptyString(q.question)) {
-            return { valid: false, error: `${filename}[${i}] ("${cleanId}"): Missing or invalid required string field "question".` };
+            return { valid: false, error: `${filename}[${i}] (question "${cleanId}"): Missing or empty required field "question".` };
           }
-          if (!isOptionalString(q.answer) || !isOptionalString(q.explanation) || !isOptionalString(q.subjectId) || !isOptionalString(q.chapterId)) {
-            return { valid: false, error: `${filename}[${i}] ("${cleanId}"): "answer", "explanation", "subjectId", and "chapterId" must be strings.` };
+          if (!isOptionalString(q.answer) || !isOptionalString(q.explanation)) {
+            return { valid: false, error: `${filename}[${i}] (question "${cleanId}"): "answer" and "explanation" must be strings.` };
           }
 
-          let cleanOptions = [];
-          if (q.options !== undefined && q.options !== null) {
-            if (!Array.isArray(q.options)) {
-              return { valid: false, error: `${filename}[${i}] ("${cleanId}"): "options" must be an array of strings.` };
+          if (!Array.isArray(q.options)) {
+            return { valid: false, error: `${filename}[${i}] (question "${cleanId}", field "options"): Must be an array (empty [] for descriptive, or >= 2 items for MCQ).` };
+          }
+
+          const cleanOptions = [];
+          for (let optIdx = 0; optIdx < q.options.length; optIdx++) {
+            if (!isNonEmptyString(q.options[optIdx])) {
+              return { valid: false, error: `${filename}[${i}] (question "${cleanId}").options[${optIdx}]: Option must be a non-empty string.` };
             }
-            for (let optIdx = 0; optIdx < q.options.length; optIdx++) {
-              if (!isNonEmptyString(q.options[optIdx])) {
-                return { valid: false, error: `${filename}[${i}] ("${cleanId}").options[${optIdx}]: Option must be a non-empty string.` };
-              }
-              cleanOptions.push(q.options[optIdx].trim());
-            }
+            cleanOptions.push(q.options[optIdx].trim());
           }
 
           let cleanCorrectOption = null;
-          if (q.correctOption !== undefined && q.correctOption !== null && q.correctOption !== '') {
-            if (typeof q.correctOption === 'number' && Number.isInteger(q.correctOption) && q.correctOption >= 0 && q.correctOption < cleanOptions.length) {
-              cleanCorrectOption = q.correctOption;
-            } else if (typeof q.correctOption === 'string' && cleanOptions.includes(q.correctOption.trim())) {
-              cleanCorrectOption = cleanOptions.indexOf(q.correctOption.trim());
-            } else {
-              return { valid: false, error: `${filename}[${i}] ("${cleanId}"): "correctOption" must match a valid option index or option text.` };
+          if (cleanOptions.length === 0) {
+            // Descriptive question requirements: options = [], correctOption = null, answer non-empty
+            if (q.correctOption !== null && q.correctOption !== undefined) {
+              return { valid: false, error: `${filename}[${i}] (question "${cleanId}", field "correctOption"): Descriptive questions with empty options must have correctOption: null.` };
             }
+            if (!isNonEmptyString(q.answer)) {
+              return { valid: false, error: `${filename}[${i}] (question "${cleanId}", field "answer"): Descriptive questions require a non-empty "answer".` };
+            }
+          } else {
+            // MCQ requirements: options >= 2, correctOption valid 0-based integer index
+            if (cleanOptions.length < 2) {
+              return { valid: false, error: `${filename}[${i}] (question "${cleanId}", field "options"): MCQ questions must have at least 2 options.` };
+            }
+            if (typeof q.correctOption !== 'number' || !Number.isInteger(q.correctOption) || q.correctOption < 0 || q.correctOption >= cleanOptions.length) {
+              return { valid: false, error: `${filename}[${i}] (question "${cleanId}", field "correctOption"): Must be a valid zero-based integer index (0 to ${cleanOptions.length - 1}).` };
+            }
+            cleanCorrectOption = q.correctOption;
           }
 
           validatedQuestions.push({
-            ...q,
             id: cleanId,
+            subjectId: q.subjectId.trim(),
+            chapterId: q.chapterId.trim(),
             topicId: q.topicId.trim(),
             question: q.question.trim(),
             options: cleanOptions,
             correctOption: cleanCorrectOption,
-            answer: typeof q.answer === 'string' ? q.answer : '',
-            explanation: typeof q.explanation === 'string' ? q.explanation : '',
+            answer: typeof q.answer === 'string' && q.answer.trim()
+              ? q.answer.trim()
+              : (cleanCorrectOption !== null ? cleanOptions[cleanCorrectOption] : ''),
+            explanation: typeof q.explanation === 'string' ? q.explanation.trim() : '',
           });
         }
 
@@ -1141,9 +1165,24 @@
         }
       }
 
-      function validateFullDataset(raw, labelPrefix = 'data/', enforceTopicRelations = false) {
+      function assertHierarchyReference(hierarchyMap, record, fileLabel, index) {
+        const chapterMap = hierarchyMap.get(record.subjectId);
+        if (!chapterMap) {
+          return `${fileLabel}[${index}] ("${record.id}", field "subjectId"): References non-existent subjectId "${record.subjectId}".`;
+        }
+        const topicSet = chapterMap.get(record.chapterId);
+        if (!topicSet) {
+          return `${fileLabel}[${index}] ("${record.id}", field "chapterId"): Chapter "${record.chapterId}" does not exist or does not belong to subject "${record.subjectId}".`;
+        }
+        if (!topicSet.has(record.topicId)) {
+          return `${fileLabel}[${index}] ("${record.id}", field "topicId"): Topic "${record.topicId}" does not exist or does not belong to chapter "${record.chapterId}".`;
+        }
+        return null;
+      }
+
+      function validateFullDataset(raw, labelPrefix = 'data/', enforceCrossFileRelations = true) {
         if (!isPlainObject(raw)) {
-          return { valid: false, error: `${labelPrefix}: Dataset must be a JSON object containing subjects, videos, notes, and questions.` };
+          return { valid: false, error: `${labelPrefix}: Dataset must be an object containing subjects, videos, notes, and questions.` };
         }
         const subRes = validateSubjectsSchema(raw.subjects, `${labelPrefix}subjects.json`);
         if (!subRes.valid) return subRes;
@@ -1157,21 +1196,18 @@
         const qRes = validateQuestionsSchema(raw.questions, `${labelPrefix}questions.json`);
         if (!qRes.valid) return qRes;
 
-        if (enforceTopicRelations && subRes.topicIds) {
-          for (const v of vidRes.items) {
-            if (!subRes.topicIds.has(v.topicId)) {
-              return { valid: false, error: `${labelPrefix}videos.json ("${v.id}"): References missing topicId "${v.topicId}" not found in subjects.json.` };
-            }
+        if (enforceCrossFileRelations) {
+          for (let i = 0; i < vidRes.items.length; i++) {
+            const err = assertHierarchyReference(subRes.hierarchyMap, vidRes.items[i], `${labelPrefix}videos.json`, i);
+            if (err) return { valid: false, error: err };
           }
-          for (const n of noteRes.items) {
-            if (!subRes.topicIds.has(n.topicId)) {
-              return { valid: false, error: `${labelPrefix}notes.json ("${n.id}"): References missing topicId "${n.topicId}" not found in subjects.json.` };
-            }
+          for (let i = 0; i < noteRes.items.length; i++) {
+            const err = assertHierarchyReference(subRes.hierarchyMap, noteRes.items[i], `${labelPrefix}notes.json`, i);
+            if (err) return { valid: false, error: err };
           }
-          for (const q of qRes.items) {
-            if (!subRes.topicIds.has(q.topicId)) {
-              return { valid: false, error: `${labelPrefix}questions.json ("${q.id}"): References missing topicId "${q.topicId}" not found in subjects.json.` };
-            }
+          for (let i = 0; i < qRes.items.length; i++) {
+            const err = assertHierarchyReference(subRes.hierarchyMap, qRes.items[i], `${labelPrefix}questions.json`, i);
+            if (err) return { valid: false, error: err };
           }
         }
 
@@ -1205,29 +1241,14 @@
           const rawPersonal = localStorage.getItem(STORAGE_KEYS.PERSONAL_STUDENT_DATA);
           if (rawPersonal) {
             const parsed = JSON.parse(rawPersonal);
-            if (Array.isArray(parsed?.completedTopics)) {
-              state.personalStudentData.completedTopics = parsed.completedTopics;
-            }
-            if (Array.isArray(parsed?.completedChapters)) {
-              state.personalStudentData.completedChapters = parsed.completedChapters;
-            }
-            if (Array.isArray(parsed?.bookmarkedTopics)) {
-              state.personalStudentData.bookmarkedTopics = parsed.bookmarkedTopics;
-            }
-            if (Array.isArray(parsed?.plannerItems)) {
-              state.personalStudentData.plannerItems = parsed.plannerItems;
-            }
-            if (parsed?.personalNotes && typeof parsed.personalNotes === 'object') {
-              state.personalStudentData.personalNotes = parsed.personalNotes;
-            }
-            if (Array.isArray(parsed?.focusSessions)) {
-              state.personalStudentData.focusSessions = parsed.focusSessions;
-            }
+            if (Array.isArray(parsed?.completedTopics)) state.personalStudentData.completedTopics = parsed.completedTopics;
+            if (Array.isArray(parsed?.completedChapters)) state.personalStudentData.completedChapters = parsed.completedChapters;
+            if (Array.isArray(parsed?.bookmarkedTopics)) state.personalStudentData.bookmarkedTopics = parsed.bookmarkedTopics;
+            if (Array.isArray(parsed?.plannerItems)) state.personalStudentData.plannerItems = parsed.plannerItems;
+            if (parsed?.personalNotes && typeof parsed.personalNotes === 'object') state.personalStudentData.personalNotes = parsed.personalNotes;
+            if (Array.isArray(parsed?.focusSessions)) state.personalStudentData.focusSessions = parsed.focusSessions;
             if (parsed?.preferences && typeof parsed.preferences === 'object') {
-              state.personalStudentData.preferences = {
-                ...state.personalStudentData.preferences,
-                ...parsed.preferences,
-              };
+              state.personalStudentData.preferences = { ...state.personalStudentData.preferences, ...parsed.preferences };
             }
             return;
           }
@@ -1270,7 +1291,7 @@
           const draftRaw = localStorage.getItem(STORAGE_KEYS.ADMIN_DRAFT_CONTENT);
           if (!draftRaw) return false;
           const parsed = JSON.parse(draftRaw);
-          const validation = validateFullDataset(parsed, 'LocalStorage Draft ');
+          const validation = validateFullDataset(parsed, 'LocalStorage Draft ', false);
           if (!validation.valid) {
             showToast(`Ignored invalid LocalStorage draft: ${validation.error}`, 'error');
             return false;
@@ -1312,7 +1333,7 @@
       }
 
       async function fetchPublicJsonEndpoint(key, relativePath) {
-        const isHostedOnTargetOrigin = window.location.origin === 'https://ommsairammahanta.github.io';
+        const isHostedOnTargetOrigin = window.location.origin === 'https://ommsairamahanta.github.io';
         const url = isHostedOnTargetOrigin
           ? `./${relativePath}`
           : `${GITHUB_PUBLIC_CONFIG.siteBaseUrl}/${relativePath}`;
@@ -1329,7 +1350,7 @@
               ok: false,
               key,
               path: relativePath,
-              error: `HTTP ${response.status} (${response.statusText || 'Request failed'})`,
+              error: `${relativePath}: HTTP ${response.status} (${response.statusText || 'Request failed'})`,
             };
           }
 
@@ -1361,7 +1382,7 @@
             ok: false,
             key,
             path: relativePath,
-            error: err?.message || 'Network connection failed',
+            error: `${relativePath}: ${err?.message || 'Network connection failed'}`,
           };
         }
       }
@@ -1395,9 +1416,7 @@
           );
           updateHeaderStatus();
           renderApp();
-          if (showToastFeedback) {
-            showToast('Failed to load published content from GitHub.', 'error');
-          }
+          if (showToastFeedback) showToast('Failed to load published content from GitHub.', 'error');
           return;
         }
 
@@ -1439,20 +1458,14 @@
       }
 
       async function initializeData() {
-        // Purge any legacy insecure PIN entry from LocalStorage
         try {
           localStorage.removeItem(STORAGE_KEYS.LEGACY_ADMIN_PIN);
         } catch {
           // Ignore storage error
         }
 
-        // 1. Load Personal Student Data (isolated in LocalStorage)
         loadPersonalStudentData();
-
-        // 2. Load Admin Draft Content (isolated in LocalStorage — never shown as public content)
         loadAdminDraftFromLocalStorage();
-
-        // 3. Fetch Published Public Content from GitHub Pages for all visitors
         await loadPublicContentFromGitHub(false);
       }
 
@@ -1470,42 +1483,27 @@
 
             if (name.includes('subject')) {
               const res = validateSubjectsSchema(parsed, file.name);
-              if (!res.valid) {
-                showToast(res.error, 'error');
-                continue;
-              }
+              if (!res.valid) { showToast(res.error, 'error'); continue; }
               nextDraft.subjects = res.items;
               importedCount++;
             } else if (name.includes('video')) {
               const res = validateVideosSchema(parsed, file.name);
-              if (!res.valid) {
-                showToast(res.error, 'error');
-                continue;
-              }
+              if (!res.valid) { showToast(res.error, 'error'); continue; }
               nextDraft.videos = res.items;
               importedCount++;
             } else if (name.includes('note')) {
               const res = validateNotesSchema(parsed, file.name);
-              if (!res.valid) {
-                showToast(res.error, 'error');
-                continue;
-              }
+              if (!res.valid) { showToast(res.error, 'error'); continue; }
               nextDraft.notes = res.items;
               importedCount++;
             } else if (name.includes('question')) {
               const res = validateQuestionsSchema(parsed, file.name);
-              if (!res.valid) {
-                showToast(res.error, 'error');
-                continue;
-              }
+              if (!res.valid) { showToast(res.error, 'error'); continue; }
               nextDraft.questions = res.items;
               importedCount++;
             } else {
-              const fullRes = validateFullDataset(parsed, `${file.name}: `);
-              if (!fullRes.valid) {
-                showToast(fullRes.error, 'error');
-                continue;
-              }
+              const fullRes = validateFullDataset(parsed, `${file.name}: `, true);
+              if (!fullRes.valid) { showToast(fullRes.error, 'error'); continue; }
               nextDraft.subjects = fullRes.dataset.subjects;
               nextDraft.videos = fullRes.dataset.videos;
               nextDraft.notes = fullRes.dataset.notes;
@@ -1612,6 +1610,7 @@
         const isCompleted = state.personalStudentData.completedTopics.includes(topic.id);
         const isBookmarked = state.personalStudentData.bookmarkedTopics.includes(topic.id);
         const personalNoteText = state.personalStudentData.personalNotes[topic.id] || '';
+        const accentColor = sanitizeHexColor(subject?.color, '#5577B8');
 
         const currentIndex = allSubjectTopics.findIndex(item => item.topic.id === topic.id);
         const prevItem = currentIndex > 0 ? allSubjectTopics[currentIndex - 1] : null;
@@ -1661,7 +1660,7 @@
             `}
 
             <!-- Topic Header Card -->
-            <div class="sketch-card washi-tape p-5 sm:p-7 bg-white">
+            <div class="sketch-card washi-tape p-5 sm:p-7 bg-white" style="border-top: 6px solid ${escapeHtml(accentColor)};">
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-paper-deep border border-navy/15 text-xs font-bold text-pencil-blue mb-3">
                 <span>${escapeHtml(subject.name)}</span>
                 <span>•</span>
@@ -1757,12 +1756,12 @@
                     <div class="space-y-4">
                       ${notes.map((n, idx) => {
                         const parsed = parsePdfNoteUrl(n.driveUrl);
-                        const isDirectPdf = parsed.valid && parsed.sourceType === 'direct-pdf';
+                        const isDirectPdf = (parsed.valid && parsed.sourceType === 'direct-pdf') || n.sourceType === 'direct-pdf';
                         const fid = parsed.valid && !parsed.empty ? parsed.fileId : n.fileId;
-                        const previewSrc = isDirectPdf ? parsed.previewUrl : `https://drive.google.com/file/d/${fid}/preview`;
-                        const viewHref = isDirectPdf ? parsed.cleanUrl : `https://drive.google.com/file/d/${fid}/view`;
-                        const dlHref = isDirectPdf ? parsed.downloadUrl : `https://drive.google.com/uc?export=download&id=${fid}`;
-                        const frameId = `pdfFrame_${idx}_${escapeHtml(fid)}`;
+                        const previewSrc = isDirectPdf ? (parsed.previewUrl || n.driveUrl) : `https://drive.google.com/file/d/${fid}/preview`;
+                        const viewHref = isDirectPdf ? (parsed.cleanUrl || n.driveUrl) : `https://drive.google.com/file/d/${fid}/view`;
+                        const dlHref = isDirectPdf ? (parsed.downloadUrl || n.driveUrl) : `https://drive.google.com/uc?export=download&id=${fid}`;
+                        const frameId = `pdfFrame_${idx}_${escapeHtml(n.id || fid)}`;
                         return `
                           <div class="p-4 rounded-xl bg-paper border-2 border-navy/15 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1887,11 +1886,11 @@
                   <div class="sketch-card p-4 sm:p-5 space-y-3">
                     <h3 class="font-hand text-xl font-bold text-navy border-b border-navy/10 pb-2">Chapter Navigation</h3>
                     <div class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
-                      ${subject.chapters.map(ch => `
+                      ${getSortedChapters(subject).map(ch => `
                         <div class="space-y-1.5">
                           <div class="text-xs font-bold text-slate-600 uppercase tracking-wide">${escapeHtml(ch.title)}</div>
                           <div class="space-y-1">
-                            ${ch.topics.map(tp => {
+                            ${getSortedTopics(ch).map(tp => {
                               const isCurrent = tp.id === topic.id;
                               const done = state.personalStudentData.completedTopics.includes(tp.id);
                               return `
@@ -1953,9 +1952,7 @@
         containerEl.querySelectorAll('[data-toggle-pdf]').forEach(btn => {
           btn.addEventListener('click', () => {
             const target = document.getElementById(btn.dataset.togglePdf);
-            if (target) {
-              target.classList.toggle('hidden');
-            }
+            if (target) target.classList.toggle('hidden');
           });
         });
 
@@ -2001,7 +1998,6 @@
               </p>
             </div>
 
-            <!-- Personal Stats Row -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
               <div class="sketch-card p-4 text-center">
                 <div class="font-hand text-3xl font-bold text-emerald-700">${personal.completedTopics.length}</div>
@@ -2022,7 +2018,6 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <!-- Personal Study Planner -->
               <section class="lg:col-span-6 sketch-card p-5 bg-white space-y-4">
                 <h2 class="font-hand text-2xl font-bold text-navy border-b border-navy/10 pb-2">Personal Study Planner</h2>
                 <form id="personalPlannerForm" class="space-y-2.5">
@@ -2056,7 +2051,6 @@
                 `}
               </section>
 
-              <!-- Bookmarked Topics & Personal Notes -->
               <div class="lg:col-span-6 space-y-6">
                 <section class="sketch-card p-5 bg-white space-y-3">
                   <h2 class="font-hand text-2xl font-bold text-navy border-b border-navy/10 pb-2">Bookmarked Lessons</h2>
@@ -2179,8 +2173,8 @@
             let foundChapter = null;
             let foundTopic = null;
 
-            subject.chapters.forEach(ch => {
-              ch.topics.forEach(tp => {
+            getSortedChapters(subject).forEach(ch => {
+              getSortedTopics(ch).forEach(tp => {
                 allSubjectTopics.push({ chapter: ch, topic: tp });
                 if (tp.id === state.activeTopicId) {
                   foundChapter = ch;
@@ -2277,73 +2271,79 @@
         if (state.studentView === 'subject' && state.activeSubjectId) {
           const subject = getPublicSubjectById(state.activeSubjectId);
           if (subject) {
+            const accentColor = sanitizeHexColor(subject.color, '#5577B8');
+            const sortedChapters = getSortedChapters(subject);
+
             root.innerHTML = `
               <div class="space-y-6 animate-fade-in">
                 <button type="button" id="backToSubjectsBtn" class="text-xs sm:text-sm font-semibold text-pencil-blue hover:underline">
                   ← Back to All Subjects
                 </button>
 
-                <div class="sketch-card washi-tape p-6 bg-white space-y-2">
+                <div class="sketch-card washi-tape p-6 bg-white space-y-2" style="border-top: 6px solid ${escapeHtml(accentColor)};">
                   <div class="flex flex-wrap items-center gap-2">
                     <h1 class="font-hand text-3xl sm:text-4xl font-bold text-navy">${escapeHtml(subject.name)}</h1>
                     ${subject.code ? `<span class="px-2.5 py-0.5 rounded-full bg-paper-deep border border-navy/15 text-xs font-bold text-navy">${escapeHtml(subject.code)}</span>` : ''}
-                    ${subject.semester ? `<span class="px-2.5 py-0.5 rounded-full bg-soft-purple/20 border border-soft-purple text-xs font-bold text-navy">Semester ${escapeHtml(subject.semester)}</span>` : ''}
+                    ${subject.semester !== '' ? `<span class="px-2.5 py-0.5 rounded-full bg-soft-purple/20 border border-soft-purple text-xs font-bold text-navy">Semester ${escapeHtml(subject.semester)}</span>` : ''}
                   </div>
                   ${subject.description ? `<p class="text-sm text-slate-600 max-w-3xl">${escapeHtml(subject.description)}</p>` : ''}
                 </div>
 
-                ${subject.chapters.length === 0 ? `
+                ${sortedChapters.length === 0 ? `
                   <div class="sketch-dashed p-10 text-center space-y-2">
                     <div class="font-hand text-2xl font-bold text-navy">Chapters &amp; Topics — Coming Soon</div>
                     <p class="text-xs sm:text-sm text-slate-600">Published study material for ${escapeHtml(subject.name)} is currently being prepared.</p>
                   </div>
                 ` : `
                   <div class="space-y-5">
-                    ${subject.chapters.map((ch, idx) => `
-                      <section class="sketch-card p-5 space-y-4">
-                        <div class="flex items-center justify-between border-b border-navy/10 pb-2.5">
-                          <h2 class="font-hand text-2xl font-bold text-navy">
-                            <span class="text-pencil-blue mr-1">0${idx + 1}.</span> ${escapeHtml(ch.title)}
-                          </h2>
-                          <span class="text-xs font-semibold text-slate-500">${ch.topics.length} Topic${ch.topics.length === 1 ? '' : 's'}</span>
-                        </div>
-
-                        ${ch.topics.length === 0 ? `
-                          <div class="sketch-dashed p-5 text-center text-xs text-slate-600">Topics for this chapter — Coming Soon.</div>
-                        ` : `
-                          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                            ${ch.topics.map(tp => {
-                              const hasVid = publicData.videos.some(v => v.topicId === tp.id);
-                              const hasPdf = publicData.notes.some(n => n.topicId === tp.id);
-                              const hasQ = publicData.questions.some(q => q.topicId === tp.id);
-                              const done = state.personalStudentData.completedTopics.includes(tp.id);
-                              const bookmarked = state.personalStudentData.bookmarkedTopics.includes(tp.id);
-                              return `
-                                <button type="button" data-open-topic="${escapeHtml(subject.id)}|${escapeHtml(tp.id)}"
-                                  class="sketch-card sketch-card-hover p-4 text-left flex flex-col justify-between gap-3 bg-white">
-                                  <div>
-                                    <div class="flex items-start justify-between gap-2">
-                                      <h3 class="font-bold text-navy text-sm sm:text-base leading-snug">${escapeHtml(tp.title)}</h3>
-                                      <div class="flex items-center gap-1 shrink-0">
-                                        ${bookmarked ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">★</span>` : ''}
-                                        ${done ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">✓ Done</span>` : ''}
-                                      </div>
-                                    </div>
-                                    ${tp.description ? `<p class="text-xs text-slate-600 line-clamp-2 mt-1.5">${escapeHtml(tp.description)}</p>` : ''}
-                                  </div>
-                                  <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                                    ${hasVid ? `<span class="px-2 py-0.5 rounded-md bg-navy/10 text-navy text-[11px] font-semibold">▶ Video</span>` : ''}
-                                    ${hasPdf ? `<span class="px-2 py-0.5 rounded-md bg-pencil-blue/15 text-pencil-blue text-[11px] font-semibold">📄 PDF Notes</span>` : ''}
-                                    ${hasQ ? `<span class="px-2 py-0.5 rounded-md bg-soft-purple/25 text-navy text-[11px] font-semibold">? Q&amp;A</span>` : ''}
-                                    ${!hasVid && !hasPdf && !hasQ ? `<span class="px-2 py-0.5 rounded-md bg-paper-deep text-slate-500 text-[11px] font-semibold">Coming Soon</span>` : ''}
-                                  </div>
-                                </button>
-                              `;
-                            }).join('')}
+                    ${sortedChapters.map((ch, idx) => {
+                      const sortedTopics = getSortedTopics(ch);
+                      return `
+                        <section class="sketch-card p-5 space-y-4">
+                          <div class="flex items-center justify-between border-b border-navy/10 pb-2.5">
+                            <h2 class="font-hand text-2xl font-bold text-navy">
+                              <span class="text-pencil-blue mr-1">${String(idx + 1).padStart(2, '0')}.</span> ${escapeHtml(ch.title)}
+                            </h2>
+                            <span class="text-xs font-semibold text-slate-500">${sortedTopics.length} Topic${sortedTopics.length === 1 ? '' : 's'}</span>
                           </div>
-                        `}
-                      </section>
-                    `).join('')}
+
+                          ${sortedTopics.length === 0 ? `
+                            <div class="sketch-dashed p-5 text-center text-xs text-slate-600">Topics for this chapter — Coming Soon.</div>
+                          ` : `
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                              ${sortedTopics.map(tp => {
+                                const hasVid = publicData.videos.some(v => v.topicId === tp.id);
+                                const hasPdf = publicData.notes.some(n => n.topicId === tp.id);
+                                const hasQ = publicData.questions.some(q => q.topicId === tp.id);
+                                const done = state.personalStudentData.completedTopics.includes(tp.id);
+                                const bookmarked = state.personalStudentData.bookmarkedTopics.includes(tp.id);
+                                return `
+                                  <button type="button" data-open-topic="${escapeHtml(subject.id)}|${escapeHtml(tp.id)}"
+                                    class="sketch-card sketch-card-hover p-4 text-left flex flex-col justify-between gap-3 bg-white">
+                                    <div>
+                                      <div class="flex items-start justify-between gap-2">
+                                        <h3 class="font-bold text-navy text-sm sm:text-base leading-snug">${escapeHtml(tp.title)}</h3>
+                                        <div class="flex items-center gap-1 shrink-0">
+                                          ${bookmarked ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">★</span>` : ''}
+                                          ${done ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">✓ Done</span>` : ''}
+                                        </div>
+                                      </div>
+                                      ${tp.description ? `<p class="text-xs text-slate-600 line-clamp-2 mt-1.5">${escapeHtml(tp.description)}</p>` : ''}
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                      ${hasVid ? `<span class="px-2 py-0.5 rounded-md bg-navy/10 text-navy text-[11px] font-semibold">▶ Video</span>` : ''}
+                                      ${hasPdf ? `<span class="px-2 py-0.5 rounded-md bg-pencil-blue/15 text-pencil-blue text-[11px] font-semibold">📄 PDF Notes</span>` : ''}
+                                      ${hasQ ? `<span class="px-2 py-0.5 rounded-md bg-soft-purple/25 text-navy text-[11px] font-semibold">? Q&amp;A</span>` : ''}
+                                      ${!hasVid && !hasPdf && !hasQ ? `<span class="px-2 py-0.5 rounded-md bg-paper-deep text-slate-500 text-[11px] font-semibold">Coming Soon</span>` : ''}
+                                    </div>
+                                  </button>
+                                `;
+                              }).join('')}
+                            </div>
+                          `}
+                        </section>
+                      `;
+                    }).join('')}
                   </div>
                 `}
               </div>
@@ -2488,6 +2488,7 @@
               ` : `
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                   ${filteredSubjects.map(sub => {
+                    const accentColor = sanitizeHexColor(sub.color, '#5577B8');
                     const topicCount = sub.chapters.reduce((sum, ch) => sum + ch.topics.length, 0);
                     const completedCount = sub.chapters.reduce(
                       (sum, ch) => sum + ch.topics.filter(t => state.personalStudentData.completedTopics.includes(t.id)).length,
@@ -2497,14 +2498,15 @@
 
                     return `
                       <div data-select-subject="${escapeHtml(sub.id)}"
-                        class="sketch-card sketch-card-hover p-5 flex flex-col justify-between gap-4 cursor-pointer bg-white">
+                        class="sketch-card sketch-card-hover p-5 flex flex-col justify-between gap-4 cursor-pointer bg-white"
+                        style="border-top: 5px solid ${escapeHtml(accentColor)};">
                         <div class="space-y-2">
                           <div class="flex items-center justify-between gap-2">
                             <span class="px-2.5 py-0.5 rounded-full bg-paper-deep border border-navy/15 text-[11px] font-bold text-pencil-blue">
                               ${sub.chapters.length} Chapter${sub.chapters.length === 1 ? '' : 's'}
                             </span>
                             <div class="flex items-center gap-1.5">
-                              ${sub.semester ? `<span class="text-[11px] font-semibold text-slate-500">Sem ${escapeHtml(sub.semester)}</span>` : ''}
+                              ${sub.semester !== '' ? `<span class="text-[11px] font-semibold text-slate-500">Sem ${escapeHtml(sub.semester)}</span>` : ''}
                               ${sub.code ? `<span class="text-xs font-bold text-slate-500">${escapeHtml(sub.code)}</span>` : ''}
                             </div>
                           </div>
@@ -2520,7 +2522,7 @@
                             <span class="text-navy">${pct}% Studied</span>
                           </div>
                           <div class="w-full h-2 rounded-full bg-paper-deep overflow-hidden border border-navy/10">
-                            <div class="h-full bg-pencil-blue transition-all" style="width: ${pct}%"></div>
+                            <div class="h-full transition-all" style="width: ${pct}%; background-color: ${escapeHtml(accentColor)};"></div>
                           </div>
                         </div>
                       </div>
@@ -2550,17 +2552,9 @@
           }
         });
 
-        document.getElementById('retryPublicFetchBtn')?.addEventListener('click', () => {
-          loadPublicContentFromGitHub(true);
-        });
-
-        document.getElementById('syncPublicFeedBtn')?.addEventListener('click', () => {
-          loadPublicContentFromGitHub(true);
-        });
-
-        document.getElementById('emptyOpenStudioBtn')?.addEventListener('click', () => {
-          switchMode('admin', 'studio');
-        });
+        document.getElementById('retryPublicFetchBtn')?.addEventListener('click', () => loadPublicContentFromGitHub(true));
+        document.getElementById('syncPublicFeedBtn')?.addEventListener('click', () => loadPublicContentFromGitHub(true));
+        document.getElementById('emptyOpenStudioBtn')?.addEventListener('click', () => switchMode('admin', 'studio'));
 
         root.querySelectorAll('[data-select-subject]').forEach(card => {
           card.addEventListener('click', () => {
@@ -2638,9 +2632,7 @@
           </div>
         `;
 
-        document.getElementById('adminImportBtn')?.addEventListener('click', () => {
-          document.getElementById('jsonFileImporter').click();
-        });
+        document.getElementById('adminImportBtn')?.addEventListener('click', () => document.getElementById('jsonFileImporter').click());
         document.getElementById('adminQuickAddBtn')?.addEventListener('click', () => {
           state.editingTopicRef = null;
           state.adminTab = 'studio';
@@ -2660,37 +2652,21 @@
         root.querySelectorAll('[data-admin-tab]').forEach(btn => {
           btn.addEventListener('click', () => {
             state.adminTab = btn.dataset.adminTab;
-            if (state.adminTab !== 'studio') {
-              state.editingTopicRef = null;
-            }
+            if (state.adminTab !== 'studio') state.editingTopicRef = null;
             renderApp();
           });
         });
 
         const panel = document.getElementById('adminTabPanel');
         switch (state.adminTab) {
-          case 'studio':
-            renderAdminTopicStudio(panel);
-            break;
-          case 'subjects':
-            renderAdminSubjects(panel);
-            break;
-          case 'videos':
-            renderAdminVideos(panel);
-            break;
-          case 'notes':
-            renderAdminNotes(panel);
-            break;
-          case 'questions':
-            renderAdminQuestions(panel);
-            break;
-          case 'publish':
-            renderAdminPublish(panel);
-            break;
+          case 'studio': renderAdminTopicStudio(panel); break;
+          case 'subjects': renderAdminSubjects(panel); break;
+          case 'videos': renderAdminVideos(panel); break;
+          case 'notes': renderAdminNotes(panel); break;
+          case 'questions': renderAdminQuestions(panel); break;
+          case 'publish': renderAdminPublish(panel); break;
           case 'dashboard':
-          default:
-            renderAdminDashboard(panel);
-            break;
+          default: renderAdminDashboard(panel); break;
         }
       }
 
@@ -2716,7 +2692,6 @@
 
         panel.innerHTML = `
           <div class="space-y-6">
-            <!-- Separation & Live GitHub Feed Status Summary -->
             <div class="sketch-card p-4 bg-white flex flex-wrap items-center justify-between gap-3 text-xs">
               <div class="flex flex-wrap items-center gap-3">
                 <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 font-semibold">
@@ -2731,7 +2706,6 @@
               </button>
             </div>
 
-            <!-- Summary Cards -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div class="sketch-card p-5 bg-white">
                 <div class="text-xs font-bold text-slate-500 uppercase">Draft Subjects</div>
@@ -2755,12 +2729,11 @@
               </div>
             </div>
 
-            <!-- Curriculum Tree & Quick Edit -->
             <div class="sketch-card p-5 sm:p-6 bg-white space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-navy/10 pb-3">
                 <div>
                   <h2 class="font-hand text-2xl font-bold text-navy">Draft Curriculum Overview &amp; Quick Edit</h2>
-                  <p class="text-xs text-slate-600">Search or filter below, or click any topic chip to edit its description, video, or PDF in your local draft.</p>
+                  <p class="text-xs text-slate-600">Search or filter below, or click any topic chip to edit its order, description, video, or PDF in your local draft.</p>
                 </div>
                 ${draft.hasLocalDraft ? `
                   <button type="button" id="resetDraftBtn" class="px-3 py-1.5 rounded-xl border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50">
@@ -2795,9 +2768,10 @@
                     return `
                       <div class="rounded-xl border-2 border-navy/15 bg-paper/60 p-4 space-y-2.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                          <div>
+                          <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full inline-block" style="background-color: ${escapeHtml(sanitizeHexColor(sub.color))};"></span>
                             <span class="font-bold text-navy">${escapeHtml(sub.name)}</span>
-                            <span class="text-xs text-slate-500 ml-2">ID: ${escapeHtml(sub.id)}${sub.semester ? ` • Sem ${escapeHtml(sub.semester)}` : ''}</span>
+                            <span class="text-xs text-slate-500">ID: ${escapeHtml(sub.id)}${sub.semester !== '' ? ` • Sem ${escapeHtml(sub.semester)}` : ''}</span>
                           </div>
                           ${isPublishedSubject ? `
                             <button type="button" data-preview-subject="${escapeHtml(sub.id)}" class="text-xs font-semibold text-pencil-blue hover:underline">
@@ -2809,13 +2783,14 @@
                         </div>
                         ${sub.chapters.length === 0 ? `<p class="text-xs text-slate-500 italic">No chapters yet.</p>` : `
                           <div class="pl-3 border-l-2 border-pencil-blue/40 space-y-2">
-                            ${sub.chapters.map(ch => `
+                            ${getSortedChapters(sub).map(ch => `
                               <div>
                                 <div class="text-xs font-bold text-slate-700">${escapeHtml(ch.title)}</div>
                                 <div class="flex flex-wrap gap-2 mt-1">
-                                  ${ch.topics.map(tp => `
+                                  ${getSortedTopics(ch).map(tp => `
                                     <button type="button" data-quick-edit="${escapeHtml(sub.id)}|${escapeHtml(ch.id)}|${escapeHtml(tp.id)}"
                                       class="px-2.5 py-1 rounded-lg bg-white border border-navy/20 hover:border-pencil-blue text-xs font-medium text-navy flex items-center gap-1.5">
+                                      <span class="text-[10px] text-slate-400">#${escapeHtml(tp.order || 1)}</span>
                                       <span>${escapeHtml(tp.title)}</span>
                                       <span class="text-pencil-blue text-[10px]">✎</span>
                                     </button>
@@ -2849,9 +2824,7 @@
           renderApp();
         });
 
-        document.getElementById('dashSyncLiveBtn')?.addEventListener('click', () => {
-          loadPublicContentFromGitHub(true);
-        });
+        document.getElementById('dashSyncLiveBtn')?.addEventListener('click', () => loadPublicContentFromGitHub(true));
 
         panel.querySelectorAll('[data-jump-tab]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -2922,7 +2895,6 @@
 
         panel.innerHTML = `
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <!-- Left Form Column -->
             <form id="topicStudioForm" class="lg:col-span-7 sketch-card p-5 sm:p-6 bg-white space-y-5">
               <div class="flex items-center justify-between border-b-2 border-navy/10 pb-3">
                 <div>
@@ -2967,10 +2939,16 @@
                 </div>
               </div>
 
-              <!-- Topic Name -->
-              <div>
-                <label class="block text-xs font-bold text-navy mb-1.5">Topic Name *</label>
-                <input id="studioTopicTitle" type="text" required value="${escapeHtml(editCtx?.tp.title || '')}" placeholder="Enter the exact topic title" class="notebook-input w-full px-3.5 py-2.5 text-sm" />
+              <!-- Topic Name & Display Order -->
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div class="sm:col-span-3">
+                  <label class="block text-xs font-bold text-navy mb-1.5">Topic Name *</label>
+                  <input id="studioTopicTitle" type="text" required value="${escapeHtml(editCtx?.tp.title || '')}" placeholder="Enter the exact topic title" class="notebook-input w-full px-3.5 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1.5">Topic Order</label>
+                  <input id="studioTopicOrder" type="number" min="1" value="${escapeHtml(editCtx?.tp.order || 1)}" class="notebook-input w-full px-3 py-2.5 text-sm" />
+                </div>
               </div>
 
               <!-- Topic Description -->
@@ -2999,17 +2977,14 @@
                 <input id="studioDriveUrl" type="url" value="${escapeHtml(editCtx?.existingNote?.driveUrl || '')}" placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing" class="notebook-input w-full px-3.5 py-2 text-sm" />
                 <input id="studioNoteTitle" type="text" value="${escapeHtml(editCtx?.existingNote?.title || '')}" placeholder="Custom PDF notes title (optional)" class="notebook-input w-full px-3.5 py-2 text-xs" />
                 <div id="driveValidationMsg" class="text-xs"></div>
-                <p class="text-[11px] text-slate-600 leading-relaxed">
-                  <strong>Tip:</strong> In Google Drive, click <em>Share → General access → Anyone with the link (Viewer)</em> so every student can preview and download the PDF without permission errors.
-                </p>
               </div>
 
               <!-- Optional Quick Important Question -->
               ${!isEdit ? `
                 <div class="p-4 rounded-xl bg-paper border-2 border-navy/15 space-y-2.5">
-                  <label class="block text-xs font-bold text-navy">Quick Important Question (Optional)</label>
+                  <label class="block text-xs font-bold text-navy">Quick Descriptive Question (Optional)</label>
                   <input id="studioQuickQuestion" type="text" placeholder="Add an important exam question for this topic..." class="notebook-input w-full px-3.5 py-2 text-sm" />
-                  <textarea id="studioQuickAnswer" rows="2" placeholder="Optional answer or key points..." class="notebook-input w-full px-3.5 py-2 text-xs"></textarea>
+                  <textarea id="studioQuickAnswer" rows="2" placeholder="Descriptive answer (required if a question is entered)..." class="notebook-input w-full px-3.5 py-2 text-xs"></textarea>
                 </div>
               ` : ''}
 
@@ -3049,6 +3024,7 @@
         const newChWrap = document.getElementById('newChapterNameWrap');
         const newChInput = document.getElementById('studioNewChapterTitle');
         const topicTitleInput = document.getElementById('studioTopicTitle');
+        const topicOrderInput = document.getElementById('studioTopicOrder');
         const topicDescInput = document.getElementById('studioTopicDesc');
         const ytInput = document.getElementById('studioYoutubeUrl');
         const ytTitleInput = document.getElementById('studioVideoTitle');
@@ -3069,7 +3045,7 @@
           newSubInput.required = isNewSub;
 
           const sub = getDraftSubjectById(sid);
-          const chapters = sub ? sub.chapters : [];
+          const chapters = sub ? getSortedChapters(sub) : [];
 
           chSelect.innerHTML = `<option value="__new__">+ Create New Chapter...</option>` +
             chapters.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)}</option>`).join('');
@@ -3088,6 +3064,12 @@
           const isNewCh = chSelect.value === '__new__';
           newChWrap.classList.toggle('hidden', !isNewCh);
           newChInput.required = isNewCh;
+
+          if (!isEdit) {
+            const sub = getDraftSubjectById(subSelect.value);
+            const ch = getChapterById(sub, chSelect.value);
+            topicOrderInput.value = ch ? ch.topics.length + 1 : 1;
+          }
         }
 
         function updateLiveValidationAndMiniPreview() {
@@ -3174,8 +3156,8 @@
           if (!drv.valid) return showToast(drv.error, 'error');
 
           const previewSubject = subSelect.value === '__new__'
-            ? { id: 'preview-sub', name: newSubInput.value.trim() || 'New Subject' }
-            : (getDraftSubjectById(subSelect.value) || { id: 'preview-sub', name: 'Subject' });
+            ? { id: 'preview-sub', name: newSubInput.value.trim() || 'New Subject', color: '#5577B8' }
+            : (getDraftSubjectById(subSelect.value) || { id: 'preview-sub', name: 'Subject', color: '#5577B8' });
           const previewChapter = chSelect.value === '__new__'
             ? { id: 'preview-ch', title: newChInput.value.trim() || 'New Chapter' }
             : (getChapterById(previewSubject, chSelect.value) || { id: 'preview-ch', title: 'Chapter' });
@@ -3186,12 +3168,12 @@
           };
 
           const previewVideos = !yt.empty ? [{ id: 'pv1', title: ytTitleInput.value.trim() || previewTopic.title, youtubeUrl: yt.cleanUrl, videoId: yt.videoId }] : [];
-          const previewNotes = !drv.empty ? [{ id: 'pn1', title: driveTitleInput.value.trim() || `${previewTopic.title} — PDF Notes`, driveUrl: drv.cleanUrl, fileId: drv.fileId }] : [];
+          const previewNotes = !drv.empty ? [{ id: 'pn1', title: driveTitleInput.value.trim() || `${previewTopic.title} — PDF Notes`, driveUrl: drv.cleanUrl, fileId: drv.fileId, sourceType: drv.sourceType }] : [];
           const quickQ = document.getElementById('studioQuickQuestion')?.value.trim();
           const quickA = document.getElementById('studioQuickAnswer')?.value.trim();
           const previewQuestions = isEdit
             ? editCtx.existingQuestions
-            : (quickQ ? [{ id: 'pq1', question: quickQ, answer: quickA || '' }] : []);
+            : (quickQ ? [{ id: 'pq1', question: quickQ, options: [], correctOption: null, answer: quickA || '', explanation: '' }] : []);
 
           openModal({
             title: 'Auto-Generated Learning Page Preview (Draft)',
@@ -3214,7 +3196,7 @@
           if (!editCtx) return;
           confirmDialog({
             title: 'Delete Draft Topic?',
-            message: `Are you sure you want to delete "${editCtx.tp.title}" from your Admin Drafts?`,
+            message: `Are you sure you want to delete "${editCtx.tp.title}" and all linked videos, notes, and questions from your Admin Drafts?`,
             confirmLabel: 'Delete Topic',
             danger: true,
             onConfirm: () => {
@@ -3233,21 +3215,16 @@
           const yt = parseYouTubeUrl(ytInput.value);
           const drv = parsePdfNoteUrl(driveInput.value);
 
-          if (!yt.valid) {
-            showToast(yt.error, 'error');
-            ytInput.focus();
-            return;
-          }
-          if (!drv.valid) {
-            showToast(drv.error, 'error');
-            driveInput.focus();
-            return;
-          }
+          if (!yt.valid) { showToast(yt.error, 'error'); ytInput.focus(); return; }
+          if (!drv.valid) { showToast(drv.error, 'error'); driveInput.focus(); return; }
 
           const title = topicTitleInput.value.trim();
-          if (!title) {
-            showToast('Please enter a topic name.', 'error');
-            return;
+          if (!title) return showToast('Please enter a topic name.', 'error');
+
+          const qText = document.getElementById('studioQuickQuestion')?.value.trim();
+          const aText = document.getElementById('studioQuickAnswer')?.value.trim();
+          if (!isEdit && qText && !aText) {
+            return showToast('Please enter a descriptive answer for your quick question.', 'error');
           }
 
           let subject;
@@ -3267,7 +3244,7 @@
             const cTitle = newChInput.value.trim();
             if (!cTitle) return showToast('Please enter a title for the new chapter.', 'error');
             chapter = {
-              id: `${subject.id}-${slugify(cTitle)}`,
+              id: `${subject.id}-${slugify(cTitle)}-${Date.now().toString(36).slice(-2)}`,
               title: cTitle,
               order: subject.chapters.length + 1,
               topics: [],
@@ -3276,6 +3253,8 @@
           } else {
             chapter = getChapterById(subject, chSelect.value);
           }
+
+          const desiredOrder = Math.max(1, Number(topicOrderInput.value) || 1);
 
           let topicId;
           if (isEdit) {
@@ -3286,14 +3265,20 @@
                 id: topicId,
                 title,
                 description: topicDescInput.value.trim(),
-                order: chapter.topics.length + 1,
+                order: desiredOrder,
                 updatedAt: new Date().toISOString(),
               });
+              // Re-sync parent references for all child items of this moved topic
+              draft.videos.forEach(v => { if (v.topicId === topicId) { v.subjectId = subject.id; v.chapterId = chapter.id; } });
+              draft.notes.forEach(n => { if (n.topicId === topicId) { n.subjectId = subject.id; n.chapterId = chapter.id; } });
+              draft.questions.forEach(q => { if (q.topicId === topicId) { q.subjectId = subject.id; q.chapterId = chapter.id; } });
             } else {
               editCtx.tp.title = title;
               editCtx.tp.description = topicDescInput.value.trim();
+              editCtx.tp.order = desiredOrder;
               editCtx.tp.updatedAt = new Date().toISOString();
             }
+            chapter.topics.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
             if (!yt.empty) {
               if (editCtx.existingVideo) {
@@ -3309,6 +3294,7 @@
                   chapterId: chapter.id,
                   topicId,
                   title: ytTitleInput.value.trim() || title,
+                  description: '',
                   youtubeUrl: yt.cleanUrl,
                   videoId: yt.videoId,
                 });
@@ -3332,6 +3318,7 @@
                   chapterId: chapter.id,
                   topicId,
                   title: driveTitleInput.value.trim() || `${title} — Study Notes`,
+                  description: '',
                   driveUrl: drv.cleanUrl,
                   fileId: drv.fileId,
                   sourceType: drv.sourceType,
@@ -3350,9 +3337,10 @@
               id: topicId,
               title,
               description: topicDescInput.value.trim(),
-              order: chapter.topics.length + 1,
+              order: desiredOrder,
               updatedAt: new Date().toISOString(),
             });
+            chapter.topics.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
             if (!yt.empty) {
               draft.videos.push({
@@ -3361,6 +3349,7 @@
                 chapterId: chapter.id,
                 topicId,
                 title: ytTitleInput.value.trim() || title,
+                description: '',
                 youtubeUrl: yt.cleanUrl,
                 videoId: yt.videoId,
               });
@@ -3373,14 +3362,13 @@
                 chapterId: chapter.id,
                 topicId,
                 title: driveTitleInput.value.trim() || `${title} — Study Notes`,
+                description: '',
                 driveUrl: drv.cleanUrl,
                 fileId: drv.fileId,
                 sourceType: drv.sourceType,
               });
             }
 
-            const qText = document.getElementById('studioQuickQuestion')?.value.trim();
-            const aText = document.getElementById('studioQuickAnswer')?.value.trim();
             if (qText) {
               draft.questions.push({
                 id: uid('q'),
@@ -3390,8 +3378,8 @@
                 question: qText,
                 options: [],
                 correctOption: null,
-                answer: aText || '',
-                explanation: aText || '',
+                answer: aText,
+                explanation: '',
               });
             }
 
@@ -3428,7 +3416,7 @@
                 <label class="block text-xs font-bold text-navy mb-1">Subject Name *</label>
                 <input id="subNameInput" type="text" required placeholder="e.g., Operating Systems" class="notebook-input w-full px-3 py-2 text-sm" />
               </div>
-              <div class="grid grid-cols-3 gap-2.5">
+              <div class="grid grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-xs font-bold text-navy mb-1">Subject ID</label>
                   <input id="subIdInput" type="text" placeholder="auto-id" class="notebook-input w-full px-3 py-2 text-sm" />
@@ -3437,9 +3425,15 @@
                   <label class="block text-xs font-bold text-navy mb-1">Course Code</label>
                   <input id="subCodeInput" type="text" placeholder="CS301" class="notebook-input w-full px-3 py-2 text-sm" />
                 </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-xs font-bold text-navy mb-1">Semester</label>
-                  <input id="subSemesterInput" type="text" placeholder="e.g., 3" class="notebook-input w-full px-3 py-2 text-sm" />
+                  <input id="subSemesterInput" type="number" min="1" max="12" placeholder="e.g., 5" class="notebook-input w-full px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Accent Color</label>
+                  <input id="subColorInput" type="color" value="#6366f1" class="notebook-input w-full h-10 p-1 cursor-pointer" />
                 </div>
               </div>
               <div>
@@ -3456,11 +3450,11 @@
                   <p class="text-xs text-slate-600 mt-1">Create your first subject using the form on the left.</p>
                 </div>
               ` : draft.subjects.map(sub => `
-                <div class="sketch-card p-5 space-y-3">
+                <div class="sketch-card p-5 space-y-3" style="border-left: 6px solid ${escapeHtml(sanitizeHexColor(sub.color))};">
                   <div class="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <h3 class="font-hand text-2xl font-bold text-navy">${escapeHtml(sub.name)}</h3>
-                      <div class="text-xs text-slate-500">Verified ID: <code class="bg-paper-deep px-1.5 py-0.5 rounded">${escapeHtml(sub.id)}</code> ${sub.code ? `• ${escapeHtml(sub.code)}` : ''} ${sub.semester ? `• Sem ${escapeHtml(sub.semester)}` : ''}</div>
+                      <div class="text-xs text-slate-500">ID: <code class="bg-paper-deep px-1.5 py-0.5 rounded">${escapeHtml(sub.id)}</code> ${sub.code ? `• ${escapeHtml(sub.code)}` : ''} ${sub.semester !== '' ? `• Sem ${escapeHtml(sub.semester)}` : ''}</div>
                     </div>
                     <div class="flex items-center gap-2">
                       <button type="button" data-add-chapter="${escapeHtml(sub.id)}" class="px-3 py-1 rounded-lg border border-pencil-blue text-pencil-blue text-xs font-semibold hover:bg-pencil-blue/10">
@@ -3478,9 +3472,10 @@
 
                   <div class="pt-2 border-t border-navy/10 space-y-2">
                     <div class="text-xs font-bold text-slate-500 uppercase">Chapters (${sub.chapters.length})</div>
-                    ${sub.chapters.length === 0 ? `<p class="text-xs text-slate-500 italic">No chapters added yet.</p>` : sub.chapters.map(ch => `
+                    ${sub.chapters.length === 0 ? `<p class="text-xs text-slate-500 italic">No chapters added yet.</p>` : getSortedChapters(sub).map(ch => `
                       <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-paper border border-navy/10 text-xs">
                         <div>
+                          <span class="text-slate-400 font-bold mr-1">#${escapeHtml(ch.order || 1)}</span>
                           <span class="font-bold text-navy">${escapeHtml(ch.title)}</span>
                           <span class="text-slate-500 ml-2">(${ch.topics.length} topic${ch.topics.length === 1 ? '' : 's'})</span>
                         </div>
@@ -3500,9 +3495,7 @@
         const nameInput = document.getElementById('subNameInput');
         const idInput = document.getElementById('subIdInput');
         nameInput.addEventListener('input', () => {
-          if (!idInput.dataset.manual) {
-            idInput.value = slugify(nameInput.value);
-          }
+          if (!idInput.dataset.manual) idInput.value = slugify(nameInput.value);
         });
         idInput.addEventListener('input', () => {
           idInput.dataset.manual = idInput.value ? '1' : '';
@@ -3517,13 +3510,15 @@
             showToast(`Subject ID "${id}" already exists in drafts. Choose a unique ID.`, 'error');
             return;
           }
+          const rawSem = document.getElementById('subSemesterInput').value.trim();
+          const semester = rawSem !== '' && Number.isFinite(Number(rawSem)) ? Number(rawSem) : '';
           draft.subjects.push({
             id,
             name,
             code: document.getElementById('subCodeInput').value.trim(),
-            semester: document.getElementById('subSemesterInput').value.trim(),
+            semester,
             description: document.getElementById('subDescInput').value.trim(),
-            color: '#5577B8',
+            color: sanitizeHexColor(document.getElementById('subColorInput').value, '#6366f1'),
             chapters: [],
           });
           saveAdminDraftToLocalStorage();
@@ -3539,8 +3534,14 @@
               title: `Add Chapter to ${sub.name}`,
               bodyHtml: `
                 <div class="space-y-3">
-                  <label class="block text-xs font-bold text-navy">Chapter Title *</label>
-                  <input id="modalChapterTitle" type="text" placeholder="e.g., Chapter 1: Introduction" class="notebook-input w-full px-3.5 py-2.5 text-sm" />
+                  <div>
+                    <label class="block text-xs font-bold text-navy mb-1">Chapter Title *</label>
+                    <input id="modalChapterTitle" type="text" placeholder="e.g., Chapter 1: Introduction" class="notebook-input w-full px-3.5 py-2.5 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-navy mb-1">Chapter Order</label>
+                    <input id="modalChapterOrder" type="number" min="1" value="${sub.chapters.length + 1}" class="notebook-input w-full px-3.5 py-2 text-sm" />
+                  </div>
                 </div>
               `,
               footerButtons: [
@@ -3550,13 +3551,15 @@
                   className: 'btn-sketch px-4 py-2 text-sm bg-navy text-paper',
                   onClick: () => {
                     const cTitle = document.getElementById('modalChapterTitle')?.value.trim();
-                    if (!cTitle) return showToast('Chapter title is required.', 'error');
+                    if (!cTitle) { showToast('Chapter title is required.', 'error'); return false; }
+                    const cOrder = Math.max(1, Number(document.getElementById('modalChapterOrder')?.value) || (sub.chapters.length + 1));
                     sub.chapters.push({
                       id: `${sub.id}-${slugify(cTitle)}-${Date.now().toString(36).slice(-2)}`,
                       title: cTitle,
-                      order: sub.chapters.length + 1,
+                      order: cOrder,
                       topics: [],
                     });
+                    sub.chapters.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
                     saveAdminDraftToLocalStorage();
                     showToast(`Chapter "${cTitle}" added to Admin Drafts!`, 'success');
                     renderApp();
@@ -3575,19 +3578,22 @@
               title: `Edit Draft Subject (${sub.id})`,
               bodyHtml: `
                 <div class="space-y-3">
-                  <p class="text-xs text-slate-500">Verified Subject ID <code class="bg-paper-deep px-1.5 py-0.5 rounded">${escapeHtml(sub.id)}</code> is preserved automatically.</p>
                   <div>
                     <label class="block text-xs font-bold text-navy mb-1">Subject Name *</label>
                     <input id="editSubName" type="text" value="${escapeHtml(sub.name)}" class="notebook-input w-full px-3 py-2 text-sm" />
                   </div>
-                  <div class="grid grid-cols-2 gap-3">
+                  <div class="grid grid-cols-3 gap-2.5">
                     <div>
                       <label class="block text-xs font-bold text-navy mb-1">Course Code</label>
                       <input id="editSubCode" type="text" value="${escapeHtml(sub.code || '')}" class="notebook-input w-full px-3 py-2 text-sm" />
                     </div>
                     <div>
                       <label class="block text-xs font-bold text-navy mb-1">Semester</label>
-                      <input id="editSubSemester" type="text" value="${escapeHtml(sub.semester || '')}" class="notebook-input w-full px-3 py-2 text-sm" />
+                      <input id="editSubSemester" type="number" min="1" max="12" value="${escapeHtml(sub.semester)}" class="notebook-input w-full px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-navy mb-1">Color</label>
+                      <input id="editSubColor" type="color" value="${escapeHtml(sanitizeHexColor(sub.color))}" class="notebook-input w-full h-10 p-1 cursor-pointer" />
                     </div>
                   </div>
                   <div>
@@ -3603,10 +3609,12 @@
                   className: 'btn-sketch px-4 py-2 text-sm bg-navy text-paper',
                   onClick: () => {
                     const n = document.getElementById('editSubName')?.value.trim();
-                    if (!n) return showToast('Subject name cannot be empty.', 'error');
+                    if (!n) { showToast('Subject name cannot be empty.', 'error'); return false; }
                     sub.name = n;
                     sub.code = document.getElementById('editSubCode')?.value.trim() || '';
-                    sub.semester = document.getElementById('editSubSemester')?.value.trim() || '';
+                    const rawSem = document.getElementById('editSubSemester')?.value.trim();
+                    sub.semester = rawSem !== '' && Number.isFinite(Number(rawSem)) ? Number(rawSem) : '';
+                    sub.color = sanitizeHexColor(document.getElementById('editSubColor')?.value, '#5577B8');
                     sub.description = document.getElementById('editSubDesc')?.value.trim() || '';
                     saveAdminDraftToLocalStorage();
                     showToast('Draft subject updated!', 'success');
@@ -3645,12 +3653,12 @@
                   className: 'btn-sketch px-4 py-2 text-sm bg-navy text-paper',
                   onClick: () => {
                     const t = document.getElementById('editChTitle')?.value.trim();
-                    if (!t) return showToast('Chapter title cannot be empty.', 'error');
+                    if (!t) { showToast('Chapter title cannot be empty.', 'error'); return false; }
                     ch.title = t;
                     const ord = Number(document.getElementById('editChOrder')?.value);
                     if (Number.isFinite(ord) && ord >= 1) {
                       ch.order = ord;
-                      sub.chapters.sort((a, b) => (a.order || 0) - (b.order || 0));
+                      sub.chapters.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
                     }
                     saveAdminDraftToLocalStorage();
                     showToast('Chapter updated!', 'success');
@@ -3711,7 +3719,42 @@
       }
 
       /* -----------------------------------------------------------------------
-         11D. VIDEO MANAGER (ADMIN DRAFTS)
+         CASCADING SUBJECT -> CHAPTER -> TOPIC SELECTOR HELPER FOR MODALS
+         ----------------------------------------------------------------------- */
+      function bindCascadingHierarchySelects(subSel, chSel, tpSel, initialRef = null) {
+        const subjects = state.adminDraftContent.subjects;
+        subSel.innerHTML = subjects.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
+        if (initialRef?.subjectId && subjects.some(s => s.id === initialRef.subjectId)) {
+          subSel.value = initialRef.subjectId;
+        }
+
+        function populateChapters(preferredChapterId = null) {
+          const sub = getDraftSubjectById(subSel.value);
+          const chapters = sub ? getSortedChapters(sub) : [];
+          chSel.innerHTML = chapters.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)}</option>`).join('');
+          if (preferredChapterId && chapters.some(c => c.id === preferredChapterId)) {
+            chSel.value = preferredChapterId;
+          }
+          populateTopics(preferredChapterId ? initialRef?.topicId : null);
+        }
+
+        function populateTopics(preferredTopicId = null) {
+          const sub = getDraftSubjectById(subSel.value);
+          const ch = getChapterById(sub, chSel.value);
+          const topics = ch ? getSortedTopics(ch) : [];
+          tpSel.innerHTML = topics.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.title)}</option>`).join('');
+          if (preferredTopicId && topics.some(t => t.id === preferredTopicId)) {
+            tpSel.value = preferredTopicId;
+          }
+        }
+
+        subSel.addEventListener('change', () => populateChapters(null));
+        chSel.addEventListener('change', () => populateTopics(null));
+        populateChapters(initialRef?.chapterId || null);
+      }
+
+      /* -----------------------------------------------------------------------
+         11D. VIDEO MANAGER (ADMIN DRAFTS - ADD, EDIT, DELETE)
          ----------------------------------------------------------------------- */
       function renderAdminVideos(panel) {
         const draft = state.adminDraftContent;
@@ -3724,10 +3767,16 @@
                 <p class="text-xs text-amber-800 bg-amber-50 p-3 rounded-xl border border-amber-300">Create a topic first in the Add Topic Studio before attaching extra videos.</p>
               ` : `
                 <div>
-                  <label class="block text-xs font-bold text-navy mb-1">Link to Topic *</label>
-                  <select id="vidTopicSelect" class="notebook-input w-full px-3 py-2 text-sm">
-                    ${allTopics.map(item => `<option value="${escapeHtml(item.subject.id)}|${escapeHtml(item.chapter.id)}|${escapeHtml(item.topic.id)}">${escapeHtml(item.subject.name)} → ${escapeHtml(item.topic.title)}</option>`).join('')}
-                  </select>
+                  <label class="block text-xs font-bold text-navy mb-1">Subject *</label>
+                  <select id="vidSubjectSelect" class="notebook-input w-full px-3 py-2 text-sm"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Chapter *</label>
+                  <select id="vidChapterSelect" class="notebook-input w-full px-3 py-2 text-sm"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Topic *</label>
+                  <select id="vidTopicSelect" class="notebook-input w-full px-3 py-2 text-sm"></select>
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-navy mb-1">Video Title *</label>
@@ -3761,6 +3810,7 @@
                   </div>
                   <div class="flex items-center gap-2 shrink-0">
                     <a href="${escapeHtml(v.youtubeUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg border border-pencil-blue text-pencil-blue text-xs font-semibold">Open ↗</a>
+                    <button type="button" data-edit-video="${escapeHtml(v.id)}" class="px-3 py-1 rounded-lg border border-navy/25 text-navy text-xs font-semibold hover:bg-paper-deep">Edit</button>
                     <button type="button" data-delete-video="${escapeHtml(v.id)}" class="px-3 py-1 rounded-lg border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50">Delete</button>
                   </div>
                 </div>
@@ -3768,6 +3818,14 @@
             </div>
           </div>
         `;
+
+        if (allTopics.length > 0) {
+          bindCascadingHierarchySelects(
+            document.getElementById('vidSubjectSelect'),
+            document.getElementById('vidChapterSelect'),
+            document.getElementById('vidTopicSelect')
+          );
+        }
 
         const urlIn = document.getElementById('vidUrlInput');
         const urlSt = document.getElementById('vidUrlStatus');
@@ -3782,7 +3840,11 @@
           e.preventDefault();
           const parsed = parseYouTubeUrl(urlIn.value);
           if (!parsed.valid || parsed.empty) return showToast(parsed.error || 'Enter a valid YouTube URL.', 'error');
-          const [subjectId, chapterId, topicId] = document.getElementById('vidTopicSelect').value.split('|');
+          const subjectId = document.getElementById('vidSubjectSelect').value;
+          const chapterId = document.getElementById('vidChapterSelect').value;
+          const topicId = document.getElementById('vidTopicSelect').value;
+          if (!subjectId || !chapterId || !topicId) return showToast('Select a valid Subject, Chapter, and Topic.', 'error');
+
           draft.videos.push({
             id: uid('vid'),
             subjectId,
@@ -3796,6 +3858,82 @@
           saveAdminDraftToLocalStorage();
           showToast('Video added to Admin Drafts!', 'success');
           renderApp();
+        });
+
+        panel.querySelectorAll('[data-edit-video]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const vid = draft.videos.find(x => x.id === btn.dataset.editVideo);
+            if (!vid) return;
+            openModal({
+              title: `Edit Draft Video (${vid.id})`,
+              bodyHtml: `
+                <div class="space-y-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div>
+                      <label class="block text-xs font-bold text-navy mb-1">Subject</label>
+                      <select id="editVidSub" class="notebook-input w-full px-2.5 py-2 text-xs"></select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-navy mb-1">Chapter</label>
+                      <select id="editVidCh" class="notebook-input w-full px-2.5 py-2 text-xs"></select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-navy mb-1">Topic</label>
+                      <select id="editVidTp" class="notebook-input w-full px-2.5 py-2 text-xs"></select>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-navy mb-1">Video Title *</label>
+                    <input id="editVidTitle" type="text" value="${escapeHtml(vid.title)}" class="notebook-input w-full px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-navy mb-1">YouTube URL *</label>
+                    <input id="editVidUrl" type="url" value="${escapeHtml(vid.youtubeUrl)}" class="notebook-input w-full px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-navy mb-1">Description</label>
+                    <textarea id="editVidDesc" rows="2" class="notebook-input w-full px-3 py-2 text-xs">${escapeHtml(vid.description || '')}</textarea>
+                  </div>
+                </div>
+              `,
+              onMount: () => {
+                bindCascadingHierarchySelects(
+                  document.getElementById('editVidSub'),
+                  document.getElementById('editVidCh'),
+                  document.getElementById('editVidTp'),
+                  { subjectId: vid.subjectId, chapterId: vid.chapterId, topicId: vid.topicId }
+                );
+              },
+              footerButtons: [
+                { label: 'Cancel', className: 'px-4 py-2 rounded-xl border-2 border-navy/20 text-sm font-semibold' },
+                {
+                  label: 'Save Video',
+                  className: 'btn-sketch px-4 py-2 text-sm bg-navy text-paper',
+                  onClick: () => {
+                    const t = document.getElementById('editVidTitle')?.value.trim();
+                    const parsed = parseYouTubeUrl(document.getElementById('editVidUrl')?.value);
+                    const sId = document.getElementById('editVidSub')?.value;
+                    const cId = document.getElementById('editVidCh')?.value;
+                    const tId = document.getElementById('editVidTp')?.value;
+                    if (!t) { showToast('Video title is required.', 'error'); return false; }
+                    if (!parsed.valid || parsed.empty) { showToast(parsed.error || 'Valid YouTube URL required.', 'error'); return false; }
+                    if (!sId || !cId || !tId) { showToast('Select a valid Subject, Chapter, and Topic.', 'error'); return false; }
+
+                    vid.subjectId = sId;
+                    vid.chapterId = cId;
+                    vid.topicId = tId;
+                    vid.title = t;
+                    vid.youtubeUrl = parsed.cleanUrl;
+                    vid.videoId = parsed.videoId;
+                    vid.description = document.getElementById('editVidDesc')?.value.trim() || '';
+                    saveAdminDraftToLocalStorage();
+                    showToast('Video updated!', 'success');
+                    renderApp();
+                  },
+                },
+              ],
+            });
+          });
         });
 
         panel.querySelectorAll('[data-delete-video]').forEach(btn => {
@@ -3817,7 +3955,7 @@
       }
 
       /* -----------------------------------------------------------------------
-         11E. PDF NOTES MANAGER (ADMIN DRAFTS)
+         11E. PDF NOTES MANAGER (ADMIN DRAFTS - ADD, EDIT, DELETE)
          ----------------------------------------------------------------------- */
       function renderAdminNotes(panel) {
         const draft = state.adminDraftContent;
@@ -3830,10 +3968,16 @@
                 <p class="text-xs text-amber-800 bg-amber-50 p-3 rounded-xl border border-amber-300">Create a topic first in the Add Topic Studio before attaching PDF notes.</p>
               ` : `
                 <div>
-                  <label class="block text-xs font-bold text-navy mb-1">Link to Topic *</label>
-                  <select id="noteTopicSelect" class="notebook-input w-full px-3 py-2 text-sm">
-                    ${allTopics.map(item => `<option value="${escapeHtml(item.subject.id)}|${escapeHtml(item.chapter.id)}|${escapeHtml(item.topic.id)}">${escapeHtml(item.subject.name)} → ${escapeHtml(item.topic.title)}</option>`).join('')}
-                  </select>
+                  <label class="block text-xs font-bold text-navy mb-1">Subject *</label>
+                  <select id="noteSubjectSelect" class="notebook-input w-full px-3 py-2 text-sm"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Chapter *</label>
+                  <select id="noteChapterSelect" class="notebook-input w-full px-3 py-2 text-sm"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Topic *</label>
+                  <select id="noteTopicSelect" class="notebook-input w-full px-3 py-2 text-sm"></select>
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-navy mb-1">Notes Title *</label>
@@ -3862,11 +4006,12 @@
                   <div class="min-w-0">
                     <div class="font-bold text-navy text-sm truncate">${escapeHtml(n.title)}</div>
                     <div class="text-xs text-slate-500 mt-0.5">
-                      File ID: <code class="bg-paper-deep px-1.5 py-0.5 rounded">${escapeHtml(n.fileId)}</code> • Topic: ${escapeHtml(n.topicId)}
+                      Type: <code class="bg-paper-deep px-1.5 py-0.5 rounded">${escapeHtml(n.sourceType || 'gdrive')}</code> • File ID: <code class="bg-paper-deep px-1.5 py-0.5 rounded">${escapeHtml(n.fileId)}</code>
                     </div>
                   </div>
                   <div class="flex items-center gap-2 shrink-0">
                     <a href="${escapeHtml(n.driveUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg border border-pencil-blue text-pencil-blue text-xs font-semibold">Open ↗</a>
+                    <button type="button" data-edit-note="${escapeHtml(n.id)}" class="px-3 py-1 rounded-lg border border-navy/25 text-navy text-xs font-semibold hover:bg-paper-deep">Edit</button>
                     <button type="button" data-delete-note="${escapeHtml(n.id)}" class="px-3 py-1 rounded-lg border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50">Delete</button>
                   </div>
                 </div>
@@ -3875,12 +4020,20 @@
           </div>
         `;
 
+        if (allTopics.length > 0) {
+          bindCascadingHierarchySelects(
+            document.getElementById('noteSubjectSelect'),
+            document.getElementById('noteChapterSelect'),
+            document.getElementById('noteTopicSelect')
+          );
+        }
+
         const urlIn = document.getElementById('noteUrlInput');
         const urlSt = document.getElementById('noteUrlStatus');
         urlIn?.addEventListener('input', () => {
           const parsed = parsePdfNoteUrl(urlIn.value);
           urlSt.innerHTML = parsed.empty ? '' : parsed.valid
-            ? `<span class="text-emerald-700 font-semibold">✓ Valid PDF Link (${escapeHtml(parsed.fileId.slice(0, 18))})</span>`
+            ? `<span class="text-emerald-700 font-semibold">✓ Valid ${parsed.sourceType === 'direct-pdf' ? 'Direct PDF' : 'Google Drive'} (${escapeHtml(parsed.fileId.slice(0, 18))})</span>`
             : `<span class="text-rose-700 font-semibold">✕ ${escapeHtml(parsed.error)}</span>`;
         });
 
@@ -3888,7 +4041,11 @@
           e.preventDefault();
           const parsed = parsePdfNoteUrl(urlIn.value);
           if (!parsed.valid || parsed.empty) return showToast(parsed.error || 'Enter a valid PDF URL.', 'error');
-          const [subjectId, chapterId, topicId] = document.getElementById('noteTopicSelect').value.split('|');
+          const subjectId = document.getElementById('noteSubjectSelect').value;
+          const chapterId = document.getElementById('noteChapterSelect').value;
+          const topicId = document.getElementById('noteTopicSelect').value;
+          if (!subjectId || !chapterId || !topicId) return showToast('Select a valid Subject, Chapter, and Topic.', 'error');
+
           draft.notes.push({
             id: uid('note'),
             subjectId,
@@ -3903,6 +4060,83 @@
           saveAdminDraftToLocalStorage();
           showToast('PDF note added to Admin Drafts!', 'success');
           renderApp();
+        });
+
+        panel.querySelectorAll('[data-edit-note]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const note = draft.notes.find(x => x.id === btn.dataset.editNote);
+            if (!note) return;
+            openModal({
+              title: `Edit Draft PDF Note (${note.id})`,
+              bodyHtml: `
+                <div class="space-y-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div>
+                      <label class="block text-xs font-bold text-navy mb-1">Subject</label>
+                      <select id="editNoteSub" class="notebook-input w-full px-2.5 py-2 text-xs"></select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-navy mb-1">Chapter</label>
+                      <select id="editNoteCh" class="notebook-input w-full px-2.5 py-2 text-xs"></select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-navy mb-1">Topic</label>
+                      <select id="editNoteTp" class="notebook-input w-full px-2.5 py-2 text-xs"></select>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-navy mb-1">Notes Title *</label>
+                    <input id="editNoteTitle" type="text" value="${escapeHtml(note.title)}" class="notebook-input w-full px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-navy mb-1">Google Drive or Direct HTTPS PDF URL *</label>
+                    <input id="editNoteUrl" type="url" value="${escapeHtml(note.driveUrl)}" class="notebook-input w-full px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-navy mb-1">Description</label>
+                    <textarea id="editNoteDesc" rows="2" class="notebook-input w-full px-3 py-2 text-xs">${escapeHtml(note.description || '')}</textarea>
+                  </div>
+                </div>
+              `,
+              onMount: () => {
+                bindCascadingHierarchySelects(
+                  document.getElementById('editNoteSub'),
+                  document.getElementById('editNoteCh'),
+                  document.getElementById('editNoteTp'),
+                  { subjectId: note.subjectId, chapterId: note.chapterId, topicId: note.topicId }
+                );
+              },
+              footerButtons: [
+                { label: 'Cancel', className: 'px-4 py-2 rounded-xl border-2 border-navy/20 text-sm font-semibold' },
+                {
+                  label: 'Save PDF Note',
+                  className: 'btn-sketch px-4 py-2 text-sm bg-navy text-paper',
+                  onClick: () => {
+                    const t = document.getElementById('editNoteTitle')?.value.trim();
+                    const parsed = parsePdfNoteUrl(document.getElementById('editNoteUrl')?.value);
+                    const sId = document.getElementById('editNoteSub')?.value;
+                    const cId = document.getElementById('editNoteCh')?.value;
+                    const tId = document.getElementById('editNoteTp')?.value;
+                    if (!t) { showToast('Notes title is required.', 'error'); return false; }
+                    if (!parsed.valid || parsed.empty) { showToast(parsed.error || 'Valid PDF URL required.', 'error'); return false; }
+                    if (!sId || !cId || !tId) { showToast('Select a valid Subject, Chapter, and Topic.', 'error'); return false; }
+
+                    note.subjectId = sId;
+                    note.chapterId = cId;
+                    note.topicId = tId;
+                    note.title = t;
+                    note.driveUrl = parsed.cleanUrl;
+                    note.fileId = parsed.fileId;
+                    note.sourceType = parsed.sourceType;
+                    note.description = document.getElementById('editNoteDesc')?.value.trim() || '';
+                    saveAdminDraftToLocalStorage();
+                    showToast('PDF note updated!', 'success');
+                    renderApp();
+                  },
+                },
+              ],
+            });
+          });
         });
 
         panel.querySelectorAll('[data-delete-note]').forEach(btn => {
@@ -3924,7 +4158,7 @@
       }
 
       /* -----------------------------------------------------------------------
-         11F. IMPORTANT QUESTIONS & QUIZ MANAGER (ADMIN DRAFTS)
+         11F. IMPORTANT QUESTIONS & QUIZ MANAGER (ADMIN DRAFTS - ADD, EDIT, DELETE)
          ----------------------------------------------------------------------- */
       function renderAdminQuestions(panel) {
         const draft = state.adminDraftContent;
@@ -3937,17 +4171,23 @@
                 <p class="text-xs text-amber-800 bg-amber-50 p-3 rounded-xl border border-amber-300">Create a topic first in the Add Topic Studio before adding questions.</p>
               ` : `
                 <div>
-                  <label class="block text-xs font-bold text-navy mb-1">Link to Topic *</label>
-                  <select id="qTopicSelect" class="notebook-input w-full px-3 py-2 text-sm">
-                    ${allTopics.map(item => `<option value="${escapeHtml(item.subject.id)}|${escapeHtml(item.chapter.id)}|${escapeHtml(item.topic.id)}">${escapeHtml(item.subject.name)} → ${escapeHtml(item.topic.title)}</option>`).join('')}
-                  </select>
+                  <label class="block text-xs font-bold text-navy mb-1">Subject *</label>
+                  <select id="qSubjectSelect" class="notebook-input w-full px-3 py-2 text-sm"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Chapter *</label>
+                  <select id="qChapterSelect" class="notebook-input w-full px-3 py-2 text-sm"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Topic *</label>
+                  <select id="qTopicSelect" class="notebook-input w-full px-3 py-2 text-sm"></select>
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-navy mb-1">Question *</label>
                   <textarea id="qTextInput" rows="3" required placeholder="Enter the verified exam or practice question..." class="notebook-input w-full px-3 py-2 text-sm"></textarea>
                 </div>
                 <div class="p-3 rounded-xl bg-paper border border-navy/15 space-y-2">
-                  <div class="text-xs font-bold text-navy">MCQ Options (Optional — leave blank for descriptive Q&amp;A)</div>
+                  <div class="text-xs font-bold text-navy">MCQ Options (Leave blank for Descriptive Q&amp;A)</div>
                   <input id="qOpt0" type="text" placeholder="Option A" class="notebook-input w-full px-3 py-1.5 text-xs" />
                   <input id="qOpt1" type="text" placeholder="Option B" class="notebook-input w-full px-3 py-1.5 text-xs" />
                   <input id="qOpt2" type="text" placeholder="Option C" class="notebook-input w-full px-3 py-1.5 text-xs" />
@@ -3964,8 +4204,12 @@
                   </div>
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-navy mb-1">Answer / Explanation (Optional)</label>
-                  <textarea id="qAnswerInput" rows="3" placeholder="Solution, explanation, or key points..." class="notebook-input w-full px-3 py-2 text-sm"></textarea>
+                  <label class="block text-xs font-bold text-navy mb-1">Answer (Required for Descriptive)</label>
+                  <textarea id="qAnswerInput" rows="2" placeholder="Model answer or key points..." class="notebook-input w-full px-3 py-2 text-sm"></textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Explanation (Optional)</label>
+                  <textarea id="qExplanationInput" rows="2" placeholder="Why this answer is correct..." class="notebook-input w-full px-3 py-2 text-xs"></textarea>
                 </div>
                 <button type="submit" class="btn-sketch w-full py-2.5 text-sm bg-navy text-paper">+ Add Question to Drafts</button>
               `}
@@ -3980,7 +4224,10 @@
                 <div class="sketch-card p-4 space-y-2">
                   <div class="flex items-start justify-between gap-3">
                     <div class="font-bold text-navy text-sm">${escapeHtml(q.question)}</div>
-                    <button type="button" data-delete-question="${escapeHtml(q.id)}" class="px-2.5 py-1 rounded-lg border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50 shrink-0">Delete</button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" data-edit-question="${escapeHtml(q.id)}" class="px-2.5 py-1 rounded-lg border border-navy/25 text-navy text-xs font-semibold hover:bg-paper-deep">Edit</button>
+                      <button type="button" data-delete-question="${escapeHtml(q.id)}" class="px-2.5 py-1 rounded-lg border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50">Delete</button>
+                    </div>
                   </div>
                   ${Array.isArray(q.options) && q.options.length > 0 ? `
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
@@ -3992,33 +4239,49 @@
                     </div>
                   ` : ''}
                   ${q.answer || q.explanation ? `<p class="text-xs text-slate-600 bg-paper p-2.5 rounded-lg">${escapeHtml(q.explanation || q.answer)}</p>` : ''}
-                  <div class="text-[11px] text-slate-400">Topic ID: ${escapeHtml(q.topicId)}</div>
+                  <div class="text-[11px] text-slate-400">Type: ${q.options.length > 0 ? 'MCQ' : 'Descriptive'} • Topic ID: ${escapeHtml(q.topicId)}</div>
                 </div>
               `).join('')}
             </div>
           </div>
         `;
 
+        if (allTopics.length > 0) {
+          bindCascadingHierarchySelects(
+            document.getElementById('qSubjectSelect'),
+            document.getElementById('qChapterSelect'),
+            document.getElementById('qTopicSelect')
+          );
+        }
+
         document.getElementById('addQuestionForm')?.addEventListener('submit', e => {
           e.preventDefault();
-          const [subjectId, chapterId, topicId] = document.getElementById('qTopicSelect').value.split('|');
+          const subjectId = document.getElementById('qSubjectSelect').value;
+          const chapterId = document.getElementById('qChapterSelect').value;
+          const topicId = document.getElementById('qTopicSelect').value;
+          if (!subjectId || !chapterId || !topicId) return showToast('Select a valid Subject, Chapter, and Topic.', 'error');
+
           const rawOpts = ['qOpt0', 'qOpt1', 'qOpt2', 'qOpt3']
             .map(id => document.getElementById(id)?.value.trim() || '')
             .filter(Boolean);
           const correctVal = document.getElementById('qCorrectSelect')?.value;
+          const answerText = document.getElementById('qAnswerInput').value.trim();
+          const explanationText = document.getElementById('qExplanationInput').value.trim();
+
           let correctOption = null;
           if (rawOpts.length > 0) {
             if (rawOpts.length < 2) {
-              return showToast('Please provide at least 2 options for an MCQ, or leave all options blank.', 'error');
+              return showToast('Please provide at least 2 options for an MCQ, or leave all options blank for descriptive.', 'error');
             }
             const parsedIdx = Number(correctVal);
             if (correctVal === '' || !Number.isInteger(parsedIdx) || parsedIdx < 0 || parsedIdx >= rawOpts.length) {
               return showToast('Please select a valid Correct MCQ Option matching your filled options.', 'error');
             }
             correctOption = parsedIdx;
+          } else if (!answerText) {
+            return showToast('Descriptive questions require a non-empty Answer.', 'error');
           }
 
-          const answerText = document.getElementById('qAnswerInput').value.trim();
           draft.questions.push({
             id: uid('q'),
             subjectId,
@@ -4027,12 +4290,118 @@
             question: document.getElementById('qTextInput').value.trim(),
             options: rawOpts,
             correctOption,
-            answer: answerText,
-            explanation: answerText,
+            answer: answerText || (correctOption !== null ? rawOpts[correctOption] : ''),
+            explanation: explanationText,
           });
           saveAdminDraftToLocalStorage();
           showToast('Question added to Admin Drafts!', 'success');
           renderApp();
+        });
+
+        panel.querySelectorAll('[data-edit-question]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const q = draft.questions.find(x => x.id === btn.dataset.editQuestion);
+            if (!q) return;
+            openModal({
+              title: `Edit Draft Question (${q.id})`,
+              bodyHtml: `
+                <div class="space-y-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div>
+                      <label class="block text-xs font-bold text-navy mb-1">Subject</label>
+                      <select id="editQSub" class="notebook-input w-full px-2.5 py-2 text-xs"></select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-navy mb-1">Chapter</label>
+                      <select id="editQCh" class="notebook-input w-full px-2.5 py-2 text-xs"></select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-navy mb-1">Topic</label>
+                      <select id="editQTp" class="notebook-input w-full px-2.5 py-2 text-xs"></select>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-navy mb-1">Question *</label>
+                    <textarea id="editQText" rows="2" class="notebook-input w-full px-3 py-2 text-sm">${escapeHtml(q.question)}</textarea>
+                  </div>
+                  <div class="p-3 rounded-xl bg-paper border border-navy/15 space-y-1.5">
+                    <div class="text-xs font-bold text-navy">MCQ Options (Leave blank for Descriptive)</div>
+                    ${[0, 1, 2, 3].map(idx => `
+                      <input id="editQOpt${idx}" type="text" value="${escapeHtml(q.options[idx] || '')}" placeholder="Option ${String.fromCharCode(65 + idx)}" class="notebook-input w-full px-3 py-1.5 text-xs" />
+                    `).join('')}
+                    <select id="editQCorrect" class="notebook-input w-full px-3 py-1.5 text-xs">
+                      <option value="">None (Descriptive Q&amp;A)</option>
+                      ${[0, 1, 2, 3].map(idx => `<option value="${idx}" ${q.correctOption === idx ? 'selected' : ''}>Option ${String.fromCharCode(65 + idx)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-navy mb-1">Answer</label>
+                    <textarea id="editQAnswer" rows="2" class="notebook-input w-full px-3 py-2 text-xs">${escapeHtml(q.answer || '')}</textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-navy mb-1">Explanation</label>
+                    <textarea id="editQExplanation" rows="2" class="notebook-input w-full px-3 py-2 text-xs">${escapeHtml(q.explanation || '')}</textarea>
+                  </div>
+                </div>
+              `,
+              onMount: () => {
+                bindCascadingHierarchySelects(
+                  document.getElementById('editQSub'),
+                  document.getElementById('editQCh'),
+                  document.getElementById('editQTp'),
+                  { subjectId: q.subjectId, chapterId: q.chapterId, topicId: q.topicId }
+                );
+              },
+              footerButtons: [
+                { label: 'Cancel', className: 'px-4 py-2 rounded-xl border-2 border-navy/20 text-sm font-semibold' },
+                {
+                  label: 'Save Question',
+                  className: 'btn-sketch px-4 py-2 text-sm bg-navy text-paper',
+                  onClick: () => {
+                    const qText = document.getElementById('editQText')?.value.trim();
+                    const sId = document.getElementById('editQSub')?.value;
+                    const cId = document.getElementById('editQCh')?.value;
+                    const tId = document.getElementById('editQTp')?.value;
+                    if (!qText) { showToast('Question text cannot be empty.', 'error'); return false; }
+                    if (!sId || !cId || !tId) { showToast('Select a valid Subject, Chapter, and Topic.', 'error'); return false; }
+
+                    const opts = [0, 1, 2, 3]
+                      .map(idx => document.getElementById(`editQOpt${idx}`)?.value.trim() || '')
+                      .filter(Boolean);
+                    const corrVal = document.getElementById('editQCorrect')?.value;
+                    const ansVal = document.getElementById('editQAnswer')?.value.trim() || '';
+                    const expVal = document.getElementById('editQExplanation')?.value.trim() || '';
+
+                    let corrIdx = null;
+                    if (opts.length > 0) {
+                      if (opts.length < 2) { showToast('Provide at least 2 options for an MCQ.', 'error'); return false; }
+                      const pIdx = Number(corrVal);
+                      if (corrVal === '' || !Number.isInteger(pIdx) || pIdx < 0 || pIdx >= opts.length) {
+                        showToast('Select a valid Correct MCQ Option index.', 'error');
+                        return false;
+                      }
+                      corrIdx = pIdx;
+                    } else if (!ansVal) {
+                      showToast('Descriptive questions require a non-empty Answer.', 'error');
+                      return false;
+                    }
+
+                    q.subjectId = sId;
+                    q.chapterId = cId;
+                    q.topicId = tId;
+                    q.question = qText;
+                    q.options = opts;
+                    q.correctOption = corrIdx;
+                    q.answer = ansVal || (corrIdx !== null ? opts[corrIdx] : '');
+                    q.explanation = expVal;
+                    saveAdminDraftToLocalStorage();
+                    showToast('Question updated!', 'success');
+                    renderApp();
+                  },
+                },
+              ],
+            });
+          });
         });
 
         panel.querySelectorAll('[data-delete-question]').forEach(btn => {
@@ -4054,7 +4423,7 @@
       }
 
       /* -----------------------------------------------------------------------
-         11G. AUTOMATED GITHUB PUBLISHING VIA CLOUDFLARE WORKER + JSON BACKUP
+         11G. ATOMIC GITHUB PUBLISHING VIA CLOUDFLARE WORKER + JSON BACKUP
          ----------------------------------------------------------------------- */
       function savePrePublishBackupSnapshot() {
         try {
@@ -4073,7 +4442,7 @@
           const raw = localStorage.getItem(STORAGE_KEYS.PRE_PUBLISH_BACKUP);
           if (!raw) return false;
           const parsed = JSON.parse(raw);
-          const validation = validateFullDataset(parsed?.dataset, 'Backup ');
+          const validation = validateFullDataset(parsed?.dataset, 'Backup ', false);
           if (!validation.valid) return false;
           state.adminDraftContent.subjects = validation.dataset.subjects;
           state.adminDraftContent.videos = validation.dataset.videos;
@@ -4086,7 +4455,9 @@
         }
       }
 
-      async function publishDraftsViaCloudflareWorker(onlyKeys = null) {
+      async function publishDraftsViaCloudflareWorker() {
+        if (state.publishState.inProgress) return;
+
         const workerUrl = (SERVER_AUTH_CONFIG.workerBaseUrl || '').trim().replace(/\/+$/, '');
         if (!workerUrl) {
           showToast('Configure your Cloudflare Worker URL first before publishing.', 'error');
@@ -4122,21 +4493,23 @@
             message: 'Your Admin Drafts currently have 0 subjects while the live GitHub repository has published subjects. Are you sure you want to overwrite the live repository with an empty subjects list?',
             confirmLabel: 'Yes, Publish Anyway',
             danger: true,
-            onConfirm: () => executeWorkerPublishRequest(workerUrl, validation.dataset, onlyKeys),
+            onConfirm: () => executeWorkerPublishRequest(workerUrl, validation.dataset),
           });
           return;
         }
 
-        await executeWorkerPublishRequest(workerUrl, validation.dataset, onlyKeys);
+        await executeWorkerPublishRequest(workerUrl, validation.dataset);
       }
 
-      async function executeWorkerPublishRequest(workerUrl, validatedDataset, onlyKeys = null) {
+      async function executeWorkerPublishRequest(workerUrl, validatedDataset) {
+        if (state.publishState.inProgress) return;
         savePrePublishBackupSnapshot();
 
         state.publishState.inProgress = true;
         state.publishState.status = 'publishing';
-        state.publishState.summary = 'Validating Cloudflare Access session and committing JSON files to GitHub…';
-        state.publishState.failedFiles = [];
+        state.publishState.summary = 'Verifying Cloudflare Access JWT and creating atomic 1-commit Git update on GitHub…';
+        state.publishState.commitSha = '';
+        state.publishState.updatedFiles = [];
         renderApp();
 
         try {
@@ -4149,7 +4522,6 @@
             },
             body: JSON.stringify({
               datasets: validatedDataset,
-              targetKeys: Array.isArray(onlyKeys) && onlyKeys.length > 0 ? onlyKeys : ['subjects', 'videos', 'notes', 'questions'],
             }),
           });
 
@@ -4163,22 +4535,9 @@
           if (response.status === 401 || response.status === 403) {
             state.publishState.inProgress = false;
             state.publishState.status = 'error';
-            state.publishState.summary = payload?.error || 'Unauthorized: Cloudflare Access authentication required. Sign in via Cloudflare Access on your Worker URL and retry.';
+            state.publishState.summary = payload?.error || 'Unauthorized: Cloudflare Access authentication expired or unauthorized. Sign in via Cloudflare Access on your Worker URL and retry.';
             state.serverAuth.authenticated = false;
             showToast('Unauthorized: Complete Cloudflare Access login first.', 'error');
-            renderApp();
-            return;
-          }
-
-          if (response.status === 207 && payload) {
-            const succeeded = Array.isArray(payload.updatedFiles) ? payload.updatedFiles : [];
-            const failed = Array.isArray(payload.failedFiles) ? payload.failedFiles : [];
-            state.publishState.inProgress = false;
-            state.publishState.status = 'partial';
-            state.publishState.updatedFiles = succeeded;
-            state.publishState.failedFiles = failed;
-            state.publishState.summary = payload.message || `Partial publish: ${succeeded.length} updated, ${failed.length} failed.`;
-            showToast('Partial publish completed — inspect failed files below to retry.', 'error');
             renderApp();
             return;
           }
@@ -4186,8 +4545,7 @@
           if (!response.ok || !payload?.ok) {
             state.publishState.inProgress = false;
             state.publishState.status = 'error';
-            state.publishState.failedFiles = Array.isArray(payload?.failedFiles) ? payload.failedFiles : [];
-            state.publishState.summary = payload?.error || `GitHub publishing failed (HTTP ${response.status}).`;
+            state.publishState.summary = payload?.error || `Atomic GitHub publishing failed (HTTP ${response.status}). Your local drafts are preserved.`;
             showToast(state.publishState.summary, 'error');
             renderApp();
             return;
@@ -4195,23 +4553,23 @@
 
           state.publishState.inProgress = false;
           state.publishState.status = 'success';
+          state.publishState.commitSha = payload.commitSha || '';
           state.publishState.updatedFiles = Array.isArray(payload.updatedFiles) ? payload.updatedFiles : [];
-          state.publishState.failedFiles = [];
           state.publishState.lastPublishedAt = new Date().toISOString();
-          state.publishState.summary = payload.message || 'All JSON files committed to GitHub! GitHub Pages will reflect updates shortly.';
+          state.publishState.summary = payload.message || 'All 4 JSON files committed atomically to GitHub in one commit!';
 
           localStorage.removeItem(STORAGE_KEYS.ADMIN_DRAFT_CONTENT);
           state.adminDraftContent.hasLocalDraft = false;
           state.adminDraftContent.updatedAt = null;
           updateHeaderStatus();
 
-          showToast('Published to GitHub repository! Refreshing public feed…', 'success');
+          showToast('Atomic commit succeeded on GitHub! Refreshing public feed…', 'success');
           await loadPublicContentFromGitHub(false);
         } catch (err) {
           state.publishState.inProgress = false;
           state.publishState.status = 'error';
-          state.publishState.summary = `Network error contacting Cloudflare Worker: ${err?.message || 'Request failed'}`;
-          showToast('Network error contacting Cloudflare Worker.', 'error');
+          state.publishState.summary = `Network or CORS error contacting Cloudflare Worker: ${err?.message || 'Request failed'}. Your local drafts are safe.`;
+          showToast('Network/CORS error contacting Cloudflare Worker.', 'error');
           renderApp();
         }
       }
@@ -4229,16 +4587,16 @@
 
         panel.innerHTML = `
           <div class="space-y-6">
-            <!-- 1. AUTOMATED CLOUDFLARE WORKER -> GITHUB PUBLISHING CARD -->
+            <!-- 1. ATOMIC CLOUDFLARE WORKER -> GITHUB PUBLISHING CARD -->
             <div class="sketch-card p-5 sm:p-6 bg-white space-y-5">
               <div class="flex flex-wrap items-start justify-between gap-3 border-b border-navy/10 pb-3">
                 <div>
                   <div class="inline-flex items-center gap-1.5 text-xs font-bold text-pencil-blue uppercase tracking-wider">
-                    <span>⚡ Automated GitHub Contents API Publishing</span>
+                    <span>⚡ Atomic GitHub Git Data API Publishing (1 Commit)</span>
                   </div>
                   <h2 class="font-hand text-2xl sm:text-3xl font-bold text-navy mt-0.5">Publish Directly to OMMSAIRAMMAHANTA/sai</h2>
                   <p class="text-xs sm:text-sm text-slate-600 max-w-3xl">
-                    Sends your schema-validated datasets to your authenticated Cloudflare Worker, which updates <code class="bg-paper-deep px-1.5 py-0.5 rounded font-semibold">data/*.json</code> on branch <code class="bg-paper-deep px-1.5 py-0.5 rounded">main</code> so every visitor sees your changes live.
+                    Validates all 4 root-array datasets and sends them to your Cloudflare Worker, which creates a single atomic Git commit updating <code class="bg-paper-deep px-1.5 py-0.5 rounded font-semibold">data/*.json</code> on branch <code class="bg-paper-deep px-1.5 py-0.5 rounded">main</code>.
                   </p>
                 </div>
                 ${hasBackup ? `
@@ -4277,7 +4635,7 @@
                   ${state.serverAuth.authenticated ? `
                     <span class="text-emerald-800 font-semibold">✓ Server Session Verified${state.serverAuth.adminEmail ? ` (${escapeHtml(state.serverAuth.adminEmail)})` : ''}</span>
                   ` : `
-                    <span class="text-slate-600">${escapeHtml(state.serverAuth.message || 'Protected by Cloudflare Access JWT verification on the Worker. Zero GitHub tokens are stored in this browser.')}</span>
+                    <span class="text-slate-600">${escapeHtml(state.serverAuth.message || 'Protected by Cloudflare Access RS256 JWKS verification on the Worker. Zero GitHub tokens are stored in this browser.')}</span>
                   `}
                 </div>
               </div>
@@ -4288,15 +4646,9 @@
                   Target: <code class="bg-paper-deep px-1.5 py-0.5 rounded font-semibold">OMMSAIRAMMAHANTA/sai (main)</code>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
-                  ${pub.status === 'partial' && pub.failedFiles.length > 0 ? `
-                    <button type="button" id="retryFailedPublishBtn" ${pub.inProgress ? 'disabled' : ''}
-                      class="btn-sketch px-4 py-2.5 text-xs sm:text-sm bg-amber-500 text-navy">
-                      ↻ Retry Failed Files (${pub.failedFiles.length})
-                    </button>
-                  ` : ''}
                   <button type="button" id="publishAllToGitHubBtn" ${pub.inProgress ? 'disabled' : ''}
                     class="btn-sketch px-6 py-2.5 text-sm bg-navy text-paper">
-                    ${pub.inProgress ? '⏳ Publishing to GitHub…' : '🚀 Publish All Changes to GitHub'}
+                    ${pub.inProgress ? '⏳ Committing Atomically to GitHub…' : '🚀 Publish All 4 Datasets Atomically'}
                   </button>
                 </div>
               </div>
@@ -4306,21 +4658,19 @@
                 <div class="p-4 rounded-xl border-2 space-y-2 text-xs sm:text-sm ${
                   pub.status === 'success'
                     ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
-                    : pub.status === 'partial'
-                    ? 'bg-amber-50 border-amber-500 text-amber-950'
                     : pub.status === 'publishing'
                     ? 'bg-sky-50 border-sky-400 text-sky-950'
                     : 'bg-rose-50 border-rose-600 text-rose-950'
                 }">
                   <div class="font-bold">${escapeHtml(pub.summary)}</div>
-                  ${pub.updatedFiles.length > 0 ? `
+                  ${pub.commitSha ? `
                     <div class="text-xs">
-                      <strong>Updated on GitHub:</strong> ${pub.updatedFiles.map(f => `${escapeHtml(f.path)} (${escapeHtml(f.status || 'updated')})`).join(', ')}
+                      <strong>Git Commit SHA:</strong> <code class="bg-white/80 px-1.5 py-0.5 rounded">${escapeHtml(pub.commitSha)}</code>
                     </div>
                   ` : ''}
-                  ${pub.failedFiles.length > 0 ? `
-                    <div class="text-xs text-rose-900">
-                      <strong>Failed Files:</strong> ${pub.failedFiles.map(f => `${escapeHtml(f.path || f.key)}: ${escapeHtml(f.error)}`).join(' | ')}
+                  ${pub.updatedFiles.length > 0 ? `
+                    <div class="text-xs">
+                      <strong>Committed Files:</strong> ${pub.updatedFiles.map(f => escapeHtml(f)).join(', ')}
                     </div>
                   ` : ''}
                 </div>
@@ -4332,14 +4682,13 @@
               <div class="flex flex-wrap items-center justify-between gap-3 border-b border-navy/10 pb-3">
                 <div>
                   <h3 class="font-hand text-2xl font-bold text-navy">Manual JSON Backup &amp; Offline Export</h3>
-                  <p class="text-xs text-slate-600">Download local backups or inspect raw JSON payloads at any time.</p>
+                  <p class="text-xs text-slate-600">Download local backups or inspect raw root-array JSON payloads at any time.</p>
                 </div>
                 <button type="button" id="downloadAllJsonBtn" class="btn-sketch px-4 py-2 text-xs bg-white text-navy shrink-0">
                   ↓ Download All 4 JSON Files
                 </button>
               </div>
 
-              <!-- 4 Individual JSON Export Cards -->
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 ${files.map(f => `
                   <div class="p-4 rounded-xl bg-paper border-2 border-navy/15 flex flex-col justify-between gap-3">
@@ -4392,16 +4741,11 @@
 
         document.getElementById('publishAllToGitHubBtn')?.addEventListener('click', () => {
           confirmDialog({
-            title: '🚀 Publish Drafts to Live GitHub Repository?',
-            message: 'This will validate all 4 JSON files and commit them to OMMSAIRAMMAHANTA/sai (branch: main) via your Cloudflare Worker so every student sees the updated content.',
+            title: '🚀 Atomically Publish All 4 JSON Files to GitHub?',
+            message: 'This will validate all 4 JSON root arrays and commit them in ONE atomic Git commit to OMMSAIRAMMAHANTA/sai (branch: main) via your Cloudflare Worker.',
             confirmLabel: 'Publish Now',
-            onConfirm: () => publishDraftsViaCloudflareWorker(null),
+            onConfirm: () => publishDraftsViaCloudflareWorker(),
           });
-        });
-
-        document.getElementById('retryFailedPublishBtn')?.addEventListener('click', () => {
-          const failedKeys = pub.failedFiles.map(f => f.key).filter(Boolean);
-          publishDraftsViaCloudflareWorker(failedKeys);
         });
 
         document.getElementById('restorePrePublishBackupBtn')?.addEventListener('click', () => {
@@ -4422,9 +4766,7 @@
 
         document.getElementById('downloadAllJsonBtn')?.addEventListener('click', () => {
           files.forEach((f, idx) => {
-            setTimeout(() => {
-              downloadJsonFile(f.filename, draft[f.key]);
-            }, idx * 220);
+            setTimeout(() => downloadJsonFile(f.filename, draft[f.key]), idx * 220);
           });
           showToast('Downloading all 4 draft JSON files...', 'success');
         });
@@ -4509,7 +4851,7 @@
           } catch (err) {
             state.serverAuth.checking = false;
             state.serverAuth.authenticated = false;
-            state.serverAuth.message = `Could not reach Worker: ${err?.message || 'Network error'}`;
+            state.serverAuth.message = `Could not reach Worker: ${err?.message || 'Network or CORS error'}`;
             if (showFeedback) showToast('Failed to reach Cloudflare Worker.', 'error');
             renderApp();
             return false;
@@ -4535,11 +4877,11 @@
               <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs space-y-1">
                 <div class="font-bold">Frontend Convenience Gate — Not Server Authentication</div>
                 <p>
-                  Opening Admin Studio here unlocks only your <strong>local browser draft workspace</strong> (<code class="bg-white/70 px-1 rounded">adminDraftContent</code>). No passwords, PINs, or GitHub tokens are stored in the browser.
+                  Opening Admin Studio here unlocks only your <strong>local browser draft workspace</strong> (<code class="bg-white/70 px-1 rounded">studyverse_admin_draft_v2</code>). No passwords, PINs, or GitHub tokens are stored in the browser.
                 </p>
               </div>
               <p>
-                Publishing changes to the public GitHub repository (<code class="bg-paper-deep px-1 rounded">OMMSAIRAMMAHANTA/sai</code>) requires server-side authentication through your Cloudflare Worker protected by <strong>Cloudflare Access</strong>.
+                Publishing changes to the public GitHub repository (<code class="bg-paper-deep px-1 rounded">OMMSAIRAMMAHANTA/sai</code>) requires server-side RS256 JWT verification through your Cloudflare Worker protected by <strong>Cloudflare Access</strong>.
               </p>
             </div>
           `,
@@ -4620,7 +4962,6 @@
         }
       }
 
-      // Global static listeners
       document.getElementById('brandHomeBtn').addEventListener('click', () => {
         state.studentView = 'home';
         switchMode('student');
@@ -4636,7 +4977,6 @@
       document.getElementById('footerRefreshPublicBtn').addEventListener('click', () => loadPublicContentFromGitHub(true));
       document.getElementById('quickGoPublishBtn').addEventListener('click', () => switchMode('admin', 'publish'));
 
-      // Study Focus Timer controls (saves completed sessions to personalStudentData)
       function formatTimerClock(totalSeconds) {
         const mins = Math.floor(totalSeconds / 60);
         const secs = totalSeconds % 60;
@@ -4653,12 +4993,8 @@
 
         if (headerLbl) headerLbl.textContent = formatted;
         if (displayEl) displayEl.textContent = formatted;
-        if (badgeEl) {
-          badgeEl.textContent = timerState.mode === 'focus' ? '25 Min Focus Session' : '5 Min Short Break';
-        }
-        if (btnEl) {
-          btnEl.textContent = timerState.intervalId ? 'Pause' : 'Start';
-        }
+        if (badgeEl) badgeEl.textContent = timerState.mode === 'focus' ? '25 Min Focus Session' : '5 Min Short Break';
+        if (btnEl) btnEl.textContent = timerState.intervalId ? 'Pause' : 'Start';
         if (countEl) {
           const n = state.personalStudentData.focusSessions.length;
           countEl.textContent = `${n} focus session${n === 1 ? '' : 's'} logged`;
@@ -4676,11 +5012,9 @@
         document.getElementById('focusTimerWidget')?.classList.toggle('hidden');
         syncTimerUi();
       });
-
       document.getElementById('closeTimerWidgetBtn')?.addEventListener('click', () => {
         document.getElementById('focusTimerWidget')?.classList.add('hidden');
       });
-
       document.getElementById('timerStartPauseBtn')?.addEventListener('click', () => {
         if (timerState.intervalId) {
           stopTimerInterval();
@@ -4734,7 +5068,6 @@
         syncTimerUi();
       });
 
-      // Modal close controls
       document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
       document.getElementById('modalBackdrop').addEventListener('click', e => {
         if (e.target.id === 'modalBackdrop') closeModal();
@@ -4743,13 +5076,11 @@
         if (e.key === 'Escape') closeModal();
       });
 
-      // JSON File Importer listener
       document.getElementById('jsonFileImporter').addEventListener('change', e => {
         handleJsonImportFiles(e.target.files);
         e.target.value = '';
       });
 
-      // Boot STUDYVERSE 2.0
       window.addEventListener('DOMContentLoaded', initializeData);
     })();
   </script>
