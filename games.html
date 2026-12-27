@@ -162,6 +162,58 @@
             overflow: hidden;
         }
 
+        /* Desktop-Only Subtle Edge Arrows (Hidden on mobile/touchscreens) */
+        .desktop-nav-arrow {
+            display: none;
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(8, 12, 22, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 15px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 25;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+            transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, opacity 0.25s ease;
+        }
+
+        .desktop-nav-arrow.prev-arrow {
+            left: 26px;
+        }
+
+        .desktop-nav-arrow.next-arrow {
+            right: 26px;
+        }
+
+        .desktop-nav-arrow:hover {
+            background: rgba(0, 234, 255, 0.16);
+            border-color: var(--primary-accent);
+            color: var(--primary-accent);
+            transform: translateY(-50%) scale(1.08);
+        }
+
+        .desktop-nav-arrow:active {
+            transform: translateY(-50%) scale(0.96);
+        }
+
+        .desktop-nav-arrow.is-disabled {
+            opacity: 0.22;
+            pointer-events: none;
+        }
+
+        @media (hover: hover) and (pointer: fine) and (min-width: 769px) {
+            .desktop-nav-arrow {
+                display: flex;
+            }
+        }
+
         .carousel-viewport {
             width: 100%;
             display: flex;
@@ -176,6 +228,13 @@
             cursor: grab;
         }
 
+        .carousel-viewport.is-dragging,
+        .carousel-viewport.is-wheel-scrolling {
+            scroll-snap-type: none;
+            scroll-behavior: auto;
+        }
+
+        .carousel-viewport.is-dragging,
         .carousel-viewport:active {
             cursor: grabbing;
         }
@@ -335,42 +394,63 @@
             color: var(--text-muted);
         }
 
-        /* Subtle Indicator Dots */
+        /* Sleek Bottom Dock for Micro Dots & Dim Copyright */
+        .bottom-dock {
+            position: fixed;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            z-index: 12;
+            pointer-events: none;
+        }
+
         .carousel-dots {
             display: flex;
             align-items: center;
-            gap: 7px;
-            margin-top: 8px;
-            z-index: 10;
+            gap: 5px;
+            padding: 3px 8px;
+            pointer-events: auto;
+            touch-action: none;
         }
 
         .dot {
-            width: 6px;
-            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            width: 4px;
+            height: 4px;
+            min-width: 4px;
+            min-height: 4px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.14);
             border: none;
+            outline: none;
             padding: 0;
+            margin: 0;
             cursor: pointer;
-            transition: width 0.3s ease, background-color 0.3s ease;
+            transition: width 0.28s ease, background-color 0.28s ease;
+        }
+
+        .dot:hover {
+            background: rgba(255, 255, 255, 0.32);
         }
 
         .dot.active {
-            width: 20px;
-            background: rgba(255, 255, 255, 0.85);
+            width: 14px;
+            background: rgba(255, 255, 255, 0.45);
         }
 
         footer {
-            position: fixed;
-            bottom: 14px;
-            left: 0;
-            right: 0;
             text-align: center;
-            color: rgba(255, 255, 255, 0.28);
-            font-size: 0.74rem;
-            letter-spacing: 0.6px;
-            pointer-events: none;
-            z-index: 5;
+            color: rgba(255, 255, 255, 0.22);
+            font-size: 0.64rem;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            line-height: 1.2;
+            padding: 0 16px;
         }
 
         /* Compact Mobile Optimization */
@@ -431,9 +511,28 @@
                 font-size: 0.63rem;
             }
 
+            .bottom-dock {
+                bottom: 8px;
+                gap: 6px;
+            }
+
+            .carousel-dots {
+                gap: 4px;
+            }
+
+            .dot {
+                width: 3.5px;
+                height: 3.5px;
+                min-width: 3.5px;
+                min-height: 3.5px;
+            }
+
+            .dot.active {
+                width: 12px;
+            }
+
             footer {
-                font-size: 0.68rem;
-                bottom: 10px;
+                font-size: 0.58rem;
             }
         }
 
@@ -446,7 +545,8 @@
             .poster-media img,
             .poster-media svg,
             .ambient-glow,
-            .dot {
+            .dot,
+            .desktop-nav-arrow {
                 transition: none !important;
             }
         }
@@ -480,6 +580,14 @@
         <a href="games.html" class="active-link">Gaming Lab</a>
         <a href="contact.html">Connect</a>
     </div>
+
+    <!-- DESKTOP-ONLY EDGE NAVIGATION ARROWS (Direct children of body so they stay pinned to screen edges) -->
+    <button type="button" class="desktop-nav-arrow prev-arrow" id="prevGameBtn" aria-label="Previous Game" title="Previous (Click or Hold)">
+        <i class="fa-solid fa-chevron-left"></i>
+    </button>
+    <button type="button" class="desktop-nav-arrow next-arrow" id="nextGameBtn" aria-label="Next Game" title="Next (Click or Hold)">
+        <i class="fa-solid fa-chevron-right"></i>
+    </button>
 
     <!-- GAME SHOWCASE -->
     <main class="content-wrapper">
@@ -705,18 +813,77 @@
                     </div>
                 </a>
 
+                <!-- 5. 50+ Games Platform (Replace href with your 50-games website URL) -->
+                <a href="50games.html" class="game-poster" data-index="4" data-glow="rgba(168, 85, 247, 0.32)">
+                    <div class="poster-media">
+                        <!-- Custom 50+ Games Hub Neon Arcade Artwork -->
+                        <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="50+ Games Hub Artwork">
+                            <defs>
+                                <radialGradient id="hubBg" cx="50%" cy="38%" r="72%">
+                                    <stop offset="0%" stop-color="#3b0764"/>
+                                    <stop offset="52%" stop-color="#140829"/>
+                                    <stop offset="100%" stop-color="#04040a"/>
+                                </radialGradient>
+                                <linearGradient id="hubGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#00eaff"/>
+                                    <stop offset="50%" stop-color="#a855f7"/>
+                                    <stop offset="100%" stop-color="#f59e0b"/>
+                                </linearGradient>
+                                <filter id="hubGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                    <feGaussianBlur stdDeviation="8" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                            </defs>
+                            <rect width="400" height="600" fill="url(#hubBg)"/>
+                            <!-- Concentric Portal Rings -->
+                            <circle cx="200" cy="232" r="126" fill="none" stroke="rgba(168, 85, 247, 0.2)" stroke-width="2" stroke-dasharray="8 8"/>
+                            <circle cx="200" cy="232" r="96" fill="rgba(168, 85, 247, 0.08)" stroke="url(#hubGrad)" stroke-width="3.5" filter="url(#hubGlow)"/>
+                            <!-- Bold 50+ Center Emblem -->
+                            <text x="200" y="246" text-anchor="middle" fill="#ffffff" font-family="'Plus Jakarta Sans', sans-serif" font-size="68" font-weight="800" letter-spacing="-2" filter="url(#hubGlow)">50+</text>
+                            <text x="200" y="282" text-anchor="middle" fill="#e9d5ff" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" letter-spacing="5">ARCADE HUB</text>
+                            <!-- Floating Action Symbols -->
+                            <g stroke="#00eaff" stroke-width="3" stroke-linecap="round" opacity="0.7">
+                                <line x1="88" y1="138" x2="104" y2="154"/>
+                                <line x1="104" y1="138" x2="88" y2="154"/>
+                            </g>
+                            <circle cx="304" cy="146" r="9" fill="none" stroke="#f59e0b" stroke-width="3" opacity="0.75"/>
+                            <polygon points="96,336 106,354 86,354" fill="none" stroke="#f43f5e" stroke-width="3" stroke-linejoin="round" opacity="0.75"/>
+                            <rect x="294" y="336" width="16" height="16" rx="3" fill="none" stroke="#10b981" stroke-width="3" opacity="0.75"/>
+                        </svg>
+                    </div>
+                    <div class="poster-shade"></div>
+                    <div class="poster-top">
+                        <span class="game-emblem" style="background: #9333ea;">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </span>
+                    </div>
+                    <div class="poster-info">
+                        <h2 class="poster-title">50+ Games Hub</h2>
+                        <div class="poster-tags">
+                            <span class="tag-pill">Platform</span>
+                            <span class="tag-sub">50 Games</span>
+                        </div>
+                    </div>
+                </a>
+
             </div>
         </div>
 
-        <!-- Subtle Carousel Indicators -->
-        <div class="carousel-dots" id="carouselDots" role="tablist" aria-label="Select Game">
-            <button class="dot" data-index="0" aria-label="Super Tic Tac Toe"></button>
-            <button class="dot active" data-index="1" aria-label="Sai's Chess"></button>
-            <button class="dot" data-index="2" aria-label="Memory Master"></button>
-            <button class="dot" data-index="3" aria-label="Neon Snake"></button>
-        </div>
+        <!-- Clean Bottom Dock: Micro Dots + Dim Copyright -->
+        <div class="bottom-dock">
+            <div class="carousel-dots" id="carouselDots" role="tablist" aria-label="Select Game">
+                <button class="dot" data-index="0" aria-label="Super Tic Tac Toe"></button>
+                <button class="dot active" data-index="1" aria-label="Sai's Chess"></button>
+                <button class="dot" data-index="2" aria-label="Memory Master"></button>
+                <button class="dot" data-index="3" aria-label="Neon Snake"></button>
+                <button class="dot" data-index="4" aria-label="50+ Games Hub"></button>
+            </div>
 
-        <footer>&copy; 2026 Omm Sairam Mahanta | AstraGoo Network. All Rights Reserved.</footer>
+            <footer>&copy; 2026 Omm Sairam Mahanta | AstraGoo Network. All Rights Reserved.</footer>
+        </div>
     </main>
 
     <!-- JAVASCRIPT -->
@@ -771,10 +938,31 @@
         // Lightweight Carousel Controller
         const viewport = document.getElementById('carouselViewport');
         const posters = Array.from(document.querySelectorAll('.game-poster'));
+        const dotsContainer = document.getElementById('carouselDots');
         const dots = Array.from(document.querySelectorAll('.dot'));
         const ambientGlow = document.getElementById('ambientGlow');
+        const prevBtn = document.getElementById('prevGameBtn');
+        const nextBtn = document.getElementById('nextGameBtn');
         let activeIndex = 1;
         let scrollTicking = false;
+        let hasDragged = false;
+
+        function getClosestCardIndex(targetScrollLeft = viewport.scrollLeft) {
+            const viewportCenter = targetScrollLeft + viewport.clientWidth / 2;
+            let closestIdx = activeIndex;
+            let minDistance = Infinity;
+
+            posters.forEach((poster, idx) => {
+                const cardCenter = poster.offsetLeft + poster.offsetWidth / 2;
+                const dist = Math.abs(viewportCenter - cardCenter);
+                if (dist < minDistance) {
+                    minDistance = dist;
+                    closestIdx = idx;
+                }
+            });
+
+            return closestIdx;
+        }
 
         function setActiveCard(index) {
             if (index < 0 || index >= posters.length) return;
@@ -789,6 +977,9 @@
                 dot.classList.toggle('active', idx === activeIndex);
             });
 
+            if (prevBtn) prevBtn.classList.toggle('is-disabled', activeIndex === 0);
+            if (nextBtn) nextBtn.classList.toggle('is-disabled', activeIndex === posters.length - 1);
+
             const glow = posters[activeIndex].getAttribute('data-glow');
             if (glow) {
                 ambientGlow.style.setProperty('--active-glow', glow);
@@ -796,31 +987,20 @@
         }
 
         function centerCard(index, smooth = true) {
-            const card = posters[index];
+            const clamped = Math.max(0, Math.min(posters.length - 1, index));
+            const card = posters[clamped];
             if (!card) return;
             const targetLeft = card.offsetLeft - (viewport.clientWidth - card.offsetWidth) / 2;
             viewport.scrollTo({
                 left: targetLeft,
                 behavior: smooth ? 'smooth' : 'auto'
             });
-            setActiveCard(index);
+            setActiveCard(clamped);
         }
 
         // Detect closest card to viewport center during native touch/scroll
         function updateActiveFromScroll() {
-            const viewportCenter = viewport.scrollLeft + viewport.clientWidth / 2;
-            let closestIdx = activeIndex;
-            let minDistance = Infinity;
-
-            posters.forEach((poster, idx) => {
-                const cardCenter = poster.offsetLeft + poster.offsetWidth / 2;
-                const dist = Math.abs(viewportCenter - cardCenter);
-                if (dist < minDistance) {
-                    minDistance = dist;
-                    closestIdx = idx;
-                }
-            });
-
+            const closestIdx = getClosestCardIndex();
             if (closestIdx !== activeIndex) {
                 setActiveCard(closestIdx);
             }
@@ -834,17 +1014,113 @@
             }
         }, { passive: true });
 
-        // Horizontal wheel support on desktop
+        // Prevent native browser ghost-link dragging so click-and-drag works on cards
+        viewport.addEventListener('dragstart', (e) => e.preventDefault());
+
+        // Mouse Click-and-Drag with Momentum Fling (Desktop)
+        let isMouseDown = false;
+        let dragStartX = 0;
+        let dragStartScrollLeft = 0;
+        let lastDragX = 0;
+        let lastDragTime = 0;
+        let dragVelocity = 0;
+
+        viewport.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            isMouseDown = true;
+            hasDragged = false;
+            dragStartX = e.pageX;
+            dragStartScrollLeft = viewport.scrollLeft;
+            lastDragX = e.pageX;
+            lastDragTime = performance.now();
+            dragVelocity = 0;
+            viewport.classList.add('is-dragging');
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isMouseDown) return;
+            const dx = e.pageX - dragStartX;
+            if (Math.abs(dx) > 6) {
+                hasDragged = true;
+            }
+            if (hasDragged) {
+                e.preventDefault();
+                viewport.scrollLeft = dragStartScrollLeft - dx * 1.25;
+                const now = performance.now();
+                const dt = now - lastDragTime;
+                if (dt > 0) {
+                    dragVelocity = (e.pageX - lastDragX) / dt;
+                    lastDragX = e.pageX;
+                    lastDragTime = now;
+                }
+            }
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (!isMouseDown) return;
+            isMouseDown = false;
+            viewport.classList.remove('is-dragging');
+
+            if (hasDragged) {
+                const projectedScroll = viewport.scrollLeft - dragVelocity * 260;
+                const targetIdx = getClosestCardIndex(projectedScroll);
+                centerCard(targetIdx, true);
+                setTimeout(() => {
+                    hasDragged = false;
+                }, 60);
+            }
+        });
+
+        // Smooth Mouse Wheel Glide on Desktop
+        let wheelSnapTimer = null;
         viewport.addEventListener('wheel', (e) => {
             if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
                 e.preventDefault();
-                viewport.scrollLeft += e.deltaY;
+                viewport.classList.add('is-wheel-scrolling');
+                viewport.scrollLeft += e.deltaY * 1.15;
+
+                clearTimeout(wheelSnapTimer);
+                wheelSnapTimer = setTimeout(() => {
+                    viewport.classList.remove('is-wheel-scrolling');
+                    centerCard(getClosestCardIndex(), true);
+                }, 140);
             }
         }, { passive: false });
+
+        // Desktop Edge Arrows: One tap = 1 slide, Press & Hold = smooth continuous slide to end
+        function bindEdgeArrow(btn, direction) {
+            if (!btn) return;
+            let holdInterval = null;
+            let holdTimeout = null;
+
+            const step = () => centerCard(activeIndex + direction, true);
+            const stopHold = () => {
+                clearTimeout(holdTimeout);
+                clearInterval(holdInterval);
+            };
+
+            btn.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                step();
+                holdTimeout = setTimeout(() => {
+                    holdInterval = setInterval(step, 220);
+                }, 360);
+            });
+
+            window.addEventListener('mouseup', stopHold);
+            btn.addEventListener('mouseleave', stopHold);
+        }
+
+        bindEdgeArrow(prevBtn, -1);
+        bindEdgeArrow(nextBtn, 1);
 
         // Click behavior: clicking an inactive side card centers it first; clicking the active card opens the game
         posters.forEach((poster, idx) => {
             poster.addEventListener('click', (e) => {
+                if (hasDragged) {
+                    e.preventDefault();
+                    return;
+                }
                 if (idx !== activeIndex) {
                     e.preventDefault();
                     centerCard(idx, true);
@@ -853,10 +1129,36 @@
 
             // Desktop hover focus
             poster.addEventListener('mouseenter', () => {
-                if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+                if (!isMouseDown && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
                     setActiveCard(idx);
                 }
             });
+        });
+
+        // Interactive Dot Click & Scrubbing
+        let isScrubbingDots = false;
+
+        function scrubToPointer(clientX) {
+            const rect = dotsContainer.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+            const targetIdx = Math.round(ratio * (posters.length - 1));
+            if (targetIdx !== activeIndex) {
+                centerCard(targetIdx, true);
+            }
+        }
+
+        dotsContainer.addEventListener('pointerdown', (e) => {
+            isScrubbingDots = true;
+            dotsContainer.setPointerCapture(e.pointerId);
+            scrubToPointer(e.clientX);
+        });
+
+        dotsContainer.addEventListener('pointermove', (e) => {
+            if (isScrubbingDots) scrubToPointer(e.clientX);
+        });
+
+        dotsContainer.addEventListener('pointerup', () => {
+            isScrubbingDots = false;
         });
 
         dots.forEach((dot, idx) => {
