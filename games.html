@@ -1,1 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Omm Sairam Mahanta | Games</title>
+    
+    <!-- Dependencies -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+    <style>
+        :root {
+            --primary-accent: #00eaff;
+            --text-main: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.62);
+            --bg-dark: #040508;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-dark);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-main);
+            user-select: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Deep Black Background with Subtle Red & Blue Ambient Lighting */
+        .ambient-stage {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background: 
+                radial-gradient(circle at 50% 46%, rgba(190, 24, 38, 0.22) 0%, rgba(120, 15, 28, 0.08) 36%, transparent 68%),
+                radial-gradient(circle at 22% 65%, rgba(29, 78, 216, 0.14) 0%, transparent 55%),
+                radial-gradient(circle at 78% 35%, rgba(0, 234, 255, 0.1) 0%, transparent 55%),
+                linear-gradient(180deg, #030407 0%, #070910 50%, #030407 100%);
+        }
+
+        .ambient-glow {
+            position: fixed;
+            top: 48%;
+            left: 50%;
+            width: min(560px, 90vw);
+            height: min(380px, 60vh);
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--active-glow, rgba(245, 158, 11, 0.28)) 0%, transparent 70%);
+            z-index: 1;
+            pointer-events: none;
+            transition: background 0.5s ease;
+        }
+
+        /* Preserved Navigation & Music Floating Controls */
+        .hamburger-btn,
+        .music-btn {
+            position: fixed;
+            right: 28px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(8, 12, 22, 0.78);
+            border: 1.5px solid var(--primary-accent);
+            color: var(--primary-accent);
+            font-size: 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 18px rgba(0, 234, 255, 0.18);
+            transition: transform 0.3s ease, background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .hamburger-btn {
+            top: 28px;
+            z-index: 10000;
+        }
+
+        .music-btn {
+            bottom: 28px;
+            z-index: 9997;
+        }
+
+        .hamburger-btn:hover,
+        .music-btn:hover {
+            transform: scale(1.08);
+            background: var(--primary-accent);
+            color: #000;
+            box-shadow: 0 0 22px rgba(0, 234, 255, 0.5);
+        }
+
+        /* Preserved Full Screen Menu */
+        .full-menu {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 5, 10, 0.97);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 32px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+
+        .full-menu.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .full-menu a {
+            font-size: 2.2rem;
+            color: transparent;
+            text-decoration: none;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.32);
+            opacity: 0;
+            transform: translateY(24px);
+            transition: color 0.3s ease, -webkit-text-stroke 0.3s ease, transform 0.3s ease, letter-spacing 0.3s ease;
+        }
+
+        .full-menu.open a {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .full-menu a:hover,
+        .full-menu a.active-link {
+            color: var(--primary-accent);
+            -webkit-text-stroke: 1.5px var(--primary-accent);
+            text-shadow: 0 0 18px rgba(0, 234, 255, 0.45);
+            transform: scale(1.04);
+            letter-spacing: 5px;
+        }
+
+        /* Main Showcase Container */
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Desktop-Only Subtle Edge Arrows */
+        .desktop-nav-arrow {
+            display: none;
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(8, 12, 22, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 15px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 25;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+            transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, opacity 0.25s ease;
+        }
+
+        .desktop-nav-arrow.prev-arrow {
+            left: 26px;
+        }
+
+        .desktop-nav-arrow.next-arrow {
+            right: 26px;
+        }
+
+        .desktop-nav-arrow:hover {
+            background: rgba(0, 234, 255, 0.16);
+            border-color: var(--primary-accent);
+            color: var(--primary-accent);
+            transform: translateY(-50%) scale(1.08);
+        }
+
+        .desktop-nav-arrow:active {
+            transform: translateY(-50%) scale(0.96);
+        }
+
+        .desktop-nav-arrow.is-disabled {
+            opacity: 0.22;
+            pointer-events: none;
+        }
+
+        @media (hover: hover) and (pointer: fine) and (min-width: 769px) {
+            .desktop-nav-arrow {
+                display: flex;
+            }
+        }
+
+        .carousel-viewport {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            overflow-x: auto;
+            overflow-y: visible;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            padding: 36px 0;
+            cursor: grab;
+        }
+
+        .carousel-viewport.is-dragging,
+        .carousel-viewport.is-wheel-scrolling {
+            scroll-snap-type: none;
+            scroll-behavior: auto;
+        }
+
+        .carousel-viewport.is-dragging,
+        .carousel-viewport:active {
+            cursor: grabbing;
+        }
+
+        .carousel-viewport::-webkit-scrollbar {
+            display: none;
+        }
+
+        .carousel-track {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            padding: 0 calc(50vw - 115px);
+        }
+
+        /* Poster Card */
+        .game-poster {
+            position: relative;
+            width: 230px;
+            height: 334px;
+            border-radius: 18px;
+            overflow: hidden;
+            flex-shrink: 0;
+            scroll-snap-align: center;
+            text-decoration: none;
+            color: #fff;
+            background: #0c1018;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72);
+            transform: scale(0.84);
+            opacity: 0.46;
+            filter: brightness(0.72) saturate(0.85);
+            transition: 
+                transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.35s ease,
+                box-shadow 0.42s ease;
+            will-change: transform, opacity;
+        }
+
+        .game-poster:hover:not(.is-active) {
+            opacity: 0.85;
+            filter: brightness(0.92) saturate(1);
+            border-color: rgba(255, 255, 255, 0.18);
+        }
+
+        .game-poster.is-neighbor {
+            transform: scale(0.9);
+            opacity: 0.72;
+            filter: brightness(0.86) saturate(0.95);
+        }
+
+        .game-poster.is-active {
+            transform: scale(1.06);
+            opacity: 1;
+            filter: brightness(1) saturate(1.05);
+            border-color: rgba(255, 255, 255, 0.24);
+            box-shadow: 0 26px 56px rgba(0, 0, 0, 0.88), 0 0 32px rgba(255, 255, 255, 0.06);
+            z-index: 5;
+        }
+
+        .poster-media {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .poster-media img,
+        .poster-media svg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .game-poster.is-active:hover .poster-media img,
+        .game-poster.is-active:hover .poster-media svg {
+            transform: scale(1.04);
+        }
+
+        /* Dark Gradient Overlay for Text Readability */
+        .poster-shade {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(4, 6, 12, 0.32) 0%,
+                rgba(4, 6, 12, 0.02) 34%,
+                rgba(4, 6, 12, 0.68) 72%,
+                rgba(3, 5, 10, 0.96) 100%
+            );
+            pointer-events: none;
+        }
+
+        /* Subtle Top Icon Badge */
+        .poster-top {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .game-emblem {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+        }
+
+        .featured-badge {
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #fef08a;
+            background: rgba(184, 59, 36, 0.85);
+            border: 1px solid rgba(254, 240, 138, 0.35);
+            padding: 3px 8px;
+            border-radius: 999px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Bottom Info Overlay */
+        .poster-info {
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            bottom: 16px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .poster-title {
+            font-size: 1.22rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+            color: #ffffff;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+        }
+
+        .poster-tags {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tag-pill {
+            font-size: 0.68rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.82);
+            background: rgba(255, 255, 255, 0.12);
+            padding: 3px 9px;
+            border-radius: 999px;
+            letter-spacing: 0.01em;
+        }
+
+        .tag-sub {
+            font-size: 0.68rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        /* Sleek Bottom Dock for Micro Dots & Dim Copyright */
+        .bottom-dock {
+            position: fixed;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            z-index: 12;
+            pointer-events: none;
+        }
+
+        .carousel-dots {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px;
+            pointer-events: auto;
+            touch-action: none;
+        }
+
+        .dot {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 4px;
+            height: 4px;
+            min-width: 4px;
+            min-height: 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            border: none;
+            outline: none;
+            padding: 0;
+            margin: 0;
+            cursor: pointer;
+            transition: width 0.28s ease, background-color 0.28s ease;
+        }
+
+        .dot:hover {
+            background: rgba(255, 255, 255, 0.32);
+        }
+
+        .dot.active {
+            width: 14px;
+            background: rgba(255, 255, 255, 0.45);
+        }
+
+        footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.22);
+            font-size: 0.64rem;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            line-height: 1.2;
+            padding: 0 16px;
+        }
+
+        /* Compact Mobile Optimization */
+        @media (max-width: 640px) {
+            .hamburger-btn {
+                top: 18px;
+                right: 18px;
+                width: 42px;
+                height: 42px;
+                font-size: 16px;
+            }
+
+            .music-btn {
+                bottom: 18px;
+                right: 18px;
+                width: 42px;
+                height: 42px;
+                font-size: 16px;
+            }
+
+            .full-menu a {
+                font-size: 1.6rem;
+                letter-spacing: 2px;
+            }
+
+            .carousel-viewport {
+                padding: 24px 0;
+            }
+
+            .carousel-track {
+                gap: 14px;
+                padding: 0 calc(50vw - 92px);
+            }
+
+            .game-poster {
+                width: 184px;
+                height: 270px;
+                border-radius: 16px;
+                transform: scale(0.86);
+            }
+
+            .game-poster.is-neighbor {
+                transform: scale(0.91);
+            }
+
+            .game-poster.is-active {
+                transform: scale(1.03);
+            }
+
+            .poster-title {
+                font-size: 1.06rem;
+                margin-bottom: 6px;
+            }
+
+            .tag-pill,
+            .tag-sub {
+                font-size: 0.63rem;
+            }
+
+            .bottom-dock {
+                bottom: 8px;
+                gap: 6px;
+            }
+
+            .carousel-dots {
+                gap: 4px;
+            }
+
+            .dot {
+                width: 3.5px;
+                height: 3.5px;
+                min-width: 3.5px;
+                min-height: 3.5px;
+            }
+
+            .dot.active {
+                width: 12px;
+            }
+
+            footer {
+                font-size: 0.58rem;
+            }
+        }
+
+        /* Reduced Motion Support */
+        @media (prefers-reduced-motion: reduce) {
+            .carousel-viewport {
+                scroll-behavior: auto;
+            }
+            .game-poster,
+            .poster-media img,
+            .poster-media svg,
+            .ambient-glow,
+            .dot,
+            .desktop-nav-arrow {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- AMBIENT LIGHTING -->
+    <div class="ambient-stage"></div>
+    <div class="ambient-glow" id="ambientGlow"></div>
+
+    <!-- AUDIO ELEMENT -->
+    <audio id="bgMusic" loop>
+        <source src="dreamss.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- HAMBURGER MENU BUTTON -->
+    <div class="hamburger-btn" onclick="toggleMenu()" aria-label="Toggle Menu">
+        <i class="fa-solid fa-bars" id="menu-icon"></i>
+    </div>
+
+    <!-- MUSIC TOGGLE BUTTON -->
+    <div class="music-btn" onclick="toggleMusic()" title="Play/Pause Background Music" aria-label="Toggle Music">
+        <i class="fa-solid fa-volume-xmark" id="music-icon"></i>
+    </div>
+
+    <!-- FULL SCREEN MENU -->
+    <div class="full-menu" id="fullMenu">
+        <a href="index.html">Biodata</a>
+        <a href="projects.html">Platforms</a>
+        <a href="games.html" class="active-link">Gaming Lab</a>
+        <a href="contact.html">Connect</a>
+    </div>
+
+    <!-- DESKTOP-ONLY EDGE NAVIGATION ARROWS -->
+    <button type="button" class="desktop-nav-arrow prev-arrow" id="prevGameBtn" aria-label="Previous Game" title="Previous (Click or Hold)">
+        <i class="fa-solid fa-chevron-left"></i>
+    </button>
+    <button type="button" class="desktop-nav-arrow next-arrow" id="nextGameBtn" aria-label="Next Game" title="Next (Click or Hold)">
+        <i class="fa-solid fa-chevron-right"></i>
+    </button>
+
+    <!-- GAME SHOWCASE -->
+    <main class="content-wrapper">
+        <div class="carousel-viewport" id="carouselViewport" aria-label="Games Gallery">
+            <div class="carousel-track" id="carouselTrack">
+
+                <!-- 1. Super Tic Tac Toe -->
+                <a href="tictactoe-dashboard.html" class="game-poster" data-index="0" data-glow="rgba(37, 99, 235, 0.28)">
+                    <div class="poster-media">
+                        <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Super Tic Tac Toe Artwork">
+                            <defs>
+                                <radialGradient id="tttBg" cx="50%" cy="42%" r="70%">
+                                    <stop offset="0%" stop-color="#0f2447"/>
+                                    <stop offset="55%" stop-color="#070d1c"/>
+                                    <stop offset="100%" stop-color="#03050a"/>
+                                </radialGradient>
+                                <filter id="neonBlue" x="-30%" y="-30%" width="160%" height="160%">
+                                    <feGaussianBlur stdDeviation="6" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                                <filter id="neonRed" x="-30%" y="-30%" width="160%" height="160%">
+                                    <feGaussianBlur stdDeviation="6" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                            </defs>
+                            <rect width="400" height="600" fill="url(#tttBg)"/>
+                            <g stroke="rgba(148, 163, 184, 0.22)" stroke-width="3" stroke-linecap="round">
+                                <line x1="155" y1="120" x2="155" y2="390"/>
+                                <line x1="245" y1="120" x2="245" y2="390"/>
+                                <line x1="65" y1="210" x2="335" y2="210"/>
+                                <line x1="65" y1="300" x2="335" y2="300"/>
+                            </g>
+                            <g stroke="#00eaff" stroke-width="8" stroke-linecap="round" filter="url(#neonBlue)">
+                                <line x1="180" y1="235" x2="220" y2="275"/>
+                                <line x1="220" y1="235" x2="180" y2="275"/>
+                            </g>
+                            <g stroke="#00eaff" stroke-width="7" stroke-linecap="round" filter="url(#neonBlue)" opacity="0.85">
+                                <line x1="92" y1="145" x2="128" y2="185"/>
+                                <line x1="128" y1="145" x2="92" y2="185"/>
+                            </g>
+                            <g stroke="#00eaff" stroke-width="7" stroke-linecap="round" filter="url(#neonBlue)" opacity="0.9">
+                                <line x1="272" y1="325" x2="308" y2="365"/>
+                                <line x1="308" y1="325" x2="272" y2="365"/>
+                            </g>
+                            <circle cx="290" cy="165" r="22" fill="none" stroke="#ff2a5f" stroke-width="7" filter="url(#neonRed)"/>
+                            <circle cx="110" cy="255" r="22" fill="none" stroke="#ff2a5f" stroke-width="7" filter="url(#neonRed)" opacity="0.85"/>
+                            <line x1="78" y1="132" x2="322" y2="378" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" opacity="0.75" filter="url(#neonBlue)"/>
+                        </svg>
+                    </div>
+                    <div class="poster-shade"></div>
+                    <div class="poster-top">
+                        <span class="game-emblem" style="background: #1d4ed8;">
+                            <i class="fa-solid fa-hashtag"></i>
+                        </span>
+                    </div>
+                    <div class="poster-info">
+                        <h2 class="poster-title">Super Tic Tac Toe</h2>
+                        <div class="poster-tags">
+                            <span class="tag-pill">Strategy</span>
+                            <span class="tag-sub">AI Modes</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- 2. Sai's Chess -->
+                <a href="chess.html" class="game-poster" data-index="1" data-glow="rgba(220, 38, 38, 0.28)">
+                    <div class="poster-media">
+                        <img 
+                            src="https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=640&q=80" 
+                            alt="Sai's Chess" 
+                            width="230" 
+                            height="334"
+                            fetchpriority="high"
+                            onerror="this.onerror=null;this.src='https://placehold.co/400x600/111827/e2e8f0?text=Sai%27s+Chess';">
+                    </div>
+                    <div class="poster-shade"></div>
+                    <div class="poster-top">
+                        <span class="game-emblem" style="background: #4338ca;">
+                            <i class="fa-solid fa-chess-knight"></i>
+                        </span>
+                    </div>
+                    <div class="poster-info">
+                        <h2 class="poster-title">Sai's Chess</h2>
+                        <div class="poster-tags">
+                            <span class="tag-pill">Board</span>
+                            <span class="tag-sub">3D &bull; AI</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- 3. CricketVerse (Featured 3D Cricket Simulation Platform) -->
+                <a href="cricketverse.html" class="game-poster is-active" data-index="2" data-glow="rgba(245, 158, 11, 0.30)">
+                    <div class="poster-media">
+                        <!-- Custom Floodlit 3D Cricket Stadium, Golden Wickets & Blazing Leather Ball Artwork -->
+                        <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="CricketVerse 3D Stadium Artwork">
+                            <defs>
+                                <radialGradient id="cvSky" cx="50%" cy="28%" r="75%">
+                                    <stop offset="0%" stop-color="#173866"/>
+                                    <stop offset="50%" stop-color="#091529"/>
+                                    <stop offset="100%" stop-color="#03060d"/>
+                                </radialGradient>
+                                <linearGradient id="cvPitch" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#166534"/>
+                                    <stop offset="55%" stop-color="#0f4c28"/>
+                                    <stop offset="100%" stop-color="#04190e"/>
+                                </linearGradient>
+                                <linearGradient id="cvBeamL" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="rgba(254, 243, 199, 0.48)"/>
+                                    <stop offset="100%" stop-color="rgba(254, 243, 199, 0)"/>
+                                </linearGradient>
+                                <linearGradient id="cvBeamR" x1="100%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="rgba(254, 243, 199, 0.48)"/>
+                                    <stop offset="100%" stop-color="rgba(254, 243, 199, 0)"/>
+                                </linearGradient>
+                                <linearGradient id="cvBallTrail" x1="0%" y1="100%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="rgba(245, 158, 11, 0)"/>
+                                    <stop offset="55%" stop-color="rgba(245, 158, 11, 0.75)"/>
+                                    <stop offset="100%" stop-color="#ef4444"/>
+                                </linearGradient>
+                                <filter id="cvGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                    <feGaussianBlur stdDeviation="6" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                            </defs>
+
+                            <!-- Night Stadium Sky -->
+                            <rect width="400" height="600" fill="url(#cvSky)"/>
+
+                            <!-- Stadium Floodlight Towers & Beams -->
+                            <polygon points="48,76 235,345 140,365 36,92" fill="url(#cvBeamL)"/>
+                            <polygon points="352,76 165,345 260,365 364,92" fill="url(#cvBeamR)"/>
+                            <rect x="28" y="64" width="38" height="18" rx="4" fill="#fef3c7" filter="url(#cvGlow)"/>
+                            <rect x="334" y="64" width="38" height="18" rx="4" fill="#fef3c7" filter="url(#cvGlow)"/>
+
+                            <!-- Distant Stadium Bowl Silhouette -->
+                            <path d="M 0 320 Q 200 265 400 320 L 400 375 L 0 375 Z" fill="#0c1b33" opacity="0.9"/>
+                            <path d="M 0 330 Q 200 282 400 330" fill="none" stroke="rgba(250, 204, 21, 0.35)" stroke-width="2.5"/>
+
+                            <!-- Emerald Outfield & Pitch Strip -->
+                            <ellipse cx="200" cy="445" rx="250" ry="118" fill="url(#cvPitch)"/>
+                            <ellipse cx="200" cy="445" rx="185" ry="72" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-dasharray="6 6"/>
+                            <polygon points="172,338 228,338 258,495 142,495" fill="#d4b483" opacity="0.28"/>
+
+                            <!-- Glowing Golden Stumps & Bails -->
+                            <g stroke="#facc15" stroke-width="7" stroke-linecap="round" filter="url(#cvGlow)">
+                                <line x1="176" y1="228" x2="176" y2="352"/>
+                                <line x1="200" y1="224" x2="200" y2="352"/>
+                                <line x1="224" y1="228" x2="224" y2="352"/>
+                            </g>
+                            <!-- Flying Bails Accent -->
+                            <g stroke="#fb923c" stroke-width="5" stroke-linecap="round" filter="url(#cvGlow)">
+                                <line x1="175" y1="218" x2="197" y2="215"/>
+                                <line x1="203" y1="215" x2="225" y2="218"/>
+                            </g>
+
+                            <!-- Blazing Cricket Ball Trajectory Arc -->
+                            <path d="M 55 340 Q 175 185 304 162" fill="none" stroke="url(#cvBallTrail)" stroke-width="7" stroke-linecap="round" filter="url(#cvGlow)"/>
+
+                            <!-- Crimson Leather Cricket Ball with White Seam -->
+                            <g transform="translate(304, 162)" filter="url(#cvGlow)">
+                                <circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fca5a5" stroke-width="2"/>
+                                <path d="M -15 -13 Q 0 0 15 13" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="4 3"/>
+                                <circle cx="-7" cy="-7" r="5" fill="rgba(255,255,255,0.28)"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="poster-shade"></div>
+                    <div class="poster-top">
+                        <span class="game-emblem" style="background: linear-gradient(135deg, #b83b24, #d97706);">
+                            <i class="fa-solid fa-trophy"></i>
+                        </span>
+                        <span class="featured-badge">NEW 3D</span>
+                    </div>
+                    <div class="poster-info">
+                        <h2 class="poster-title">CricketVerse</h2>
+                        <div class="poster-tags">
+                            <span class="tag-pill">3D Sim</span>
+                            <span class="tag-sub">T20 &bull; Touch</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- 4. Memory Master -->
+                <a href="memory.html" class="game-poster" data-index="3" data-glow="rgba(225, 29, 72, 0.26)">
+                    <div class="poster-media">
+                        <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Memory Master Artwork">
+                            <defs>
+                                <radialGradient id="memBg" cx="50%" cy="40%" r="72%">
+                                    <stop offset="0%" stop-color="#3b0a28"/>
+                                    <stop offset="55%" stop-color="#13071e"/>
+                                    <stop offset="100%" stop-color="#05040a"/>
+                                </radialGradient>
+                                <linearGradient id="cardFace" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#f43f5e"/>
+                                    <stop offset="100%" stop-color="#6366f1"/>
+                                </linearGradient>
+                                <filter id="cardGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                    <feGaussianBlur stdDeviation="8" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                            </defs>
+                            <rect width="400" height="600" fill="url(#memBg)"/>
+                            <g transform="translate(82, 118)">
+                                <rect x="0" y="0" width="104" height="132" rx="14" fill="url(#cardFace)" stroke="#fda4af" stroke-width="2" filter="url(#cardGlow)"/>
+                                <path d="M52 44 L66 66 L52 88 L38 66 Z" fill="#ffffff"/>
+                                <rect x="130" y="0" width="104" height="132" rx="14" fill="#18122b" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+                                <circle cx="182" cy="66" r="16" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+                                <rect x="0" y="152" width="104" height="132" rx="14" fill="#18122b" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+                                <circle cx="52" cy="218" r="16" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+                                <rect x="130" y="152" width="104" height="132" rx="14" fill="url(#cardFace)" stroke="#fda4af" stroke-width="2" filter="url(#cardGlow)"/>
+                                <path d="M182 196 L196 218 L182 240 L168 218 Z" fill="#ffffff"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="poster-shade"></div>
+                    <div class="poster-top">
+                        <span class="game-emblem" style="background: #e11d48;">
+                            <i class="fa-solid fa-clone"></i>
+                        </span>
+                    </div>
+                    <div class="poster-info">
+                        <h2 class="poster-title">Memory Master</h2>
+                        <div class="poster-tags">
+                            <span class="tag-pill">Puzzle</span>
+                            <span class="tag-sub">Recall</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- 5. Neon Snake -->
+                <a href="snake.html" class="game-poster" data-index="4" data-glow="rgba(16, 185, 129, 0.25)">
+                    <div class="poster-media">
+                        <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Neon Snake Artwork">
+                            <defs>
+                                <radialGradient id="snakeBg" cx="50%" cy="42%" r="70%">
+                                    <stop offset="0%" stop-color="#063729"/>
+                                    <stop offset="55%" stop-color="#051319"/>
+                                    <stop offset="100%" stop-color="#020508"/>
+                                </radialGradient>
+                                <linearGradient id="snakeTrail" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#00f5a0"/>
+                                    <stop offset="100%" stop-color="#00d9f5"/>
+                                </linearGradient>
+                                <filter id="snakeGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                    <feGaussianBlur stdDeviation="7" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                            </defs>
+                            <rect width="400" height="600" fill="url(#snakeBg)"/>
+                            <g stroke="rgba(16, 185, 129, 0.08)" stroke-width="1">
+                                <line x1="80" y1="80" x2="80" y2="440"/>
+                                <line x1="140" y1="80" x2="140" y2="440"/>
+                                <line x1="200" y1="80" x2="200" y2="440"/>
+                                <line x1="260" y1="80" x2="260" y2="440"/>
+                                <line x1="320" y1="80" x2="320" y2="440"/>
+                                <line x1="50" y1="140" x2="350" y2="140"/>
+                                <line x1="50" y1="200" x2="350" y2="200"/>
+                                <line x1="50" y1="260" x2="350" y2="260"/>
+                                <line x1="50" y1="320" x2="350" y2="320"/>
+                                <line x1="50" y1="380" x2="350" y2="380"/>
+                            </g>
+                            <path d="M 100 360 L 100 280 L 200 280 L 200 180 L 290 180" 
+                                  fill="none" 
+                                  stroke="url(#snakeTrail)" 
+                                  stroke-width="22" 
+                                  stroke-linecap="round" 
+                                  stroke-linejoin="round"
+                                  filter="url(#snakeGlow)"/>
+                            <circle cx="294" cy="174" r="3" fill="#03110d"/>
+                            <circle cx="294" cy="186" r="3" fill="#03110d"/>
+                            <circle cx="320" cy="125" r="11" fill="#ff2a5f" filter="url(#snakeGlow)"/>
+                        </svg>
+                    </div>
+                    <div class="poster-shade"></div>
+                    <div class="poster-top">
+                        <span class="game-emblem" style="background: #059669;">
+                            <i class="fa-solid fa-staff-snake"></i>
+                        </span>
+                    </div>
+                    <div class="poster-info">
+                        <h2 class="poster-title">Neon Snake</h2>
+                        <div class="poster-tags">
+                            <span class="tag-pill">Arcade</span>
+                            <span class="tag-sub">Classic</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- 6. 50+ Games Platform -->
+                <a href="50games.html" class="game-poster" data-index="5" data-glow="rgba(168, 85, 247, 0.32)">
+                    <div class="poster-media">
+                        <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="50+ Games Hub Artwork">
+                            <defs>
+                                <radialGradient id="hubBg" cx="50%" cy="38%" r="72%">
+                                    <stop offset="0%" stop-color="#3b0764"/>
+                                    <stop offset="52%" stop-color="#140829"/>
+                                    <stop offset="100%" stop-color="#04040a"/>
+                                </radialGradient>
+                                <linearGradient id="hubGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#00eaff"/>
+                                    <stop offset="50%" stop-color="#a855f7"/>
+                                    <stop offset="100%" stop-color="#f59e0b"/>
+                                </linearGradient>
+                                <filter id="hubGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                    <feGaussianBlur stdDeviation="8" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                            </defs>
+                            <rect width="400" height="600" fill="url(#hubBg)"/>
+                            <circle cx="200" cy="232" r="126" fill="none" stroke="rgba(168, 85, 247, 0.2)" stroke-width="2" stroke-dasharray="8 8"/>
+                            <circle cx="200" cy="232" r="96" fill="rgba(168, 85, 247, 0.08)" stroke="url(#hubGrad)" stroke-width="3.5" filter="url(#hubGlow)"/>
+                            <text x="200" y="246" text-anchor="middle" fill="#ffffff" font-family="'Plus Jakarta Sans', sans-serif" font-size="68" font-weight="800" letter-spacing="-2" filter="url(#hubGlow)">50+</text>
+                            <text x="200" y="282" text-anchor="middle" fill="#e9d5ff" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" letter-spacing="5">ARCADE HUB</text>
+                            <g stroke="#00eaff" stroke-width="3" stroke-linecap="round" opacity="0.7">
+                                <line x1="88" y1="138" x2="104" y2="154"/>
+                                <line x1="104" y1="138" x2="88" y2="154"/>
+                            </g>
+                            <circle cx="304" cy="146" r="9" fill="none" stroke="#f59e0b" stroke-width="3" opacity="0.75"/>
+                            <polygon points="96,336 106,354 86,354" fill="none" stroke="#f43f5e" stroke-width="3" stroke-linejoin="round" opacity="0.75"/>
+                            <rect x="294" y="336" width="16" height="16" rx="3" fill="none" stroke="#10b981" stroke-width="3" opacity="0.75"/>
+                        </svg>
+                    </div>
+                    <div class="poster-shade"></div>
+                    <div class="poster-top">
+                        <span class="game-emblem" style="background: #9333ea;">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </span>
+                    </div>
+                    <div class="poster-info">
+                        <h2 class="poster-title">50+ Games Hub</h2>
+                        <div class="poster-tags">
+                            <span class="tag-pill">Platform</span>
+                            <span class="tag-sub">50 Games</span>
+                        </div>
+                    </div>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- Clean Bottom Dock: Micro Dots + Dim Copyright -->
+        <div class="bottom-dock">
+            <div class="carousel-dots" id="carouselDots" role="tablist" aria-label="Select Game">
+                <button class="dot" data-index="0" aria-label="Super Tic Tac Toe"></button>
+                <button class="dot" data-index="1" aria-label="Sai's Chess"></button>
+                <button class="dot active" data-index="2" aria-label="CricketVerse"></button>
+                <button class="dot" data-index="3" aria-label="Memory Master"></button>
+                <button class="dot" data-index="4" aria-label="Neon Snake"></button>
+                <button class="dot" data-index="5" aria-label="50+ Games Hub"></button>
+            </div>
+
+            <footer>&copy; 2026 Omm Sairam Mahanta | AstraGoo Network. All Rights Reserved.</footer>
+        </div>
+    </main>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // Preserved Audio Logic (Fixed async autoplay state & icon sync)
+        let isMusicPlaying = sessionStorage.getItem('musicPlaying') === 'true';
+        const bgMusic = document.getElementById('bgMusic');
+        const musicIcon = document.getElementById('music-icon');
+
+        function syncMusicIcon(playing) {
+            isMusicPlaying = playing;
+            sessionStorage.setItem('musicPlaying', playing ? 'true' : 'false');
+            musicIcon.classList.toggle('fa-volume-high', playing);
+            musicIcon.classList.toggle('fa-volume-xmark', !playing);
+        }
+
+        if (isMusicPlaying) {
+            bgMusic.play()
+                .then(() => syncMusicIcon(true))
+                .catch(() => syncMusicIcon(false));
+        }
+
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                syncMusicIcon(false);
+            } else {
+                bgMusic.play()
+                    .then(() => syncMusicIcon(true))
+                    .catch(e => {
+                        console.log("Audio play blocked or file unavailable:", e);
+                        syncMusicIcon(false);
+                    });
+            }
+        }
+
+        // Preserved Navigation Menu Logic
+        function toggleMenu() {
+            const menu = document.getElementById('fullMenu');
+            const icon = document.getElementById('menu-icon');
+            const links = document.querySelectorAll('.full-menu a');
+            
+            menu.classList.toggle('open');
+            
+            if (menu.classList.contains('open')) {
+                icon.classList.replace('fa-bars', 'fa-xmark');
+                links.forEach((link, idx) => {
+                    link.style.transitionDelay = `${idx * 0.06}s`;
+                });
+            } else {
+                icon.classList.replace('fa-xmark', 'fa-bars');
+                links.forEach(link => {
+                    link.style.transitionDelay = '0s';
+                });
+            }
+        }
+
+        // Lightweight Carousel Controller
+        const viewport = document.getElementById('carouselViewport');
+        const posters = Array.from(document.querySelectorAll('.game-poster'));
+        const dotsContainer = document.getElementById('carouselDots');
+        const dots = Array.from(document.querySelectorAll('.dot'));
+        const ambientGlow = document.getElementById('ambientGlow');
+        const prevBtn = document.getElementById('prevGameBtn');
+        const nextBtn = document.getElementById('nextGameBtn');
+        let activeIndex = 2; // Default centered on CricketVerse
+        let scrollTicking = false;
+        let hasDragged = false;
+        let isProgrammaticScroll = false;
+        let programmaticScrollTimer = null;
+
+        function getClosestCardIndex(targetScrollLeft = viewport.scrollLeft) {
+            const viewportCenter = targetScrollLeft + viewport.clientWidth / 2;
+            let closestIdx = activeIndex;
+            let minDistance = Infinity;
+
+            posters.forEach((poster, idx) => {
+                const cardCenter = poster.offsetLeft + poster.offsetWidth / 2;
+                const dist = Math.abs(viewportCenter - cardCenter);
+                if (dist < minDistance) {
+                    minDistance = dist;
+                    closestIdx = idx;
+                }
+            });
+
+            return closestIdx;
+        }
+
+        function setActiveCard(index) {
+            if (index < 0 || index >= posters.length) return;
+            activeIndex = index;
+
+            posters.forEach((poster, idx) => {
+                poster.classList.toggle('is-active', idx === activeIndex);
+                poster.classList.toggle('is-neighbor', Math.abs(idx - activeIndex) === 1);
+            });
+
+            dots.forEach((dot, idx) => {
+                dot.classList.toggle('active', idx === activeIndex);
+            });
+
+            if (prevBtn) prevBtn.classList.toggle('is-disabled', activeIndex === 0);
+            if (nextBtn) nextBtn.classList.toggle('is-disabled', activeIndex === posters.length - 1);
+
+            const glow = posters[activeIndex].getAttribute('data-glow');
+            if (glow) {
+                ambientGlow.style.setProperty('--active-glow', glow);
+            }
+        }
+
+        function centerCard(index, smooth = true) {
+            const clamped = Math.max(0, Math.min(posters.length - 1, index));
+            const card = posters[clamped];
+            if (!card) return;
+            const targetLeft = card.offsetLeft - (viewport.clientWidth - card.offsetWidth) / 2;
+
+            isProgrammaticScroll = smooth;
+            clearTimeout(programmaticScrollTimer);
+            if (smooth) {
+                programmaticScrollTimer = setTimeout(() => {
+                    isProgrammaticScroll = false;
+                }, 460);
+            }
+
+            viewport.scrollTo({
+                left: targetLeft,
+                behavior: smooth ? 'smooth' : 'auto'
+            });
+            setActiveCard(clamped);
+        }
+
+        // Detect closest card to viewport center during native touch/scroll
+        function updateActiveFromScroll() {
+            if (!isProgrammaticScroll) {
+                const closestIdx = getClosestCardIndex();
+                if (closestIdx !== activeIndex) {
+                    setActiveCard(closestIdx);
+                }
+            }
+            scrollTicking = false;
+        }
+
+        viewport.addEventListener('scroll', () => {
+            if (!scrollTicking) {
+                window.requestAnimationFrame(updateActiveFromScroll);
+                scrollTicking = true;
+            }
+        }, { passive: true });
+
+        // Prevent native browser ghost-link dragging so click-and-drag works on cards
+        viewport.addEventListener('dragstart', (e) => e.preventDefault());
+
+        // Mouse Click-and-Drag with Momentum Fling (Desktop)
+        let isMouseDown = false;
+        let dragStartX = 0;
+        let dragStartScrollLeft = 0;
+        let lastDragX = 0;
+        let lastDragTime = 0;
+        let dragVelocity = 0;
+
+        viewport.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            isMouseDown = true;
+            hasDragged = false;
+            dragStartX = e.pageX;
+            dragStartScrollLeft = viewport.scrollLeft;
+            lastDragX = e.pageX;
+            lastDragTime = performance.now();
+            dragVelocity = 0;
+            viewport.classList.add('is-dragging');
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isMouseDown) return;
+            const dx = e.pageX - dragStartX;
+            if (Math.abs(dx) > 6) {
+                hasDragged = true;
+            }
+            if (hasDragged) {
+                e.preventDefault();
+                viewport.scrollLeft = dragStartScrollLeft - dx * 1.25;
+                const now = performance.now();
+                const dt = now - lastDragTime;
+                if (dt > 0) {
+                    dragVelocity = (e.pageX - lastDragX) / dt;
+                    lastDragX = e.pageX;
+                    lastDragTime = now;
+                }
+            }
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (!isMouseDown) return;
+            isMouseDown = false;
+            viewport.classList.remove('is-dragging');
+
+            if (hasDragged) {
+                const projectedScroll = viewport.scrollLeft - dragVelocity * 260;
+                const targetIdx = getClosestCardIndex(projectedScroll);
+                centerCard(targetIdx, true);
+                setTimeout(() => {
+                    hasDragged = false;
+                }, 60);
+            }
+        });
+
+        // Smooth Mouse Wheel Glide on Desktop
+        let wheelSnapTimer = null;
+        viewport.addEventListener('wheel', (e) => {
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                e.preventDefault();
+                viewport.classList.add('is-wheel-scrolling');
+                viewport.scrollLeft += e.deltaY * 1.15;
+
+                clearTimeout(wheelSnapTimer);
+                wheelSnapTimer = setTimeout(() => {
+                    viewport.classList.remove('is-wheel-scrolling');
+                    centerCard(getClosestCardIndex(), true);
+                }, 140);
+            }
+        }, { passive: false });
+
+        // Desktop Edge Arrows: One tap = 1 slide, Press & Hold = smooth continuous slide to end
+        function bindEdgeArrow(btn, direction) {
+            if (!btn) return;
+            let holdInterval = null;
+            let holdTimeout = null;
+
+            const stopHold = () => {
+                clearTimeout(holdTimeout);
+                clearInterval(holdInterval);
+                holdTimeout = null;
+                holdInterval = null;
+            };
+
+            const step = () => {
+                const next = activeIndex + direction;
+                if (next < 0 || next >= posters.length) {
+                    stopHold();
+                    return;
+                }
+                centerCard(next, true);
+            };
+
+            btn.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                step();
+                holdTimeout = setTimeout(() => {
+                    holdInterval = setInterval(step, 220);
+                }, 360);
+            });
+
+            btn.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    step();
+                }
+            });
+
+            window.addEventListener('mouseup', stopHold);
+            btn.addEventListener('mouseleave', stopHold);
+        }
+
+        bindEdgeArrow(prevBtn, -1);
+        bindEdgeArrow(nextBtn, 1);
+
+        // Click behavior: clicking an inactive side card centers it first; clicking the active card opens the game
+        posters.forEach((poster, idx) => {
+            poster.addEventListener('click', (e) => {
+                if (hasDragged) {
+                    e.preventDefault();
+                    return;
+                }
+                if (idx !== activeIndex) {
+                    e.preventDefault();
+                    centerCard(idx, true);
+                }
+            });
+        });
+
+        // Interactive Dot Click & Scrubbing
+        let isScrubbingDots = false;
+
+        function scrubToPointer(clientX) {
+            const rect = dotsContainer.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+            const targetIdx = Math.round(ratio * (posters.length - 1));
+            if (targetIdx !== activeIndex) {
+                centerCard(targetIdx, true);
+            }
+        }
+
+        dotsContainer.addEventListener('pointerdown', (e) => {
+            isScrubbingDots = true;
+            if (dotsContainer.setPointerCapture) dotsContainer.setPointerCapture(e.pointerId);
+            scrubToPointer(e.clientX);
+        });
+
+        dotsContainer.addEventListener('pointermove', (e) => {
+            if (isScrubbingDots) scrubToPointer(e.clientX);
+        });
+
+        dotsContainer.addEventListener('pointerup', () => {
+            isScrubbingDots = false;
+        });
+
+        dotsContainer.addEventListener('pointercancel', () => {
+            isScrubbingDots = false;
+        });
+
+        dots.forEach((dot, idx) => {
+            dot.addEventListener('click', () => centerCard(idx, true));
+        });
+
+        // Keyboard navigation (disabled while full-screen menu is open; Escape closes menu)
+        window.addEventListener('keydown', (e) => {
+            const menuOpen = document.getElementById('fullMenu').classList.contains('open');
+            if (e.key === 'Escape' && menuOpen) {
+                toggleMenu();
+                return;
+            }
+            if (menuOpen) return;
+            if (e.key === 'ArrowRight' && activeIndex < posters.length - 1) {
+                centerCard(activeIndex + 1, true);
+            } else if (e.key === 'ArrowLeft' && activeIndex > 0) {
+                centerCard(activeIndex - 1, true);
+            }
+        });
+
+        // Center CricketVerse immediately on DOM ready, then keep centered on load & resize
+        window.addEventListener('DOMContentLoaded', () => centerCard(2, false));
+        window.addEventListener('load', () => centerCard(activeIndex, false));
+        window.addEventListener('resize', () => centerCard(activeIndex, false));
+    </script>
+</body>
+</html>
