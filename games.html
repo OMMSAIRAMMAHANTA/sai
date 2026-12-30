@@ -7,7 +7,7 @@
     
     <!-- Dependencies -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -56,7 +56,7 @@
             height: min(380px, 60vh);
             transform: translate(-50%, -50%);
             border-radius: 50%;
-            background: radial-gradient(circle, var(--active-glow, rgba(220, 38, 38, 0.24)) 0%, transparent 70%);
+            background: radial-gradient(circle, var(--active-glow, rgba(245, 158, 11, 0.28)) 0%, transparent 70%);
             z-index: 1;
             pointer-events: none;
             transition: background 0.5s ease;
@@ -162,7 +162,7 @@
             overflow: hidden;
         }
 
-        /* Desktop-Only Subtle Edge Arrows (Hidden on mobile/touchscreens) */
+        /* Desktop-Only Subtle Edge Arrows */
         .desktop-nav-arrow {
             display: none;
             position: fixed;
@@ -352,6 +352,19 @@
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
         }
 
+        .featured-badge {
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #fef08a;
+            background: rgba(184, 59, 36, 0.85);
+            border: 1px solid rgba(254, 240, 138, 0.35);
+            padding: 3px 8px;
+            border-radius: 999px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+        }
+
         /* Bottom Info Overlay */
         .poster-info {
             position: absolute;
@@ -482,7 +495,6 @@
 
             .carousel-track {
                 gap: 14px;
-                /* Shows active compact card centered with neighboring cards peeking on both sides */
                 padding: 0 calc(50vw - 92px);
             }
 
@@ -581,7 +593,7 @@
         <a href="contact.html">Connect</a>
     </div>
 
-    <!-- DESKTOP-ONLY EDGE NAVIGATION ARROWS (Direct children of body so they stay pinned to screen edges) -->
+    <!-- DESKTOP-ONLY EDGE NAVIGATION ARROWS -->
     <button type="button" class="desktop-nav-arrow prev-arrow" id="prevGameBtn" aria-label="Previous Game" title="Previous (Click or Hold)">
         <i class="fa-solid fa-chevron-left"></i>
     </button>
@@ -597,7 +609,6 @@
                 <!-- 1. Super Tic Tac Toe -->
                 <a href="tictactoe-dashboard.html" class="game-poster" data-index="0" data-glow="rgba(37, 99, 235, 0.28)">
                     <div class="poster-media">
-                        <!-- Custom High-Contrast Neon X & O Artwork -->
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Super Tic Tac Toe Artwork">
                             <defs>
                                 <radialGradient id="tttBg" cx="50%" cy="42%" r="70%">
@@ -621,32 +632,26 @@
                                 </filter>
                             </defs>
                             <rect width="400" height="600" fill="url(#tttBg)"/>
-                            <!-- Grid Lines -->
                             <g stroke="rgba(148, 163, 184, 0.22)" stroke-width="3" stroke-linecap="round">
                                 <line x1="155" y1="120" x2="155" y2="390"/>
                                 <line x1="245" y1="120" x2="245" y2="390"/>
                                 <line x1="65" y1="210" x2="335" y2="210"/>
                                 <line x1="65" y1="300" x2="335" y2="300"/>
                             </g>
-                            <!-- Glowing X Center -->
                             <g stroke="#00eaff" stroke-width="8" stroke-linecap="round" filter="url(#neonBlue)">
                                 <line x1="180" y1="235" x2="220" y2="275"/>
                                 <line x1="220" y1="235" x2="180" y2="275"/>
                             </g>
-                            <!-- Glowing X Top Left -->
                             <g stroke="#00eaff" stroke-width="7" stroke-linecap="round" filter="url(#neonBlue)" opacity="0.85">
                                 <line x1="92" y1="145" x2="128" y2="185"/>
                                 <line x1="128" y1="145" x2="92" y2="185"/>
                             </g>
-                            <!-- Glowing X Bottom Right -->
                             <g stroke="#00eaff" stroke-width="7" stroke-linecap="round" filter="url(#neonBlue)" opacity="0.9">
                                 <line x1="272" y1="325" x2="308" y2="365"/>
                                 <line x1="308" y1="325" x2="272" y2="365"/>
                             </g>
-                            <!-- Glowing O Top Right & Middle Left -->
                             <circle cx="290" cy="165" r="22" fill="none" stroke="#ff2a5f" stroke-width="7" filter="url(#neonRed)"/>
                             <circle cx="110" cy="255" r="22" fill="none" stroke="#ff2a5f" stroke-width="7" filter="url(#neonRed)" opacity="0.85"/>
-                            <!-- Winning Strike Line -->
                             <line x1="78" y1="132" x2="322" y2="378" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" opacity="0.75" filter="url(#neonBlue)"/>
                         </svg>
                     </div>
@@ -665,8 +670,8 @@
                     </div>
                 </a>
 
-                <!-- 2. Sai's Chess (Default Active Center Card) -->
-                <a href="chess.html" class="game-poster is-active" data-index="1" data-glow="rgba(220, 38, 38, 0.28)">
+                <!-- 2. Sai's Chess -->
+                <a href="chess.html" class="game-poster" data-index="1" data-glow="rgba(220, 38, 38, 0.28)">
                     <div class="poster-media">
                         <img 
                             src="https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=640&q=80" 
@@ -690,10 +695,104 @@
                     </div>
                 </a>
 
-                <!-- 3. Memory Master -->
-                <a href="memory.html" class="game-poster" data-index="2" data-glow="rgba(225, 29, 72, 0.26)">
+                <!-- 3. CricketVerse (Featured 3D Cricket Simulation Platform — change href to "c6.html" if your local file is named c6.html) -->
+                <a href="cricketverse.html" class="game-poster is-active" data-index="2" data-glow="rgba(245, 158, 11, 0.30)">
                     <div class="poster-media">
-                        <!-- Custom Glowing Memory Cards Artwork -->
+                        <!-- Custom Floodlit 3D Cricket Stadium, Golden Wickets & Blazing Leather Ball Artwork -->
+                        <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="CricketVerse 3D Stadium Artwork">
+                            <defs>
+                                <radialGradient id="cvSky" cx="50%" cy="28%" r="75%">
+                                    <stop offset="0%" stop-color="#173866"/>
+                                    <stop offset="50%" stop-color="#091529"/>
+                                    <stop offset="100%" stop-color="#03060d"/>
+                                </radialGradient>
+                                <linearGradient id="cvPitch" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#166534"/>
+                                    <stop offset="55%" stop-color="#0f4c28"/>
+                                    <stop offset="100%" stop-color="#04190e"/>
+                                </linearGradient>
+                                <linearGradient id="cvBeamL" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="rgba(254, 243, 199, 0.48)"/>
+                                    <stop offset="100%" stop-color="rgba(254, 243, 199, 0)"/>
+                                </linearGradient>
+                                <linearGradient id="cvBeamR" x1="100%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="rgba(254, 243, 199, 0.48)"/>
+                                    <stop offset="100%" stop-color="rgba(254, 243, 199, 0)"/>
+                                </linearGradient>
+                                <linearGradient id="cvBallTrail" x1="0%" y1="100%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="rgba(245, 158, 11, 0)"/>
+                                    <stop offset="55%" stop-color="rgba(245, 158, 11, 0.75)"/>
+                                    <stop offset="100%" stop-color="#ef4444"/>
+                                </linearGradient>
+                                <filter id="cvGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                    <feGaussianBlur stdDeviation="6" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                            </defs>
+
+                            <!-- Night Stadium Sky -->
+                            <rect width="400" height="600" fill="url(#cvSky)"/>
+
+                            <!-- Stadium Floodlight Towers & Beams -->
+                            <polygon points="48,76 235,345 140,365 36,92" fill="url(#cvBeamL)"/>
+                            <polygon points="352,76 165,345 260,365 364,92" fill="url(#cvBeamR)"/>
+                            <rect x="28" y="64" width="38" height="18" rx="4" fill="#fef3c7" filter="url(#cvGlow)"/>
+                            <rect x="334" y="64" width="38" height="18" rx="4" fill="#fef3c7" filter="url(#cvGlow)"/>
+
+                            <!-- Distant Stadium Bowl Silhouette -->
+                            <path d="M 0 320 Q 200 265 400 320 L 400 375 L 0 375 Z" fill="#0c1b33" opacity="0.9"/>
+                            <path d="M 0 330 Q 200 282 400 330" fill="none" stroke="rgba(250, 204, 21, 0.35)" stroke-width="2.5"/>
+
+                            <!-- Emerald Outfield & Pitch Strip -->
+                            <ellipse cx="200" cy="445" rx="250" ry="118" fill="url(#cvPitch)"/>
+                            <ellipse cx="200" cy="445" rx="185" ry="72" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-dasharray="6 6"/>
+                            <polygon points="172,338 228,338 258,495 142,495" fill="#d4b483" opacity="0.28"/>
+
+                            <!-- Glowing Golden Stumps & Bails -->
+                            <g stroke="#facc15" stroke-width="7" stroke-linecap="round" filter="url(#cvGlow)">
+                                <line x1="176" y1="228" x2="176" y2="352"/>
+                                <line x1="200" y1="224" x2="200" y2="352"/>
+                                <line x1="224" y1="228" x2="224" y2="352"/>
+                            </g>
+                            <!-- Flying Bails Accent -->
+                            <g stroke="#fb923c" stroke-width="5" stroke-linecap="round" filter="url(#cvGlow)">
+                                <line x1="175" y1="218" x2="197" y2="215"/>
+                                <line x1="203" y1="215" x2="225" y2="218"/>
+                            </g>
+
+                            <!-- Blazing Cricket Ball Trajectory Arc -->
+                            <path d="M 55 340 Q 175 185 304 162" fill="none" stroke="url(#cvBallTrail)" stroke-width="7" stroke-linecap="round" filter="url(#cvGlow)"/>
+
+                            <!-- Crimson Leather Cricket Ball with White Seam -->
+                            <g transform="translate(304, 162)" filter="url(#cvGlow)">
+                                <circle cx="0" cy="0" r="22" fill="#dc2626" stroke="#fca5a5" stroke-width="2"/>
+                                <path d="M -15 -13 Q 0 0 15 13" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="4 3"/>
+                                <circle cx="-7" cy="-7" r="5" fill="rgba(255,255,255,0.28)"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="poster-shade"></div>
+                    <div class="poster-top">
+                        <span class="game-emblem" style="background: linear-gradient(135deg, #b83b24, #d97706);">
+                            <i class="fa-solid fa-trophy"></i>
+                        </span>
+                        <span class="featured-badge">NEW 3D</span>
+                    </div>
+                    <div class="poster-info">
+                        <h2 class="poster-title">CricketVerse</h2>
+                        <div class="poster-tags">
+                            <span class="tag-pill">3D Sim</span>
+                            <span class="tag-sub">T20 &bull; Touch</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- 4. Memory Master -->
+                <a href="memory.html" class="game-poster" data-index="3" data-glow="rgba(225, 29, 72, 0.26)">
+                    <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Memory Master Artwork">
                             <defs>
                                 <radialGradient id="memBg" cx="50%" cy="40%" r="72%">
@@ -714,18 +813,13 @@
                                 </filter>
                             </defs>
                             <rect width="400" height="600" fill="url(#memBg)"/>
-                            <!-- Floating Card Grid -->
                             <g transform="translate(82, 118)">
-                                <!-- Top Left Card (Flipped Glowing) -->
                                 <rect x="0" y="0" width="104" height="132" rx="14" fill="url(#cardFace)" stroke="#fda4af" stroke-width="2" filter="url(#cardGlow)"/>
                                 <path d="M52 44 L66 66 L52 88 L38 66 Z" fill="#ffffff"/>
-                                <!-- Top Right Card (Back) -->
                                 <rect x="130" y="0" width="104" height="132" rx="14" fill="#18122b" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
                                 <circle cx="182" cy="66" r="16" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
-                                <!-- Bottom Left Card (Back) -->
                                 <rect x="0" y="152" width="104" height="132" rx="14" fill="#18122b" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
                                 <circle cx="52" cy="218" r="16" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
-                                <!-- Bottom Right Card (Flipped Matching Pair) -->
                                 <rect x="130" y="152" width="104" height="132" rx="14" fill="url(#cardFace)" stroke="#fda4af" stroke-width="2" filter="url(#cardGlow)"/>
                                 <path d="M182 196 L196 218 L182 240 L168 218 Z" fill="#ffffff"/>
                             </g>
@@ -746,10 +840,9 @@
                     </div>
                 </a>
 
-                <!-- 4. Neon Snake -->
-                <a href="snake.html" class="game-poster" data-index="3" data-glow="rgba(16, 185, 129, 0.25)">
+                <!-- 5. Neon Snake -->
+                <a href="snake.html" class="game-poster" data-index="4" data-glow="rgba(16, 185, 129, 0.25)">
                     <div class="poster-media">
-                        <!-- Custom Neon Snake Arcade Artwork -->
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Neon Snake Artwork">
                             <defs>
                                 <radialGradient id="snakeBg" cx="50%" cy="42%" r="70%">
@@ -770,7 +863,6 @@
                                 </filter>
                             </defs>
                             <rect width="400" height="600" fill="url(#snakeBg)"/>
-                            <!-- Subtle Arcade Grid -->
                             <g stroke="rgba(16, 185, 129, 0.08)" stroke-width="1">
                                 <line x1="80" y1="80" x2="80" y2="440"/>
                                 <line x1="140" y1="80" x2="140" y2="440"/>
@@ -783,7 +875,6 @@
                                 <line x1="50" y1="320" x2="350" y2="320"/>
                                 <line x1="50" y1="380" x2="350" y2="380"/>
                             </g>
-                            <!-- Glowing Snake Path -->
                             <path d="M 100 360 L 100 280 L 200 280 L 200 180 L 290 180" 
                                   fill="none" 
                                   stroke="url(#snakeTrail)" 
@@ -791,10 +882,8 @@
                                   stroke-linecap="round" 
                                   stroke-linejoin="round"
                                   filter="url(#snakeGlow)"/>
-                            <!-- Snake Eyes -->
                             <circle cx="294" cy="174" r="3" fill="#03110d"/>
                             <circle cx="294" cy="186" r="3" fill="#03110d"/>
-                            <!-- Glowing Energy Apple -->
                             <circle cx="320" cy="125" r="11" fill="#ff2a5f" filter="url(#snakeGlow)"/>
                         </svg>
                     </div>
@@ -813,10 +902,9 @@
                     </div>
                 </a>
 
-                <!-- 5. 50+ Games Platform (Replace href with your 50-games website URL) -->
-                <a href="50games.html" class="game-poster" data-index="4" data-glow="rgba(168, 85, 247, 0.32)">
+                <!-- 6. 50+ Games Platform -->
+                <a href="50games.html" class="game-poster" data-index="5" data-glow="rgba(168, 85, 247, 0.32)">
                     <div class="poster-media">
-                        <!-- Custom 50+ Games Hub Neon Arcade Artwork -->
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="50+ Games Hub Artwork">
                             <defs>
                                 <radialGradient id="hubBg" cx="50%" cy="38%" r="72%">
@@ -838,13 +926,10 @@
                                 </filter>
                             </defs>
                             <rect width="400" height="600" fill="url(#hubBg)"/>
-                            <!-- Concentric Portal Rings -->
                             <circle cx="200" cy="232" r="126" fill="none" stroke="rgba(168, 85, 247, 0.2)" stroke-width="2" stroke-dasharray="8 8"/>
                             <circle cx="200" cy="232" r="96" fill="rgba(168, 85, 247, 0.08)" stroke="url(#hubGrad)" stroke-width="3.5" filter="url(#hubGlow)"/>
-                            <!-- Bold 50+ Center Emblem -->
                             <text x="200" y="246" text-anchor="middle" fill="#ffffff" font-family="'Plus Jakarta Sans', sans-serif" font-size="68" font-weight="800" letter-spacing="-2" filter="url(#hubGlow)">50+</text>
                             <text x="200" y="282" text-anchor="middle" fill="#e9d5ff" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" letter-spacing="5">ARCADE HUB</text>
-                            <!-- Floating Action Symbols -->
                             <g stroke="#00eaff" stroke-width="3" stroke-linecap="round" opacity="0.7">
                                 <line x1="88" y1="138" x2="104" y2="154"/>
                                 <line x1="104" y1="138" x2="88" y2="154"/>
@@ -876,10 +961,11 @@
         <div class="bottom-dock">
             <div class="carousel-dots" id="carouselDots" role="tablist" aria-label="Select Game">
                 <button class="dot" data-index="0" aria-label="Super Tic Tac Toe"></button>
-                <button class="dot active" data-index="1" aria-label="Sai's Chess"></button>
-                <button class="dot" data-index="2" aria-label="Memory Master"></button>
-                <button class="dot" data-index="3" aria-label="Neon Snake"></button>
-                <button class="dot" data-index="4" aria-label="50+ Games Hub"></button>
+                <button class="dot" data-index="1" aria-label="Sai's Chess"></button>
+                <button class="dot active" data-index="2" aria-label="CricketVerse"></button>
+                <button class="dot" data-index="3" aria-label="Memory Master"></button>
+                <button class="dot" data-index="4" aria-label="Neon Snake"></button>
+                <button class="dot" data-index="5" aria-label="50+ Games Hub"></button>
             </div>
 
             <footer>&copy; 2026 Omm Sairam Mahanta | AstraGoo Network. All Rights Reserved.</footer>
@@ -943,7 +1029,7 @@
         const ambientGlow = document.getElementById('ambientGlow');
         const prevBtn = document.getElementById('prevGameBtn');
         const nextBtn = document.getElementById('nextGameBtn');
-        let activeIndex = 1;
+        let activeIndex = 2; // Default centered on CricketVerse
         let scrollTicking = false;
         let hasDragged = false;
 
@@ -1174,8 +1260,8 @@
             }
         });
 
-        // Center default featured game (Sai's Chess) on load & resize
-        window.addEventListener('load', () => centerCard(1, false));
+        // Center CricketVerse on load & keep active card centered on resize
+        window.addEventListener('load', () => centerCard(2, false));
         window.addEventListener('resize', () => centerCard(activeIndex, false));
     </script>
 </body>
