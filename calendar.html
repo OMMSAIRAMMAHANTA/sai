@@ -16,8 +16,7 @@
         }
 
         html {
-            background: transparent !important;
-            color-scheme: dark;
+            background: transparent;
         }
 
         body {
@@ -28,10 +27,10 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            /* Transparent dark frosted glass overlay */
-            background: rgba(2, 6, 12, 0.35) !important;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+            /* Transparent backdrop overlay so it floats smoothly over index.html */
+            background: rgba(3, 6, 10, 0.42);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             font-family: 'Plus Jakarta Sans', 'Noto Sans Oriya', -apple-system, BlinkMacSystemFont, sans-serif;
             color: #ffffff;
             overflow-x: hidden;
