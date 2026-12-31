@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CricketVerse — Live 3D Match</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Bebas+Neue&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      overscroll-behavior: none;
+      overscroll-behavior-y: none;
+    }
+
+    :root {
+      color-scheme: light;
+      --bg-page: #f3efe4;
+      --bg-surface: #fcfaf3;
+      --bg-elevated: #f5f1e6;
+      --bg-header: rgba(243, 239, 228, 0.96);
+      --border-subtle: #ded7c6;
+      --border-strong: #c8bfa9;
+      --text-primary: #181614;
+      --text-secondary: #5e584c;
+      --shadow-card: 0 2px 10px rgba(24, 22, 20, 0.05);
+    }
+
+    body.theme-almanac {
+      color-scheme: light;
+      --bg-page: #f3efe4;
+      --bg-surface: #fcfaf3;
+      --bg-elevated: #f5f1e6;
+      --bg-header: rgba(243, 239, 228, 0.96);
+      --border-subtle: #ded7c6;
+      --border-strong: #c8bfa9;
+      --text-primary: #181614;
+      --text-secondary: #5e584c;
+      --shadow-card: 0 2px 12px rgba(24, 22, 20, 0.05);
+    }
+
+    body.theme-studio {
+      color-scheme: dark;
+      --bg-page: #0b0f17;
+      --bg-surface: #111827;
+      --bg-elevated: #161f30;
+      --bg-header: rgba(11, 15, 23, 0.95);
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    body.theme-premier {
+      color-scheme: dark;
+      --bg-page: #070d19;
+      --bg-surface: #0d1629;
+      --bg-elevated: #13203b;
+      --bg-header: rgba(7, 13, 25, 0.95);
+      --border-subtle: #1b2c4e;
+      --border-strong: #2c4370;
+      --text-primary: #f8fafc;
+      --text-secondary: #93a7c6;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    body.theme-pavilion {
+      color-scheme: dark;
+      --bg-page: #07130f;
+      --bg-surface: #0d1f19;
+      --bg-elevated: #132b23;
+      --bg-header: rgba(7, 19, 15, 0.95);
+      --border-subtle: #1a382d;
+      --border-strong: #285243;
+      --text-primary: #f8fafc;
+      --text-secondary: #94b3a7;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-display {
+      font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .font-score {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+    table, .font-mono, #hud-crr, #hud-overs, #hud-chase-text {
+      font-variant-numeric: tabular-nums;
+    }
+
+    header.app-header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+    }
+
+    body.theme-almanac .text-white { color: #181614 !important; }
+    body.theme-almanac .text-slate-200 { color: #292524 !important; }
+    body.theme-almanac .text-slate-300 { color: #44403c !important; }
+    body.theme-almanac .text-slate-400 { color: #6b6456 !important; }
+    body.theme-almanac .text-slate-500 { color: #78716c !important; }
+    body.theme-almanac .bg-slate-900,
+    body.theme-almanac .bg-slate-950 { background-color: #f5f1e6 !important; }
+    body.theme-almanac .bg-slate-800 { background-color: #eae4d4 !important; color: #181614 !important; }
+    body.theme-almanac .border-slate-800,
+    body.theme-almanac .border-slate-700 { border-color: #d6cebc !important; }
+    body.theme-almanac .text-emerald-400 { color: #155e3b !important; }
+    body.theme-almanac .text-amber-400,
+    body.theme-almanac .text-amber-300 { color: #b45309 !important; }
+    body.theme-almanac .text-sky-400 { color: #0f4c81 !important; }
+    body.theme-almanac .bg-emerald-600 { background-color: #b83b24 !important; }
+    body.theme-almanac #hud-bat-badge,
+    body.theme-almanac #stadium-wrapper button,
+    body.theme-almanac #event-banner-inner,
+    body.theme-almanac .keep-white,
+    body.theme-almanac #skill-overlay,
+    body.theme-almanac #skill-overlay *,
+    body.theme-almanac #catch-popup,
+    body.theme-almanac #catch-popup * { color: #ffffff !important; }
+    body.theme-almanac #stadium-wrapper button { background-color: rgba(14, 32, 56, 0.88) !important; }
+    body.theme-almanac .bg-rose-950\/40 { background-color: #fbeae7 !important; color: #8c2615 !important; }
+    body.theme-almanac .bg-emerald-950\/40 { background-color: #e6f2ec !important; color: #145334 !important; }
+    body.theme-almanac .bg-amber-950\/30 { background-color: #f8f0dc !important; color: #854d0e !important; }
+
+    .btn {
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .btn:active { transform: scale(0.98); }
+
+    #stadium-wrapper {
+      position: relative;
+      width: 100%;
+      height: clamp(410px, 66vh, 520px);
+      border-radius: 1rem;
+      overflow: hidden;
+      background: #070d1e;
+    }
+    @media (min-width: 768px) {
+      #stadium-wrapper { height: 500px; border-radius: 1.15rem; }
+    }
+    /* Frosted-glass overlay pills matching the broadcast mockup */
+    .hud-glass {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    }
+    body.theme-studio .hud-glass,
+    body.theme-premier .hud-glass,
+    body.theme-pavilion .hud-glass {
+      background: rgba(15, 23, 42, 0.76);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #f8fafc;
+    }
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.92);
+      color: #1e293b;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .hud-pill:hover { background: #ffffff; }
+    .hud-pill-active-bowl {
+      background: #0f172a !important;
+      color: #38bdf8 !important;
+      border-color: #38bdf8 !important;
+    }
+    .hud-pill-active-bat {
+      background: #0f172a !important;
+      color: #34d399 !important;
+      border-color: #34d399 !important;
+    }
+    .hud-pill-active-tactic {
+      background: #0f172a !important;
+      color: #facc15 !important;
+      border-color: #facc15 !important;
+    }
+    @media (max-width: 1023px) {
+      header.app-header { display: none; }
+      main { padding: 0.45rem 0.5rem 1.25rem; }
+    }
+    #stadium-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    #stadium-canvas:active { cursor: grabbing; }
+
+    @keyframes eventPop {
+      0% { transform: scale(0.6); opacity: 0; }
+      25% { transform: scale(1.08); opacity: 1; }
+      85% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .event-pop { animation: eventPop 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); }
+      50% { transform: scale(1.06); box-shadow: 0 0 28px 6px rgba(250, 204, 21, 0.55); }
+    }
+    .catch-pulse { animation: pulseUrgent 0.45s ease-in-out infinite; }
+
+    /* Reactive Action Button Animations (Fire / Spin / Aggressive) */
+    @keyframes fireGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.55), 0 0 24px rgba(249, 115, 22, 0.35); transform: scale(1); }
+      50% { box-shadow: 0 0 22px rgba(239, 68, 68, 0.85), 0 0 36px rgba(251, 146, 60, 0.6); transform: scale(1.02); }
+    }
+    @keyframes spinGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(6, 182, 212, 0.5), 0 0 22px rgba(139, 92, 246, 0.35); }
+      50% { box-shadow: 0 0 20px rgba(34, 211, 238, 0.8), 0 0 32px rgba(167, 139, 250, 0.6); }
+    }
+    @keyframes aggGlow {
+      0%, 100% { box-shadow: 0 0 10px rgba(245, 158, 11, 0.45); }
+      50% { box-shadow: 0 0 22px rgba(245, 158, 11, 0.85); }
+    }
+    .btn-fire {
+      background: linear-gradient(135deg, #dc2626 0%, #ea580c 55%, #f59e0b 100%) !important;
+      border-color: #fdba74 !important;
+      color: #ffffff !important;
+      animation: fireGlow 0.9s ease-in-out infinite;
+    }
+    .btn-spin {
+      background: linear-gradient(135deg, #0891b2 0%, #2563eb 55%, #7c3aed 100%) !important;
+      border-color: #67e8f9 !important;
+      color: #ffffff !important;
+      animation: spinGlow 1.4s ease-in-out infinite;
+    }
+    .btn-aggressive {
+      background: linear-gradient(135deg, #d97706 0%, #ea580c 100%) !important;
+      border-color: #fcd34d !important;
+      color: #ffffff !important;
+      animation: aggGlow 1.1s ease-in-out infinite;
+    }
+    .btn-calm {
+      background: linear-gradient(135deg, #059669 0%, #0f766e 100%) !important;
+      border-color: #6ee7b7 !important;
+      color: #ffffff !important;
+    }
+
+    #pitch-aim-pad {
+      touch-action: none;
+      background:
+        repeating-linear-gradient(180deg, rgba(255,255,255,0.08) 0px, rgba(255,255,255,0.08) 1px, transparent 1px, transparent 25%),
+        linear-gradient(180deg, #b89b6a 0%, #d6bc8c 50%, #c8ad7c 100%);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+  </style>
+</head>
+<body class="theme-almanac">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="app-header sticky top-0 z-40 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <a href="cricketverse.html" class="text-left group cursor-pointer">
+        <div class="font-display text-2xl sm:text-3xl leading-none tracking-wider">
+          <span class="text-white">CRICKET</span><span class="text-[#b83b24]">VERSE</span>
+        </div>
+        <div class="text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400">Live 3D Match Engine</div>
+      </a>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <nav class="flex items-center gap-1">
+          <a href="cricketverse.html" class="btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-white uppercase tracking-wider text-[11px]">Auction</a>
+          <a href="squads.html" class="btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-white uppercase tracking-wider text-[11px]">Squads</a>
+          <a href="setup.html" class="btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-white uppercase tracking-wider text-[11px]">Setup</a>
+          <a href="match.html" class="btn px-3 py-1.5 rounded-lg bg-emerald-600 text-white keep-white font-bold uppercase tracking-wider text-[11px]">Match</a>
+          <a href="summary.html" class="btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-white uppercase tracking-wider text-[11px]">Summary</a>
+        </nav>
+        <select id="theme-switcher" onchange="ThemeMgr.set(this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-slate-200 uppercase tracking-wider cursor-pointer">
+          <option value="theme-almanac">Almanac Cream</option>
+          <option value="theme-studio">Studio Dark</option>
+          <option value="theme-premier">Premier Night</option>
+          <option value="theme-pavilion">Pavilion Green</option>
+        </select>
+        <button onclick="AudioFX.toggle()" class="btn p-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300" title="Toggle Sound">
+          <span id="audio-icon" class="block w-4 h-4">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-2 sm:px-4 py-2 sm:py-4 space-y-2.5 sm:space-y-3.5">
+    <!-- BROADCAST SCOREBOARD STRIP -->
+    <div class="card rounded-xl px-2.5 py-2 sm:p-3.5 flex flex-wrap items-center justify-between gap-1.5 sm:gap-3">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div id="hud-bat-badge" class="px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg font-display font-extrabold text-sm sm:text-lg text-white keep-white bg-emerald-600 shadow-sm shrink-0">RCB</div>
+        <div class="min-w-0">
+          <div class="flex items-baseline gap-1.5 sm:gap-2">
+            <span id="hud-score" class="font-score text-xl sm:text-4xl font-extrabold text-white leading-none">0/0</span>
+            <span id="hud-overs" class="font-score text-xs sm:text-base font-bold text-slate-400">(0.0 / 20)</span>
+          </div>
+          <p id="hud-venue-label" class="hidden sm:block text-[11px] text-slate-400 font-medium"></p>
+          <p id="hud-mini-crease" class="sm:hidden text-[10px] text-emerald-400 font-semibold truncate max-w-[175px]"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1 sm:gap-2 text-[10px] sm:text-xs shrink-0">
+        <div class="bg-slate-900 border border-slate-800 rounded-lg px-1.5 sm:px-3 py-1 sm:py-1.5">
+          <span class="text-slate-400 font-semibold">CRR</span>
+          <span id="hud-crr" class="font-mono font-bold text-emerald-400 ml-0.5 sm:ml-1">0.00</span>
+        </div>
+        <div id="hud-chase-box" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-lg px-1.5 sm:px-3 py-1 sm:py-1.5">
+          <span id="hud-chase-text" class="font-bold text-amber-400"></span>
+        </div>
+        <span id="hud-phase-badge" class="hidden sm:inline-block px-2.5 py-1 rounded-md bg-sky-500/15 border border-sky-500/25 text-sky-400 font-bold text-[11px] tracking-wide">POWERPLAY</span>
+        <button onclick="MatchStore.save(true)" class="btn px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-400 font-bold" title="Save Match">💾</button>
+        <button onclick="UI.toggleScorecardModal()" class="btn px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold">Card</button>
+        <a href="setup.html" class="btn px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-slate-900 hover:bg-rose-900/50 border border-slate-700 text-slate-300 font-semibold">Exit</a>
+      </div>
+    </div>
+
+    <!-- MAIN MATCH GRID -->
+    <div class="space-y-2.5 sm:space-y-3.5">
+      <!-- 1. FULL-WIDTH 3D STADIUM VIEWPORT WITH FLOATING BROADCAST CONTROLS -->
+      <div id="stadium-wrapper" class="border border-slate-700/80 shadow-xl">
+        <canvas id="stadium-canvas"></canvas>
+
+        <!-- TOP-LEFT CAMERA BAR -->
+        <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1 z-10">
+          <button onclick="Stadium3D.setCamera('broadcast')" class="btn px-2.5 py-1 rounded-md bg-slate-950/80 hover:bg-slate-900 border border-slate-700 text-[9px] sm:text-[10px] font-bold text-white uppercase tracking-wider">Broadcast</button>
+          <button onclick="Stadium3D.setCamera('action')" class="btn px-2.5 py-1 rounded-md bg-slate-950/80 hover:bg-slate-900 border border-slate-700 text-[9px] sm:text-[10px] font-bold text-amber-300 uppercase tracking-wider">Action</button>
+          <button onclick="Stadium3D.setCamera('bowler')" class="btn px-2.5 py-1 rounded-md bg-slate-950/80 hover:bg-slate-900 border border-slate-700 text-[9px] sm:text-[10px] font-bold text-white uppercase tracking-wider">Bowler</button>
+          <button onclick="Stadium3D.setCamera('batter')" class="btn px-2.5 py-1 rounded-md bg-slate-950/80 hover:bg-slate-900 border border-slate-700 text-[9px] sm:text-[10px] font-bold text-white uppercase tracking-wider">Batter</button>
+          <button onclick="Stadium3D.setCamera('overhead')" class="hidden sm:inline-block btn px-2.5 py-1 rounded-md bg-slate-950/80 hover:bg-slate-900 border border-slate-700 text-[10px] font-bold text-white uppercase tracking-wider">Overhead</button>
+        </div>
+
+        <!-- TOP-RIGHT BALL SPEED & ROLE -->
+        <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5 z-10">
+          <span id="control-role-badge" class="hidden sm:inline-block px-2 py-1 rounded-md bg-slate-950/80 border border-emerald-500/40 text-[9px] sm:text-[10px] font-bold text-emerald-300 uppercase tracking-wider">BATTING</span>
+          <div id="hud-ball-speed" class="px-2 py-1 rounded-md bg-slate-950/80 border border-slate-700 font-mono text-[9px] sm:text-[10px] font-bold text-emerald-400">Drag to orbit 3D</div>
+        </div>
+
+        <!-- HYPE BAR (TOP-LEFT BELOW CAMERAS) -->
+        <div id="hud-hype-bar" class="absolute top-11 left-2.5 px-2 py-0.5 rounded-md bg-slate-950/70 border border-slate-700/70 text-[9px] font-bold text-amber-300 z-10 flex items-center gap-1.5">
+          <span class="uppercase tracking-wider text-slate-300">Hype</span>
+          <div class="w-12 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="hud-hype-fill" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-300" style="width: 35%"></div>
+          </div>
+          <span id="hud-shot-dist" class="font-mono text-emerald-300"></span>
+        </div>
+
+        <!-- FLOATING BOTTOM HUD OVERLAY (EXACTLY LIKE MOCKUP) -->
+        <div class="absolute inset-x-2 bottom-2 z-20 flex flex-col gap-1.5 pointer-events-none">
+          <!-- ROW 1: AIM PITCH PAD (LEFT) + REACTIVE ACTION BUTTON & SIM BUTTONS (RIGHT) -->
+          <div class="flex items-end justify-between gap-2">
+            <!-- AIM PITCH PAD (VISIBLE WHEN BOWLING) -->
+            <div id="controls-bowling-pad" class="hidden hud-glass rounded-xl p-1.5 w-[124px] sm:w-[152px] pointer-events-auto">
+              <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200 text-center mb-1 flex items-center justify-between px-0.5">
+                <span>Aim Pitch</span>
+                <span id="pitch-aim-label" class="font-mono text-sky-700 dark:text-sky-400 text-[8px]">Good</span>
+              </div>
+              <div id="pitch-aim-pad" class="relative h-[86px] sm:h-[100px] w-full rounded-lg border border-slate-700/50 overflow-hidden cursor-crosshair select-none">
+                <div class="absolute inset-x-0 top-1 flex justify-center pointer-events-none"><span class="text-[8px] font-bold uppercase bg-slate-950/75 text-amber-300 px-1.5 py-0.5 rounded">Yorker</span></div>
+                <div class="absolute inset-x-0 bottom-1 flex justify-center pointer-events-none"><span class="text-[8px] font-bold uppercase bg-slate-950/65 text-slate-100 px-1.5 py-0.5 rounded">Bouncer</span></div>
+                <div class="absolute left-1/2 top-0 bottom-0 w-px bg-white/35 pointer-events-none"></div>
+                <div id="pitch-aim-dot" class="absolute w-4 h-4 -ml-2 -mt-2 rounded-full border-2 border-white bg-sky-500 shadow-[0_0_10px_#38bdf8] pointer-events-none" style="left: 50%; top: 52%;"></div>
+              </div>
+            </div>
+
+            <!-- SPACER WHEN BATTING SO BUTTONS STAY RIGHT -->
+            <div id="controls-batting-spacer" class="flex-1"></div>
+
+            <!-- REACTIVE BOWL / BAT ICON BUTTON (CLEAN, SOLO, RIGHT-ALIGNED) -->
+            <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+              <button id="btn-bowl-ball" onclick="MatchCtrl.playBall()" class="btn w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 text-white keep-white flex items-center justify-center shadow-xl" title="Play Ball" aria-label="Play Ball">
+                <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M18.6 3.2l2.2 2.2c.5.5.5 1.3 0 1.8l-3.4 3.4-4-4 3.4-3.4c.5-.5 1.3-.5 1.8 0z" opacity=".85"/><path d="M12.6 7.4l4 4-8.2 8.2c-.8.8-2 .8-2.8 0l-1.2-1.2c-.8-.8-.8-2 0-2.8l8.2-8.2z"/><path d="M14.2 9l-5.8 5.8" stroke="#0f172a" stroke-width="1.2" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- ROW 2: FLOATING PILL STRIPS FOR BOWLING (LENGTH / VARIATION / TACTICS) -->
+          <div id="controls-bowling" class="hidden flex flex-col items-start gap-1 pointer-events-auto max-w-full">
+            <div class="hud-glass rounded-lg px-2 py-1 inline-flex items-center gap-1 w-fit max-w-full overflow-x-auto">
+              <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-800 shrink-0 mr-0.5">Len:</span>
+              <div id="length-btn-grid" class="flex items-center gap-1"></div>
+            </div>
+            <div class="hud-glass rounded-lg px-2 py-1 inline-flex items-center gap-1 w-fit max-w-full overflow-x-auto">
+              <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-800 shrink-0 mr-0.5">Var:</span>
+              <div id="variation-btn-grid" class="flex items-center gap-1"></div>
+            </div>
+            <div class="hud-glass rounded-lg px-2 py-1 inline-flex items-center gap-1 w-fit max-w-full overflow-x-auto">
+              <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-800 shrink-0 mr-0.5">Tac:</span>
+              <div id="field-btn-grid" class="flex items-center gap-1"></div>
+            </div>
+          </div>
+
+          <!-- ROW 2 (BATTING): FLOATING PILL STRIP FOR BATTING INTENT -->
+          <div id="controls-batting" class="hidden pointer-events-auto max-w-full">
+            <div class="hud-glass rounded-lg px-2 py-1 inline-flex items-center gap-1 w-fit max-w-full overflow-x-auto">
+              <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-800 shrink-0 mr-0.5">Shot:</span>
+              <div id="intent-btn-grid" class="flex items-center gap-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TOUCH / SWIPE TIMING OVERLAY (COMPACT VERTICAL COLUMN — UPPER RIGHT, NEVER OVERLAPS BOTTOM BAR) -->
+        <div id="skill-overlay" class="hidden absolute right-3 top-14 z-30 bg-slate-950/88 backdrop-blur-md border border-emerald-400/60 rounded-2xl p-2 shadow-2xl select-none flex flex-col items-center gap-1.5 w-14">
+          <span id="skill-title" class="text-[9px] font-bold text-emerald-300 uppercase tracking-wider text-center">HIT</span>
+          <div class="relative w-5 h-32 sm:h-36 rounded-full overflow-hidden bg-rose-900/90 border border-slate-600">
+            <div id="skill-zone-yellow" class="absolute inset-x-0 bg-amber-500/85" style="top: 25%; height: 50%;"></div>
+            <div id="skill-zone-green" class="absolute inset-x-0 bg-emerald-500 shadow-[0_0_12px_#10b981]" style="top: 40%; height: 20%;"></div>
+            <div id="skill-cursor" class="absolute inset-x-0 h-2 -mt-1 bg-white shadow-[0_0_10px_#ffffff] rounded-full" style="top: 50%;"></div>
+          </div>
+          <button id="skill-action-btn" onclick="SkillPlay.lockTiming()" class="btn w-10 h-10 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shadow-lg" title="Lock Timing" aria-label="Lock Timing"></button>
+        </div>
+
+        <!-- 1-SECOND REFLEX CATCH POPUP -->
+        <div id="catch-popup" class="hidden absolute inset-0 z-30 bg-slate-950/55 backdrop-blur-[2px] flex flex-col items-center justify-center p-4">
+          <button onclick="MatchCtrl.handleCatch(true)" class="catch-pulse btn px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 border-2 border-white text-slate-950 font-display text-2xl sm:text-3xl tracking-wider shadow-2xl">
+            ⚡ TAP TO CATCH!
+          </button>
+          <div class="w-44 h-2 bg-slate-800 rounded-full overflow-hidden mt-2.5 border border-slate-600">
+            <div id="catch-timer-bar" class="h-full bg-amber-400 transition-none" style="width: 100%"></div>
+          </div>
+          <p id="catch-msg" class="text-[11px] font-bold text-white mt-1.5 drop-shadow">Ball in the air! Tap before it drops!</p>
+        </div>
+
+        <!-- BIG EVENT OVERLAY -->
+        <div id="event-banner" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-20">
+          <div id="event-banner-inner" class="event-pop px-7 py-3 rounded-xl font-display text-3xl sm:text-5xl font-extrabold tracking-wider text-white keep-white shadow-2xl border-2"></div>
+        </div>
+
+        <!-- DRS PROMPT BAR -->
+        <div id="drs-bar" class="hidden absolute top-14 left-2.5 right-2.5 z-20 bg-slate-950/95 border border-amber-400/60 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-[11px] sm:text-xs text-white keep-white font-semibold"><span id="drs-msg">Umpire raises the finger! Take DRS review?</span></div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="MatchCtrl.handleDRS(true)" class="btn px-3 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] uppercase tracking-wider">Review (DRS)</button>
+            <button onclick="MatchCtrl.handleDRS(false)" class="btn px-3 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-white keep-white font-bold text-[11px] uppercase tracking-wider">Accept</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPACT MODE TOGGLES + COLORFUL SIM BUTTONS BAR BELOW STADIUM -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] sm:text-xs">
+        <div class="flex items-center gap-3">
+          <label class="flex items-center gap-1.5 text-emerald-400 font-bold cursor-pointer select-none">
+            <input id="cfg-touch-skill" type="checkbox" checked onchange="MatchCtrl.updatePlayBtnLabel()" class="rounded accent-emerald-600" />
+            <span>Touch Skill Mode</span>
+          </label>
+          <label class="flex items-center gap-1.5 text-emerald-400 font-bold cursor-pointer select-none">
+            <input id="cfg-auto-tactics" type="checkbox" checked class="rounded accent-emerald-600" />
+            <span>Auto-Sim Tactics</span>
+          </label>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="MatchCtrl.simOver()" class="btn px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 border border-sky-400/50 text-white keep-white font-bold text-[11px] uppercase tracking-wider shadow-md whitespace-nowrap">⏩ Sim Ov</button>
+          <button onclick="MatchCtrl.simInnings()" class="btn px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 border border-amber-300/60 text-white keep-white font-bold text-[11px] uppercase tracking-wider shadow-md whitespace-nowrap">⏭ Sim Inn</button>
+        </div>
+      </div>
+
+      <!-- COMPACT MODE TOGGLES BAR BELOW STADIUM -->
+      <div class="flex items-center justify-between px-1 text-[11px] sm:text-xs">
+        <label class="flex items-center gap-1.5 text-emerald-400 font-bold cursor-pointer select-none">
+          <input id="cfg-touch-skill" type="checkbox" checked onchange="MatchCtrl.updatePlayBtnLabel()" class="rounded accent-emerald-600" />
+          <span>Touch Skill Mode</span>
+        </label>
+        <label class="flex items-center gap-1.5 text-emerald-400 font-bold cursor-pointer select-none">
+          <input id="cfg-auto-tactics" type="checkbox" checked class="rounded accent-emerald-600" />
+          <span>Auto-Sim Tactics</span>
+        </label>
+      </div>
+
+      <!-- CREASE TRACKER, COMMENTARY & WORM GRAPH -->
+      <div class="card rounded-xl p-3 sm:p-3.5 grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-3 text-xs">
+        <div class="bg-slate-900 rounded-lg p-2.5 border border-slate-800">
+          <div class="text-[10px] uppercase text-slate-400 font-bold tracking-wider mb-1">Batters at Crease</div>
+          <div id="hud-striker" class="font-bold text-emerald-400"></div>
+          <div id="hud-nonstriker" class="text-slate-300 mt-0.5"></div>
+        </div>
+        <div class="bg-slate-900 rounded-lg p-2.5 border border-slate-800">
+          <div class="text-[10px] uppercase text-slate-400 font-bold tracking-wider mb-1">Current Bowler</div>
+          <div id="hud-bowler" class="font-bold text-sky-400"></div>
+          <div id="hud-partnership" class="text-slate-400 mt-0.5"></div>
+        </div>
+        <div class="bg-slate-900 rounded-lg p-2.5 border border-slate-800">
+          <div class="text-[10px] uppercase text-slate-400 font-bold tracking-wider mb-1.5">This Over</div>
+          <div id="this-over-pills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+        <div class="card rounded-xl p-3.5 flex flex-col h-56 sm:h-60">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Ball-by-Ball Commentary</div>
+          <div id="commentary-feed" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs"></div>
+        </div>
+        <div class="card rounded-xl p-3.5 flex flex-col h-56 sm:h-60">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Run Progression (Worm)</div>
+          <div class="flex-1 relative min-h-0"><canvas id="worm-chart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- BOWLER SELECTION MODAL -->
+  <div id="modal-bowler" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="card rounded-2xl max-w-md w-full p-5 space-y-4 border border-slate-700">
+      <div class="border-b border-slate-800 pb-2">
+        <h3 class="font-display text-lg font-bold text-white">Select Next Bowler</h3>
+        <p id="bowler-modal-sub" class="text-xs text-slate-400 mt-0.5"></p>
+      </div>
+      <div id="bowler-select-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- LIVE SCORECARD MODAL -->
+  <div id="modal-scorecard" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="card rounded-2xl max-w-5xl w-full max-h-[88vh] flex flex-col p-5 border border-slate-700">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <h3 class="font-display text-xl font-bold text-white">Full Match Scorecard</h3>
+        <button onclick="UI.toggleScorecardModal()" class="btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">Close ✕</button>
+      </div>
+      <div id="live-scorecard-content" class="grid grid-cols-1 lg:grid-cols-2 gap-4 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs pointer-events-none"></div>
+
+  <script>
+    /* =========================================================================
+       1. SEEDED PRNG, AUDIO & CONSTANTS
+       ========================================================================= */
+    class SeededRNG {
+      constructor(seedStr) {
+        this.seedStr = seedStr || ('CV-' + Math.random().toString(36).slice(2, 8).toUpperCase());
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < this.seedStr.length; i++) {
+          h ^= this.seedStr.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        this.state = h >>> 0 || 123456789;
+      }
+      next() {
+        let t = (this.state += 0x6D2B79F5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      }
+      range(min, max) { return min + this.next() * (max - min); }
+      pick(arr) { return arr[Math.floor(this.next() * arr.length)]; }
+    }
+
+    const AudioFX = {
+      enabled: true, ready: false, synth: null, noise: null,
+      init() {
+        if (this.ready || typeof Tone === 'undefined') return;
+        try {
+          if (Tone.context && Tone.context.state !== 'running') Tone.start();
+          this.synth = new Tone.Synth({ oscillator: { type: 'triangle' }, envelope: { attack: 0.005, decay: 0.14, sustain: 0.02, release: 0.2 } }).toDestination();
+          this.noise = new Tone.NoiseSynth({ noise: { type: 'pink' }, envelope: { attack: 0.05, decay: 0.4, sustain: 0 } }).toDestination();
+          this.noise.volume.value = -14;
+          this.ready = true;
+        } catch (e) { this.ready = false; }
+      },
+      toggle() {
+        this.enabled = !this.enabled;
+        const icon = document.getElementById('audio-icon');
+        if (icon) icon.textContent = this.enabled ? '🔊' : '🔇';
+      },
+      playBatCrack(power = 1) { if (!this.enabled) return; this.init(); if (!this.ready) return; try { this.synth.triggerAttackRelease(power > 1.2 ? 'G4' : 'D4', '32n'); } catch (e) {} },
+      playWicket() { if (!this.enabled) return; this.init(); if (!this.ready) return; try { this.synth.triggerAttackRelease('A2', '8n'); } catch (e) {} },
+      playCrowdCheer() { if (!this.enabled) return; this.init(); if (!this.ready) return; try { this.noise.triggerAttackRelease('4n'); } catch (e) {} },
+      playChime() { if (!this.enabled) return; this.init(); if (!this.ready) return; try { this.synth.triggerAttackRelease('C5', '16n'); } catch (e) {} }
+    };
+
+    const STADIUMS = [
+      { id: 'wankhede', name: 'Wankhede Stadium, Mumbai', pitch: 'True Bounce & Batting', boundary: 'Short (64m)', batMod: 1.07, paceMod: 1.03, spinMod: 0.94 },
+      { id: 'chinnaswamy', name: 'M. Chinnaswamy, Bengaluru', pitch: 'Flat Belter', boundary: 'Very Short (60m)', batMod: 1.11, paceMod: 0.96, spinMod: 0.92 },
+      { id: 'chepauk', name: 'MA Chidambaram, Chennai', pitch: 'Dusty Spin Track', boundary: 'Medium (69m)', batMod: 0.95, paceMod: 0.96, spinMod: 1.12 },
+      { id: 'eden', name: 'Eden Gardens, Kolkata', pitch: 'Balanced Sporting', boundary: 'Medium (68m)', batMod: 1.03, paceMod: 1.04, spinMod: 1.01 },
+      { id: 'ahmedabad', name: 'Narendra Modi Stadium, Ahmedabad', pitch: 'Balanced Championship', boundary: 'Large (74m)', batMod: 1.01, paceMod: 1.03, spinMod: 1.02 },
+      { id: 'mcg', name: 'Melbourne Cricket Ground', pitch: 'Bouncy & Pace', boundary: 'Huge (78m)', batMod: 0.98, paceMod: 1.09, spinMod: 0.95 },
+      { id: 'lords', name: "Lord's Cricket Ground, London", pitch: 'Green Seam & Swing', boundary: 'Medium (70m)', batMod: 0.96, paceMod: 1.11, spinMod: 0.96 }
+    ];
+
+    const BATTING_INTENTS = [
+      { id: 'defensive', label: 'Defensive', sub: 'Protect wicket', runMod: 0.65, bndMod: 0.40, wktMod: 0.50 },
+      { id: 'rotate', label: 'Strike Rotate', sub: 'Low-risk 1s & 2s', runMod: 0.95, bndMod: 0.65, wktMod: 0.72 },
+      { id: 'balanced', label: 'Balanced', sub: 'Natural tempo', runMod: 1.00, bndMod: 1.00, wktMod: 1.00 },
+      { id: 'aggressive', label: 'Aggressive', sub: 'Find gaps & 4s', runMod: 1.18, bndMod: 1.38, wktMod: 1.32 },
+      { id: 'lofted', label: 'Lofted / Slog', sub: 'Clear the ropes', runMod: 1.28, bndMod: 1.72, wktMod: 1.78 },
+      { id: 'power', label: 'Power Hitting', sub: 'All-out 6s', runMod: 1.35, bndMod: 1.95, wktMod: 2.15 }
+    ];
+
+    const DELIVERY_TYPES = [
+      { id: 'good', label: 'Good Length', sub: 'Consistent line', runMod: 0.96, bndMod: 0.94, wktMod: 1.04 },
+      { id: 'yorker', label: 'Yorker', sub: 'Death-over weapon', runMod: 0.84, bndMod: 0.78, wktMod: 1.14 },
+      { id: 'bouncer', label: 'Bouncer', sub: 'Surprise / Pull risk', runMod: 1.05, bndMod: 1.15, wktMod: 1.22 },
+      { id: 'slower', label: 'Slower / Cutter', sub: 'Deceives sloggers', runMod: 0.90, bndMod: 0.86, wktMod: 1.16 },
+      { id: 'full', label: 'Full / Swing', sub: 'Attacking stumps', runMod: 1.02, bndMod: 1.08, wktMod: 1.18 },
+      { id: 'spin', label: 'Flight / Spin', sub: 'Turn & drift', runMod: 0.94, bndMod: 0.96, wktMod: 1.14 }
+    ];
+
+    const FIELD_PRESETS = [
+      { id: 'attacking', label: 'Attacking', runMod: 1.08, bndMod: 1.14, wktMod: 1.22 },
+      { id: 'balanced', label: 'Balanced', runMod: 1.00, bndMod: 1.00, wktMod: 1.00 },
+      { id: 'defensive', label: 'Boundary Save', runMod: 0.92, bndMod: 0.82, wktMod: 0.84 }
+    ];
+
+    /* =========================================================================
+       2. THEME MANAGER & INDEXEDDB AUTO-SAVE STORE
+       ========================================================================= */
+    const ThemeMgr = {
+      themes: ['theme-almanac', 'theme-studio', 'theme-premier', 'theme-pavilion'],
+      init() {
+        let saved = 'theme-almanac';
+        try {
+          const s = localStorage.getItem('cricketverse_theme');
+          if (s && this.themes.includes(s)) saved = s;
+        } catch (e) {}
+        this.set(saved);
+      },
+      set(theme) {
+        this.themes.forEach(t => document.body.classList.remove(t));
+        document.body.classList.add(theme);
+        const sel = document.getElementById('theme-switcher');
+        if (sel) sel.value = theme;
+        try { localStorage.setItem('cricketverse_theme', theme); } catch (e) {}
+      }
+    };
+
+    const MatchStore = {
+      DB_NAME: 'cricketverse_saves_db',
+      STORE_NAME: 'matches',
+      KEY: 'active_live_match',
+      LS_KEY: 'cricketverse_live_match_v1',
+      LAST_KEY: 'cricketverse_last_match_v1',
+
+      openDB() {
+        return new Promise((resolve) => {
+          if (!('indexedDB' in window)) return resolve(null);
+          try {
+            const req = indexedDB.open(this.DB_NAME, 1);
+            req.onupgradeneeded = (ev) => {
+              const db = ev.target.result;
+              if (!db.objectStoreNames.contains(this.STORE_NAME)) db.createObjectStore(this.STORE_NAME);
+            };
+            req.onsuccess = (ev) => resolve(ev.target.result);
+            req.onerror = () => resolve(null);
+          } catch (e) { resolve(null); }
+        });
+      },
+
+      buildSnapshot() {
+        const eng = window.matchEngine;
+        if (!eng) return null;
+        const commItems = Array.from(document.getElementById('commentary-feed').children)
+          .slice(0, 60)
+          .map(el => ({ text: el.textContent, cls: el.className }));
+        return {
+          savedAt: Date.now(),
+          tossSummary: window.tossSummary || '',
+          ui: {
+            selectedIntent: MatchCtrl.selectedIntent,
+            selectedDelivery: MatchCtrl.selectedDelivery,
+            selectedField: MatchCtrl.selectedField,
+            crowdHype: MatchCtrl.crowdHype,
+            commentary: commItems
+          },
+          engine: {
+            seedStr: eng.rng.seedStr,
+            rngState: eng.rng.state,
+            userTeam: eng.userTeam,
+            aiTeam: eng.aiTeam,
+            matchMode: eng.matchMode,
+            stadium: eng.stadium,
+            maxOvers: eng.maxOvers,
+            maxOversPerBowler: eng.maxOversPerBowler,
+            powerplayOvers: eng.powerplayOvers,
+            aiDifficulty: eng.aiDifficulty,
+            timeOfDay: eng.timeOfDay,
+            inningsNum: eng.inningsNum,
+            inningsData: eng.inningsData,
+            matchOver: eng.matchOver,
+            isSuperOver: eng.isSuperOver,
+            result: eng.result,
+            curr: eng.curr
+          }
+        };
+      },
+
+      async save(showToast = false) {
+        const snap = this.buildSnapshot();
+        if (!snap) return;
+        try { localStorage.setItem(this.LS_KEY, JSON.stringify(snap)); } catch (e) {}
+        if (snap.engine.matchOver) {
+          try { localStorage.setItem(this.LAST_KEY, JSON.stringify(snap)); } catch (e) {}
+        }
+        const db = await this.openDB();
+        if (db) {
+          try {
+            const tx = db.transaction(this.STORE_NAME, 'readwrite');
+            tx.objectStore(this.STORE_NAME).put(snap, this.KEY);
+          } catch (e) {}
+        }
+        if (showToast) UI.toast('Match progress saved!', 'success');
+      },
+
+      async load() {
+        const db = await this.openDB();
+        if (db) {
+          const fromIDB = await new Promise((resolve) => {
+            try {
+              const tx = db.transaction(this.STORE_NAME, 'readonly');
+              const req = tx.objectStore(this.STORE_NAME).get(this.KEY);
+              req.onsuccess = () => resolve(req.result || null);
+              req.onerror = () => resolve(null);
+            } catch (e) { resolve(null); }
+          });
+          if (fromIDB && fromIDB.engine) return fromIDB;
+        }
+        try {
+          const raw = localStorage.getItem(this.LS_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return null;
+      }
+    };
+
+    /* =========================================================================
+       3. 3D STADIUM ENGINE (Three.js — Full Broadcast Stadium)
+       ========================================================================= */
+    const Stadium3D = {
+      scene: null, camera: null, renderer: null, ball: null,
+      animFrame: null, ballAnim: null, _bound: false,
+      cameraMode: 'broadcast', timeOfDay: 'night', clock: 0,
+      crowdMeshes: [], crowdExcited: 0, particles: [],
+      trailLine: null, trailPoints: [], jumbotronCtx: null, jumbotronTex: null,
+      actors: { striker: null, nonStriker: null, bowler: null, keeper: null, umpire: null, fielders: [] },
+      bails: [], bailPhysics: null, aimRing: null,
+      flags: [], // Cloth-simulated waving stadium flags
+      volumetricBeams: [], // Additive floodlight light-scattering cones
+      orbit: { theta: 0.22, phi: 0.48, radius: 48, dragging: false, lx: 0, ly: 0 },
+
+      // Procedural PBR outfield diffuse + subtle roughness/bump map
+      createOutfieldTexture() {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#146c36'; ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 16; i++) {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(34, 197, 94, 0.24)' : 'rgba(6, 78, 59, 0.22)';
+          ctx.fillRect(0, i * 32, 512, 32);
+        }
+        // Subtle grass micro-grain
+        for (let i = 0; i < 1200; i++) {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.05)';
+          ctx.fillRect(Math.random() * 512, Math.random() * 512, 3, 3);
+        }
+        for (let r = 240; r > 20; r -= 34) {
+          ctx.beginPath(); ctx.arc(256, 256, r, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255,255,255,0.045)'; ctx.lineWidth = 14; ctx.stroke();
+        }
+        const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4; return tex;
+      },
+
+      // Procedural cloth-simulated flag banner
+      createClothFlag(colorHex, x, y, z) {
+        const geo = new THREE.PlaneGeometry(3.2, 1.8, 12, 6);
+        geo.translate(1.6, 0, 0);
+        const mat = new THREE.MeshStandardMaterial({
+          color: colorHex,
+          roughness: 0.72,
+          metalness: 0.05,
+          side: THREE.DoubleSide
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(x, y, z);
+        const pole = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.06, 0.08, 3.6, 6),
+          new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.7, roughness: 0.3 })
+        );
+        pole.position.set(x, y - 1.4, z);
+        this.scene.add(pole, mesh);
+        const basePos = new Float32Array(geo.attributes.position.array);
+        this.flags.push({ mesh, geo, basePos, phase: Math.random() * Math.PI * 2 });
+      },
+
+      createPitchTexture() {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 1024;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#d6bc8c'; ctx.fillRect(0, 0, 256, 1024);
+        for (let i = 0; i < 420; i++) {
+          ctx.fillStyle = i % 3 === 0 ? 'rgba(139, 105, 65, 0.14)' : 'rgba(180, 155, 110, 0.18)';
+          ctx.fillRect(Math.random() * 256, Math.random() * 1024, 10 + Math.random() * 16, 4 + Math.random() * 10);
+        }
+        ctx.fillStyle = 'rgba(120, 88, 52, 0.22)';
+        ctx.fillRect(42, 180, 172, 110); ctx.fillRect(42, 730, 172, 110);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 7;
+        [75, 138, 886, 949].forEach(y => { ctx.beginPath(); ctx.moveTo(18, y); ctx.lineTo(238, y); ctx.stroke(); });
+        [44, 212].forEach(x => {
+          ctx.beginPath(); ctx.moveTo(x, 35); ctx.lineTo(x, 138); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x, 886); ctx.lineTo(x, 989); ctx.stroke();
+        });
+        return new THREE.CanvasTexture(c);
+      },
+
+      createBoardTexture(teamA = 'CRICKETVERSE', teamB = 'PRO T20') {
+        const c = document.createElement('canvas'); c.width = 1024; c.height = 64;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#0b1730'; ctx.fillRect(0, 0, 1024, 64);
+        ctx.fillStyle = '#b83b24'; ctx.fillRect(0, 0, 1024, 6); ctx.fillRect(0, 58, 1024, 6);
+        ctx.font = 'bold 28px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const labels = [`★ ${teamA} vs ${teamB}`, 'CRICKETVERSE PRO', 'FAIR PLAY ENGINE', 'LIVE 3D STADIUM'];
+        for (let i = 0; i < 4; i++) {
+          ctx.fillStyle = i % 2 === 0 ? '#facc15' : '#ffffff';
+          ctx.fillText(labels[i], 128 + i * 256, 33);
+        }
+        const tex = new THREE.CanvasTexture(c); tex.wrapS = THREE.RepeatWrapping; tex.repeat.set(6, 1); return tex;
+      },
+
+      createCricketer(jerseyHex, role = 'fielder') {
+        const g = new THREE.Group();
+        // PBR materials for realistic fabric, skin, pads & glossy helmet
+        const jerseyMat = new THREE.MeshStandardMaterial({ color: jerseyHex, roughness: 0.62, metalness: 0.04 });
+        const pantsMat = new THREE.MeshStandardMaterial({ color: jerseyHex, roughness: 0.68, metalness: 0.03 });
+        const skinMat = new THREE.MeshStandardMaterial({ color: 0xd9a06c, roughness: 0.52, metalness: 0.02 });
+        const padMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.34, metalness: 0.08 });
+        const helmetMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.22, metalness: 0.55 });
+
+        const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.095, 0.85, 10), role === 'batter' || role === 'keeper' ? padMat : pantsMat);
+        legL.position.set(-0.14, 0.43, 0); legL.castShadow = true;
+        const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.095, 0.85, 10), role === 'batter' || role === 'keeper' ? padMat : pantsMat);
+        legR.position.set(0.14, 0.43, 0); legR.castShadow = true;
+
+        const shoeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, metalness: 0.12 });
+        const shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.28), shoeMat); shoeL.position.set(-0.14, 0.04, 0.05);
+        const shoeR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.28), shoeMat); shoeR.position.set(0.14, 0.04, 0.05);
+
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.68, 0.28), jerseyMat); torso.position.y = 1.18; torso.castShadow = true;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 14), skinMat); head.position.y = 1.72; head.castShadow = true;
+
+        if (role === 'batter') {
+          const helm = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), helmetMat); helm.position.y = 1.74;
+          const peak = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 0.16), helmetMat); peak.position.set(0, 1.76, -0.18);
+          g.add(helm, peak);
+        } else if (role === 'umpire') {
+          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.04, 14), padMat); brim.position.y = 1.84;
+          const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.21, 0.14, 12), padMat); crown.position.y = 1.92;
+          g.add(brim, crown);
+        } else {
+          const cap = new THREE.Mesh(new THREE.SphereGeometry(0.20, 10, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), jerseyMat); cap.position.y = 1.74;
+          g.add(cap);
+        }
+
+        const armL = new THREE.Group(); armL.position.set(-0.33, 1.44, 0);
+        const armLMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.62, 10), jerseyMat); armLMesh.position.y = -0.28; armL.add(armLMesh);
+        const armR = new THREE.Group(); armR.position.set(0.33, 1.44, 0);
+        const armRMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.62, 10), jerseyMat); armRMesh.position.y = -0.28; armR.add(armRMesh);
+
+        let batPivot = null;
+        if (role === 'batter') {
+          batPivot = new THREE.Group(); batPivot.position.set(0.25, 1.05, -0.18);
+          const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.32, 8), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 })); handle.position.y = 0.08;
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.72, 0.045), new THREE.MeshStandardMaterial({ color: 0xe6c288, roughness: 0.36, metalness: 0.06 })); blade.position.y = -0.42; blade.castShadow = true;
+          batPivot.add(handle, blade); batPivot.rotation.x = 0.35; g.add(batPivot);
+        }
+
+        if (role === 'keeper') {
+          torso.position.y = 0.96; head.position.y = 1.46;
+          armL.position.y = 1.15; armR.position.y = 1.15; armL.rotation.x = -0.7; armR.rotation.x = -0.7;
+        }
+        g.add(legL, legR, shoeL, shoeR, torso, head, armL, armR);
+        g.userData = { legL, legR, armL, armR, batPivot, torso, jerseyMat, pantsMat, role, phase: Math.random() * 6.28 };
+        return g;
+      },
+
+      init(timeOfDay = 'night', batTeam = null, bowlTeam = null) {
+        const canvas = document.getElementById('stadium-canvas');
+        const wrapper = document.getElementById('stadium-wrapper');
+        if (!canvas || !wrapper || typeof THREE === 'undefined') return;
+        try {
+          if (this.animFrame) cancelAnimationFrame(this.animFrame);
+          if (this.renderer) this.renderer.dispose();
+
+          this.timeOfDay = timeOfDay; this.crowdMeshes = []; this.particles = []; this.bails = []; this.bailPhysics = null;
+          this.flags = []; this.volumetricBeams = [];
+          const batColor = (batTeam && batTeam.color) ? batTeam.color : '#10b981';
+          const bowlColor = (bowlTeam && bowlTeam.color) ? bowlTeam.color : '#2563eb';
+          const isNight = timeOfDay === 'night';
+
+          this.scene = new THREE.Scene();
+          this.scene.background = new THREE.Color(isNight ? 0x050b18 : 0x60a5fa);
+          // Volumetric atmospheric fog
+          this.scene.fog = new THREE.FogExp2(isNight ? 0x081329 : 0x93c5fd, isNight ? 0.0052 : 0.0032);
+
+          const w = wrapper.clientWidth || 640, h = wrapper.clientHeight || 380;
+          this.camera = new THREE.PerspectiveCamera(44, w / h, 0.5, 340);
+          this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+          this.renderer.setSize(w, h, false);
+          this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          this.renderer.shadowMap.enabled = true;
+          this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          this.renderer.toneMappingExposure = isNight ? 1.15 : 1.05;
+
+          this.scene.add(new THREE.HemisphereLight(isNight ? 0x93c5fd : 0xfef9c3, 0x14532d, isNight ? 0.6 : 0.95));
+          const mainLight = new THREE.DirectionalLight(isNight ? 0xfffbeb : 0xffffff, isNight ? 1.25 : 1.4);
+          mainLight.position.set(32, 58, 26); mainLight.castShadow = true;
+          mainLight.shadow.mapSize.width = 1024; mainLight.shadow.mapSize.height = 1024;
+          const d = 55;
+          mainLight.shadow.camera.left = -d; mainLight.shadow.camera.right = d; mainLight.shadow.camera.top = d; mainLight.shadow.camera.bottom = -d;
+          this.scene.add(mainLight);
+          if (isNight) {
+            const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.55); fillLight.position.set(-35, 42, -30); this.scene.add(fillLight);
+          }
+
+          // PBR Outfield with subtle planar dew sheen at night
+          const outfield = new THREE.Mesh(
+            new THREE.CircleGeometry(47.5, 72),
+            new THREE.MeshStandardMaterial({
+              map: this.createOutfieldTexture(),
+              roughness: isNight ? 0.62 : 0.88,
+              metalness: isNight ? 0.14 : 0.02
+            })
+          );
+          outfield.rotation.x = -Math.PI / 2; outfield.receiveShadow = true; this.scene.add(outfield);
+
+          // Glossy dew reflection sheen disc for night matches
+          if (isNight) {
+            const dewSheen = new THREE.Mesh(
+              new THREE.CircleGeometry(43.5, 64),
+              new THREE.MeshPhysicalMaterial({
+                color: 0x0b3b24,
+                roughness: 0.25,
+                metalness: 0.1,
+                reflectivity: 0.6,
+                transparent: true,
+                opacity: 0.18
+              })
+            );
+            dewSheen.rotation.x = -Math.PI / 2;
+            dewSheen.position.y = 0.015;
+            this.scene.add(dewSheen);
+          }
+
+          const apron = new THREE.Mesh(new THREE.RingGeometry(44.2, 49.5, 72), new THREE.MeshStandardMaterial({ color: 0x0f5132, roughness: 0.92 }));
+          apron.rotation.x = -Math.PI / 2; apron.position.y = 0.01; this.scene.add(apron);
+
+          const innerRing = new THREE.Mesh(new THREE.RingGeometry(18.6, 19.0, 64), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
+          innerRing.rotation.x = -Math.PI / 2; innerRing.position.y = 0.03; this.scene.add(innerRing);
+
+          const rope = new THREE.Mesh(new THREE.TorusGeometry(43.8, 0.24, 8, 72), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, emissive: isNight ? 0x422006 : 0x000000 }));
+          rope.rotation.x = Math.PI / 2; rope.position.y = 0.22; this.scene.add(rope);
+
+          // Emissive LED Advertising Boards
+          const boardTex = this.createBoardTexture(batTeam ? batTeam.short : 'CRICKETVERSE', bowlTeam ? bowlTeam.short : 'PRO');
+          const ledBoard = new THREE.Mesh(
+            new THREE.CylinderGeometry(46.2, 46.2, 1.35, 64, 1, true),
+            new THREE.MeshStandardMaterial({
+              map: boardTex,
+              emissiveMap: boardTex,
+              side: THREE.BackSide,
+              emissive: 0xffffff,
+              emissiveIntensity: isNight ? 0.85 : 0.25
+            })
+          );
+          ledBoard.position.y = 0.7; this.scene.add(ledBoard);
+
+          const pitch = new THREE.Mesh(new THREE.BoxGeometry(3.25, 0.06, 21.0), new THREE.MeshStandardMaterial({ map: this.createPitchTexture(), roughness: 0.92 }));
+          pitch.position.y = 0.03; pitch.receiveShadow = true; this.scene.add(pitch);
+
+          const stumpMat = new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.32 });
+          const bailMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xf97316, emissiveIntensity: isNight ? 0.9 : 0.1 });
+          [-9.6, 9.6].forEach((z, endIdx) => {
+            [-0.22, 0, 0.22].forEach(x => {
+              const s = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.04, 1.08, 8), stumpMat);
+              s.position.set(x, 0.54, z); s.castShadow = true; this.scene.add(s);
+            });
+            [-0.11, 0.11].forEach(x => {
+              const b = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.21, 6), bailMat);
+              b.rotation.z = Math.PI / 2; b.position.set(x, 1.1, z); this.scene.add(b);
+              if (endIdx === 1) this.bails.push({ mesh: b, home: new THREE.Vector3(x, 1.1, z) });
+            });
+          });
+
+          const lowerTier = new THREE.Mesh(new THREE.CylinderGeometry(58, 48.5, 9.5, 56, 1, true), new THREE.MeshStandardMaterial({ color: 0x1e293b, side: THREE.BackSide, roughness: 0.85 }));
+          lowerTier.position.y = 5.0; this.scene.add(lowerTier);
+          const tierDivider = new THREE.Mesh(new THREE.TorusGeometry(58.2, 0.45, 8, 56), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.45, roughness: 0.45 }));
+          tierDivider.rotation.x = Math.PI / 2; tierDivider.position.y = 9.8; this.scene.add(tierDivider);
+          const upperTier = new THREE.Mesh(new THREE.CylinderGeometry(67, 58.2, 10.5, 56, 1, true), new THREE.MeshStandardMaterial({ color: 0x0f172a, side: THREE.BackSide, roughness: 0.85 }));
+          upperTier.position.y = 15.0; this.scene.add(upperTier);
+          const roofRing = new THREE.Mesh(new THREE.RingGeometry(52, 70, 56), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, side: THREE.DoubleSide, roughness: 0.35, metalness: 0.3 }));
+          roofRing.rotation.x = Math.PI / 2; roofRing.position.y = 21.5; this.scene.add(roofRing);
+
+          // Procedural Cloth-Simulated Stadium Flags around the roof ring
+          for (let i = 0; i < 8; i++) {
+            const ang = (i / 8) * Math.PI * 2 + 0.2;
+            this.createClothFlag(i % 2 === 0 ? batColor : bowlColor, Math.sin(ang) * 53.5, 24.4, Math.cos(ang) * 53.5);
+          }
+
+          const pillarMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.55, roughness: 0.35 });
+          for (let i = 0; i < 16; i++) {
+            const ang = (i / 16) * Math.PI * 2;
+            const p = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.35, 22, 6), pillarMat);
+            p.position.set(Math.sin(ang) * 66.5, 11, Math.cos(ang) * 66.5); this.scene.add(p);
+          }
+
+          const fanColors = [0xef4444, 0x3b82f6, 0xfacc15, 0x10b981, 0xf97316, 0xffffff, 0xa855f7];
+          const fanGeo = new THREE.BoxGeometry(0.55, 0.72, 0.55);
+          for (let cIdx = 0; cIdx < fanColors.length; cIdx++) {
+            const mat = new THREE.MeshLambertMaterial({ color: fanColors[cIdx] });
+            const group = new THREE.Group();
+            for (let i = 0; i < 42; i++) {
+              const ang = Math.random() * Math.PI * 2, upper = Math.random() > 0.5;
+              const rad = upper ? 59.5 + Math.random() * 6.2 : 49.8 + Math.random() * 7.2;
+              const y = upper ? 10.6 + (rad - 59.5) * 1.15 : 1.4 + (rad - 49.8) * 1.05;
+              const fan = new THREE.Mesh(fanGeo, mat);
+              fan.position.set(Math.sin(ang) * rad, y, Math.cos(ang) * rad); fan.lookAt(0, y, 0); group.add(fan);
+            }
+            this.scene.add(group); this.crowdMeshes.push({ group, phase: cIdx * 0.9 });
+          }
+
+          const screenMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.7 });
+          [-44.8, 44.8].forEach(z => {
+            const scr = new THREE.Mesh(new THREE.BoxGeometry(10.5, 4.8, 0.4), screenMat);
+            scr.position.set(0, 2.5, z); this.scene.add(scr);
+          });
+
+          const jCanvas = document.createElement('canvas'); jCanvas.width = 512; jCanvas.height = 192;
+          this.jumbotronCtx = jCanvas.getContext('2d'); this.jumbotronTex = new THREE.CanvasTexture(jCanvas);
+          const jumboFrame = new THREE.Mesh(new THREE.BoxGeometry(20, 7.6, 0.9), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6, roughness: 0.3 }));
+          jumboFrame.position.set(0, 16.5, -56);
+          const jumboScreen = new THREE.Mesh(new THREE.PlaneGeometry(19, 6.8), new THREE.MeshBasicMaterial({ map: this.jumbotronTex }));
+          jumboScreen.position.set(0, 16.5, -55.5); this.scene.add(jumboFrame, jumboScreen);
+          this.updateJumbotron(batTeam ? batTeam.short : 'LIVE', '0/0', '0.0', 'CRICKETVERSE 3D');
+
+          // Floodlight Towers with Volumetric Light Beams
+          [[-45, -45], [45, -45], [-45, 45], [45, 45]].forEach(([x, z]) => {
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.9, 34, 8), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.65 }));
+            pole.position.set(x, 17, z); this.scene.add(pole);
+            const head = new THREE.Mesh(new THREE.BoxGeometry(7.2, 3.6, 1.0), new THREE.MeshBasicMaterial({ color: isNight ? 0xfffbeb : 0xe2e8f0 }));
+            head.position.set(x, 34.5, z); head.lookAt(0, 0, 0); this.scene.add(head);
+            if (isNight) {
+              const halo = new THREE.Mesh(new THREE.SphereGeometry(2.8, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.28 }));
+              halo.position.set(x * 0.97, 34.5, z * 0.97); this.scene.add(halo);
+
+              // Volumetric floodlight cone pointing toward the pitch
+              const beamGeo = new THREE.ConeGeometry(14, 58, 16, 1, true);
+              beamGeo.translate(0, -29, 0);
+              const beamMat = new THREE.MeshBasicMaterial({
+                color: 0xfffbeb,
+                transparent: true,
+                opacity: 0.045,
+                side: THREE.DoubleSide,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+              });
+              const beam = new THREE.Mesh(beamGeo, beamMat);
+              beam.position.set(x, 34.5, z);
+              beam.lookAt(0, 0, 0);
+              beam.rotateX(-Math.PI / 2);
+              this.scene.add(beam);
+              this.volumetricBeams.push(beam);
+            }
+          });
+
+          this.actors.striker = this.createCricketer(batColor, 'batter'); this.actors.striker.position.set(0.15, 0, 8.6); this.actors.striker.rotation.y = Math.PI; this.scene.add(this.actors.striker);
+          this.actors.nonStriker = this.createCricketer(batColor, 'batter'); this.actors.nonStriker.position.set(1.45, 0, -8.5); this.scene.add(this.actors.nonStriker);
+          this.actors.bowler = this.createCricketer(bowlColor, 'bowler'); this.actors.bowler.position.set(-0.35, 0, -14.5); this.scene.add(this.actors.bowler);
+          this.actors.keeper = this.createCricketer(bowlColor, 'keeper'); this.actors.keeper.position.set(0, 0, 12.6); this.actors.keeper.rotation.y = Math.PI; this.scene.add(this.actors.keeper);
+          this.actors.umpire = this.createCricketer('#1e293b', 'umpire'); this.actors.umpire.position.set(0.1, 0, -11.4); this.scene.add(this.actors.umpire);
+          this.actors.fielders = [];
+          for (let i = 0; i < 9; i++) { const f = this.createCricketer(bowlColor, 'fielder'); this.scene.add(f); this.actors.fielders.push(f); }
+          this.updateFieldPositions('balanced');
+
+          this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x334155, roughness: 0.22, metalness: 0.1 }));
+          this.ball.castShadow = true; this.ball.position.set(-0.35, 1.5, -11.0); this.scene.add(this.ball);
+
+          const trailGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 1, -10), new THREE.Vector3(0, 1, -10)]);
+          this.trailLine = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.9 }));
+          this.scene.add(this.trailLine);
+
+          this.aimRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.56, 24), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }));
+          this.aimRing.rotation.x = -Math.PI / 2; this.aimRing.position.set(0, 0.09, 4.2); this.aimRing.visible = false; this.scene.add(this.aimRing);
+
+          this.bindControls(canvas); this.setCamera('broadcast'); this.animate();
+
+          window.onresize = () => {
+            if (!this.renderer || !this.camera || !wrapper.clientWidth) return;
+            this.camera.aspect = wrapper.clientWidth / wrapper.clientHeight;
+            this.camera.updateProjectionMatrix();
+            this.renderer.setSize(wrapper.clientWidth, wrapper.clientHeight, false);
+          };
+        } catch (err) { console.warn('3D fallback:', err); }
+      },
+
+      updateTeamColors(batColor, bowlColor) {
+        if (!this.actors.striker) return;
+        const setCol = (actor, hex) => {
+          if (actor && actor.userData && actor.userData.jerseyMat) {
+            actor.userData.jerseyMat.color.set(hex);
+            if (actor.userData.pantsMat) actor.userData.pantsMat.color.set(hex);
+          }
+        };
+        setCol(this.actors.striker, batColor); setCol(this.actors.nonStriker, batColor);
+        setCol(this.actors.bowler, bowlColor); setCol(this.actors.keeper, bowlColor);
+        this.actors.fielders.forEach(f => setCol(f, bowlColor));
+      },
+
+      updateJumbotron(teamShort, scoreStr, oversStr, statusText = 'LIVE MATCH') {
+        if (!this.jumbotronCtx || !this.jumbotronTex) return;
+        const ctx = this.jumbotronCtx;
+        ctx.fillStyle = '#071224'; ctx.fillRect(0, 0, 512, 192);
+        ctx.strokeStyle = '#b83b24'; ctx.lineWidth = 8; ctx.strokeRect(4, 4, 504, 184);
+        ctx.fillStyle = '#facc15'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(statusText.toUpperCase(), 256, 38);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 74px sans-serif'; ctx.fillText(`${teamShort}  ${scoreStr}`, 256, 118);
+        ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 24px monospace'; ctx.fillText(`OVERS: ${oversStr}`, 256, 162);
+        this.jumbotronTex.needsUpdate = true;
+      },
+
+      updateFieldPositions(preset = 'balanced') {
+        if (!this.actors.fielders.length) return;
+        const presets = {
+          attacking: [[2.4, 12.2], [4.2, 11.4], [12, 11], [-13, 10], [16, -2], [-16, -3], [11, -17], [-12, -17], [28, 16]],
+          balanced: [[13, 13], [-15, 11], [19, -2], [-20, -4], [12, -20], [-14, -19], [34, 15], [-33, 16], [2, -37]],
+          defensive: [[15, 11], [-16, 11], [36, 12], [-36, 12], [35, -14], [-35, -14], [18, -36], [-18, -36], [28, 28]]
+        };
+        const coords = presets[preset] || presets.balanced;
+        this.actors.fielders.forEach((f, idx) => { const [x, z] = coords[idx % coords.length]; f.position.set(x, 0, z); f.lookAt(0, 0, 8.6); });
+      },
+
+      spawnFireworks(colorHex = 0xfacc15, count = 36) {
+        if (!this.scene) return;
+        [[-36, 26, -36], [36, 26, -36], [0, 28, -44]].forEach(([ox, oy, oz]) => {
+          for (let i = 0; i < count / 3; i++) {
+            const p = new THREE.Mesh(new THREE.SphereGeometry(0.28, 6, 6), new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? colorHex : 0xffffff }));
+            p.position.set(ox, oy, oz); this.scene.add(p);
+            this.particles.push({ mesh: p, vel: new THREE.Vector3((Math.random() - 0.5) * 0.95, 0.25 + Math.random() * 0.7, (Math.random() - 0.5) * 0.95), life: 1.0 });
+          }
+        });
+        this.crowdExcited = 90;
+      },
+
+      bindControls(canvas) {
+        const start = (x, y) => { if (SkillPlay.active) return; this.orbit.dragging = true; this.orbit.lx = x; this.orbit.ly = y; };
+        const move = (x, y) => {
+          if (!this.orbit.dragging || SkillPlay.active) return;
+          this.orbit.theta -= (x - this.orbit.lx) * 0.008;
+          this.orbit.phi = Math.max(0.16, Math.min(1.35, this.orbit.phi + (y - this.orbit.ly) * 0.006));
+          this.orbit.lx = x; this.orbit.ly = y; this.updateCameraPos();
+        };
+        const end = () => { this.orbit.dragging = false; };
+        canvas.onmousedown = e => start(e.clientX, e.clientY);
+        canvas.ontouchstart = e => { if (e.touches[0]) start(e.touches[0].clientX, e.touches[0].clientY); };
+        canvas.ontouchmove = e => { if (e.touches[0]) move(e.touches[0].clientX, e.touches[0].clientY); };
+        canvas.ontouchend = end;
+        if (!this._bound) {
+          this._bound = true;
+          window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+          window.addEventListener('mouseup', end);
+        }
+      },
+
+      setCamera(mode) {
+        this.cameraMode = mode;
+        if (mode === 'broadcast') { this.orbit.theta = 0.22; this.orbit.phi = 0.48; this.orbit.radius = 48; }
+        else if (mode === 'action') { this.orbit.theta = 0.14; this.orbit.phi = 0.34; this.orbit.radius = 34; }
+        else if (mode === 'bowler') { this.orbit.theta = Math.PI; this.orbit.phi = 0.28; this.orbit.radius = 27; }
+        else if (mode === 'batter') { this.orbit.theta = 0; this.orbit.phi = 0.24; this.orbit.radius = 22; }
+        else if (mode === 'overhead') { this.orbit.theta = 0; this.orbit.phi = 1.32; this.orbit.radius = 74; }
+        this.updateCameraPos();
+      },
+
+      updateCameraPos(lookTarget = null) {
+        if (!this.camera) return;
+        const { theta, phi, radius } = this.orbit;
+        this.camera.position.set(radius * Math.sin(theta) * Math.cos(phi), Math.max(2, radius * Math.sin(phi)), radius * Math.cos(theta) * Math.cos(phi));
+        if (lookTarget) this.camera.lookAt(lookTarget.x, Math.max(1.2, lookTarget.y), lookTarget.z);
+        else this.camera.lookAt(0, 1.5, 0);
+      },
+
+      setAimMarker(normX, normY, visible = true) {
+        if (!this.aimRing) return;
+        this.aimRing.visible = visible;
+        this.aimRing.position.x = (normX - 0.5) * 2.4;
+        this.aimRing.position.z = 8.4 - normY * 9.8;
+      },
+
+      animateDelivery(runs, isWicket, shotAngleOverride = null) {
+        if (!this.ball) return;
+        this.bailPhysics = null;
+        this.bails.forEach(b => { b.mesh.position.copy(b.home); b.mesh.rotation.set(0, 0, Math.PI / 2); });
+        if (this.actors.umpire) { this.actors.umpire.userData.armR.rotation.z = 0; this.actors.umpire.userData.armL.rotation.z = 0; }
+        const angle = (shotAngleOverride !== null && !isWicket) ? shotAngleOverride : (Math.random() - 0.5) * 2.5;
+        const dist = isWicket ? 9.6 : runs === 6 ? 54 : runs === 4 ? 44 : runs > 0 ? 18 + runs * 6 : 9.4;
+        const peakY = runs === 6 ? 16.5 : runs === 4 ? 2.2 : runs > 0 ? 3.8 : 1.0;
+        this.trailPoints = [];
+        if (this.trailLine) this.trailLine.material.color.setHex(isWicket ? 0xf43f5e : runs === 6 ? 0x10b981 : runs === 4 ? 0x38bdf8 : 0xfef08a);
+        this.ballAnim = { t: 0, targetX: isWicket ? 0 : Math.sin(angle) * dist, targetZ: isWicket ? 9.6 : 8.6 - Math.cos(angle) * dist, peakY, runs, isWicket, triggeredImpact: false, hasHit: runs > 0 && !isWicket };
+        if (runs === 6) this.spawnFireworks(0x10b981, 42);
+        else if (runs === 4) this.crowdExcited = 55;
+        else if (isWicket) this.spawnFireworks(0xf43f5e, 36);
+      },
+
+      animate() {
+        this.animFrame = requestAnimationFrame(() => this.animate());
+        this.clock += 0.05;
+
+        // Real-time cloth wave simulation for stadium flags
+        this.flags.forEach(f => {
+          const pos = f.geo.attributes.position;
+          const arr = pos.array;
+          for (let i = 0; i < arr.length; i += 3) {
+            const bx = f.basePos[i];
+            const by = f.basePos[i + 1];
+            const factor = Math.max(0, bx / 3.2);
+            arr[i + 2] = Math.sin(this.clock * 2.8 + bx * 2.2 + f.phase) * 0.28 * factor
+              + Math.cos(this.clock * 1.9 + by * 3.0 + f.phase) * 0.08 * factor;
+          }
+          pos.needsUpdate = true;
+        });
+
+        // Subtle idle breathing / cloth sway on fielders
+        this.actors.fielders.forEach(f => {
+          if (f.userData && f.userData.torso) {
+            f.userData.torso.rotation.z = Math.sin(this.clock * 0.8 + f.userData.phase) * 0.025;
+          }
+        });
+
+        this.crowdMeshes.forEach(c => {
+          const amp = this.crowdExcited > 0 ? 0.42 : 0.05;
+          const spd = this.crowdExcited > 0 ? 4.5 : 1.2;
+          c.group.position.y = Math.max(0, Math.sin(this.clock * spd + c.phase) * amp);
+        });
+        if (this.crowdExcited > 0) this.crowdExcited--;
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.mesh.position.add(p.vel); p.vel.y -= 0.025; p.life -= 0.02;
+          p.mesh.scale.setScalar(Math.max(0.01, p.life));
+          if (p.life <= 0) { this.scene.remove(p.mesh); this.particles.splice(i, 1); }
+        }
+        if (this.bailPhysics) {
+          this.bailPhysics.forEach(bp => {
+            bp.mesh.position.add(bp.vel); bp.vel.y -= 0.018;
+            bp.mesh.rotation.x += 0.25; bp.mesh.rotation.z += 0.2;
+            if (bp.mesh.position.y < 0.06) { bp.mesh.position.y = 0.06; bp.vel.multiplyScalar(0.3); }
+          });
+        }
+        if (this.ballAnim && this.ball) {
+          this.ballAnim.t += 0.038;
+          const t = this.ballAnim.t;
+          if (t < 0.28) {
+            const p = t / 0.28;
+            if (this.actors.bowler) {
+              this.actors.bowler.position.z = -15.5 + p * 5.8;
+              this.actors.bowler.userData.armR.rotation.x = -p * Math.PI * 2;
+              this.actors.bowler.userData.legL.rotation.x = Math.sin(p * 14) * 0.55;
+              this.actors.bowler.userData.legR.rotation.x = -Math.sin(p * 14) * 0.55;
+            }
+            this.ball.position.set(-0.35, 1.85, -15.5 + p * 5.8);
+          } else if (t < 0.65) {
+            const p = (t - 0.28) / 0.37;
+            const bounce = Math.abs(Math.sin(p * Math.PI * 1.15));
+            const y = p < 0.62 ? 1.85 * (1 - p / 0.62) + 0.14 : 0.14 + bounce * 0.95;
+            this.ball.position.set(-0.35 * (1 - p), y, -9.7 + p * 18.3);
+            this.trailPoints.push(this.ball.position.clone());
+            if (this.actors.striker && this.actors.striker.userData.batPivot) this.actors.striker.userData.batPivot.rotation.x = 0.35 + p * 0.9;
+          } else if (t <= 1.45) {
+            const p = (t - 0.65) / 0.80;
+            if (!this.ballAnim.triggeredImpact) {
+              this.ballAnim.triggeredImpact = true;
+              if (this.ballAnim.isWicket) {
+                this.bailPhysics = this.bails.map(b => ({ mesh: b.mesh, vel: new THREE.Vector3((Math.random() - 0.5) * 0.25, 0.22 + Math.random() * 0.14, 0.18 + Math.random() * 0.15) }));
+                if (this.actors.umpire) this.actors.umpire.userData.armR.rotation.z = -2.6;
+              } else if (this.ballAnim.runs === 6 && this.actors.umpire) {
+                this.actors.umpire.userData.armR.rotation.z = -2.6; this.actors.umpire.userData.armL.rotation.z = 2.6;
+              }
+            }
+            if (this.actors.striker && this.actors.striker.userData.batPivot) this.actors.striker.userData.batPivot.rotation.x = 1.25 - Math.min(1, p * 2.5) * 2.3;
+            if (this.ballAnim.hasHit) {
+              const bx = this.ballAnim.targetX * p;
+              const by = Math.max(0.24, 0.35 + Math.sin(p * Math.PI) * this.ballAnim.peakY);
+              const bz = 8.6 + (this.ballAnim.targetZ - 8.6) * p;
+              this.ball.position.set(bx, by, bz);
+              this.trailPoints.push(this.ball.position.clone());
+              if (this.cameraMode === 'action' && !this.orbit.dragging) this.updateCameraPos(this.ball.position);
+            }
+          } else {
+            this.ballAnim = null;
+            if (this.actors.striker && this.actors.striker.userData.batPivot) this.actors.striker.userData.batPivot.rotation.x = 0.35;
+            if (this.actors.bowler) { this.actors.bowler.userData.armR.rotation.x = 0; this.actors.bowler.userData.legL.rotation.x = 0; this.actors.bowler.userData.legR.rotation.x = 0; }
+            if (this.cameraMode === 'action') this.updateCameraPos();
+          }
+          if (this.trailLine && this.trailPoints.length >= 2) {
+            this.trailLine.geometry.dispose();
+            this.trailLine.geometry = new THREE.BufferGeometry().setFromPoints(this.trailPoints);
+          }
+        }
+        if (this.renderer && this.scene && this.camera) this.renderer.render(this.scene, this.camera);
+      }
+    };
+
+    /* =========================================================================
+       4. CRICKET SIMULATION ENGINE
+       ========================================================================= */
+    class CricketMatchEngine {
+      constructor(cfg) {
+        this.rng = new SeededRNG(cfg.seed);
+        this.userTeam = cfg.userTeam;
+        this.aiTeam = cfg.aiTeam;
+        this.matchMode = cfg.matchMode || 'user_vs_ai';
+        this.stadium = cfg.stadium || STADIUMS[0];
+        this.maxOvers = cfg.maxOvers || 20;
+        this.maxOversPerBowler = Math.max(1, Math.ceil(this.maxOvers / 5));
+        this.powerplayOvers = Math.max(1, Math.min(6, Math.ceil(this.maxOvers * 0.3)));
+        this.aiDifficulty = cfg.aiDifficulty || 'pro';
+        this.timeOfDay = cfg.timeOfDay || 'night';
+        this.inningsNum = 1; this.inningsData = []; this.matchOver = false; this.isSuperOver = false;
+        this.pendingDRS = null; this.pendingCatch = null; this.result = null;
+        const firstBat = cfg.firstBatIsUser ? this.userTeam : this.aiTeam;
+        const firstBowl = cfg.firstBatIsUser ? this.aiTeam : this.userTeam;
+        this.curr = this.createInnings(firstBat, firstBowl, this.maxOvers * 6, null);
+      }
+
+      static fromSnapshot(s) {
+        const eng = Object.create(CricketMatchEngine.prototype);
+        eng.rng = new SeededRNG(s.seedStr); eng.rng.state = s.rngState >>> 0;
+        eng.userTeam = s.userTeam; eng.aiTeam = s.aiTeam; eng.matchMode = s.matchMode;
+        eng.stadium = s.stadium; eng.maxOvers = s.maxOvers; eng.maxOversPerBowler = s.maxOversPerBowler;
+        eng.powerplayOvers = s.powerplayOvers; eng.aiDifficulty = s.aiDifficulty; eng.timeOfDay = s.timeOfDay;
+        eng.inningsNum = s.inningsNum; eng.inningsData = s.inningsData || []; eng.matchOver = s.matchOver;
+        eng.isSuperOver = s.isSuperOver; eng.pendingDRS = null; eng.pendingCatch = null; eng.result = s.result; eng.curr = s.curr;
+        return eng;
+      }
+
+      createInnings(batTeam, bowlTeam, maxBalls, target) {
+        const batters = batTeam.players.map(p => ({ player: p, runs: 0, balls: 0, fours: 0, sixes: 0, out: false, dismissal: 'not out' }));
+        const bowlers = [...bowlTeam.players].sort((a, b) => b.bowl - a.bowl).map(p => ({ player: p, balls: 0, runs: 0, wickets: 0, maidens: 0 }));
+        return { batTeam, bowlTeam, maxBalls, target, score: 0, wickets: 0, legalBalls: 0, batters, bowlers, striker: 0, nonStriker: Math.min(1, batters.length - 1), nextBatter: 2, bowlerIdx: 0, lastBowlerIdx: -1, partnershipRuns: 0, partnershipBalls: 0, overRuns: 0, thisOver: [], overTotals: [0], freeHit: false, reviewsLeft: 2 };
+      }
+
+      isHumanBatting() { return this.matchMode === 'ai_vs_ai' ? false : this.matchMode === 'two_player' ? true : this.curr.batTeam === this.userTeam; }
+      isHumanBowling() { return this.matchMode === 'ai_vs_ai' ? false : this.matchMode === 'two_player' ? true : this.curr.bowlTeam === this.userTeam; }
+      formatOvers(balls) { return `${Math.floor(balls / 6)}.${balls % 6}`; }
+
+      pickBestBowlerIndex(bowlers, lastIdx, maxOv, currOver) {
+        const isDeath = currOver >= this.maxOvers - 4;
+        let bestIdx = -1, bestScore = -999;
+        bowlers.forEach((b, idx) => {
+          const ov = Math.floor(b.balls / 6);
+          if (idx === lastIdx || ov >= maxOv) return;
+          let sc = b.player.bowl + (isDeath && !b.player.isSpinner ? 6 : 0) - ov * 2;
+          if (sc > bestScore) { bestScore = sc; bestIdx = idx; }
+        });
+        if (bestIdx === -1) bestIdx = bowlers.findIndex((_, idx) => idx !== lastIdx);
+        return bestIdx === -1 ? 0 : bestIdx;
+      }
+
+      chooseSmartIntent() {
+        const c = this.curr, ov = Math.floor(c.legalBalls / 6), remBalls = Math.max(1, c.maxBalls - c.legalBalls);
+        const wktsLeft = Math.max(1, (c.batters.length - 1) - c.wickets);
+        if (c.target) {
+          const rrr = ((c.target - c.score) / remBalls) * 6;
+          return rrr > 12 ? 'power' : rrr > 9.5 ? 'lofted' : rrr > 7.5 ? 'aggressive' : wktsLeft <= 2 ? 'rotate' : 'balanced';
+        }
+        if (ov >= this.maxOvers - 3) return wktsLeft > 2 ? 'lofted' : 'aggressive';
+        if (ov < this.powerplayOvers) return 'aggressive';
+        return c.wickets >= Math.floor(c.batters.length * 0.5) ? 'rotate' : 'balanced';
+      }
+
+      chooseSmartDelivery(bowlerObj) {
+        const ov = Math.floor(this.curr.legalBalls / 6);
+        if (bowlerObj.player.isSpinner) return this.rng.pick(['spin', 'good', 'full']);
+        if (ov >= this.maxOvers - 4) return this.rng.pick(['yorker', 'slower', 'good']);
+        return this.rng.pick(['good', 'full', 'bouncer', 'slower']);
+      }
+
+      chooseSmartField() {
+        const ov = Math.floor(this.curr.legalBalls / 6);
+        return ov < this.powerplayOvers ? 'attacking' : ov >= this.maxOvers - 4 ? 'defensive' : 'balanced';
+      }
+
+      simulateBall(userIntentId, userDeliveryId, userFieldId, useAuto = false, skillInput = null) {
+        const c = this.curr, strikerObj = c.batters[c.striker], bowlerObj = c.bowlers[c.bowlerIdx];
+        const intentId = (!this.isHumanBatting() || useAuto) ? this.chooseSmartIntent() : userIntentId;
+        const deliveryId = (!this.isHumanBowling() || useAuto) ? this.chooseSmartDelivery(bowlerObj) : userDeliveryId;
+        const fieldId = (!this.isHumanBowling() || useAuto) ? this.chooseSmartField() : userFieldId;
+        const intent = BATTING_INTENTS.find(x => x.id === intentId) || BATTING_INTENTS[2];
+        const delivery = DELIVERY_TYPES.find(x => x.id === deliveryId) || DELIVERY_TYPES[0];
+        const field = FIELD_PRESETS.find(x => x.id === fieldId) || FIELD_PRESETS[1];
+        const speedKmh = bowlerObj.player.isSpinner ? Math.round(this.rng.range(82, 96)) : Math.round(this.rng.range(130, 149));
+
+        const extraRoll = this.rng.next();
+        const wideLimit = (skillInput && skillInput.bowlAccuracy === 'wayward') ? 0.14 : 0.028;
+        const nbLimit = wideLimit + ((skillInput && skillInput.bowlAccuracy === 'wayward') ? 0.04 : 0.011);
+        if (extraRoll < wideLimit) {
+          c.score += 1; c.overRuns += 1; bowlerObj.runs += 1; c.thisOver.push('Wd');
+          return this.finalizeBall({ runs: 1, isWicket: false, isLegal: false, speedKmh, comm: `Wide ball down leg by ${bowlerObj.player.name}.` });
+        }
+        if (extraRoll < nbLimit) {
+          c.score += 1; c.overRuns += 1; bowlerObj.runs += 1; c.freeHit = true; c.thisOver.push('Nb');
+          return this.finalizeBall({ runs: 1, isWicket: false, isLegal: false, speedKmh, comm: `NO-BALL! ${bowlerObj.player.name} oversteps — FREE HIT coming up!` });
+        }
+
+        const batSkill = bowlerObj.player.isSpinner ? strikerObj.player.spinSkill : strikerObj.player.paceSkill;
+        const pitchBowlMod = bowlerObj.player.isSpinner ? this.stadium.spinMod : this.stadium.paceMod;
+        const dewMod = (this.inningsNum === 2 && this.timeOfDay === 'night') ? 1.04 : 1.0;
+        const setMod = strikerObj.balls >= 12 ? 1.06 : strikerObj.balls < 3 ? 0.94 : 1.0;
+        const ppMod = Math.floor(c.legalBalls / 6) < this.powerplayOvers ? 1.08 : 1.0;
+        let batEdge = Math.max(0.55, Math.min(1.65, (1 + ((batSkill - bowlerObj.player.bowl) / 100) * 0.55) * this.stadium.batMod * dewMod * setMod / pitchBowlMod));
+
+        let rpsWktMod = 1.0, rpsBndMod = 1.0;
+        if (deliveryId === 'slower' && (intentId === 'lofted' || intentId === 'power')) { rpsWktMod *= 1.35; rpsBndMod *= 0.78; }
+        if ((deliveryId === 'full' || deliveryId === 'spin') && intentId === 'lofted') { rpsBndMod *= 1.25; }
+        if (deliveryId === 'yorker' && intentId === 'rotate') { rpsWktMod *= 0.75; }
+
+        let timingWktMod = 1.0, timingBndMod = 1.0, timingTag = '';
+        if (skillInput && skillInput.batTiming) {
+          if (skillInput.batTiming === 'perfect') { timingWktMod = 0.12; timingBndMod = 2.45; batEdge = Math.max(batEdge, 1.38); timingTag = '[PERFECT TIMING] '; }
+          else if (skillInput.batTiming === 'good') { timingWktMod = 0.65; timingBndMod = 1.15; timingTag = '[GOOD TIMING] '; }
+          else { timingWktMod = 2.35; timingBndMod = 0.25; timingTag = '[MISTIMED] '; }
+        }
+        if (skillInput && skillInput.bowlAccuracy) {
+          if (skillInput.bowlAccuracy === 'perfect') { timingWktMod *= 1.65; timingBndMod *= 0.52; timingTag = '[PINPOINT BALL] '; }
+          else if (skillInput.bowlAccuracy === 'good') { timingWktMod *= 1.12; timingBndMod *= 0.88; }
+          else { timingWktMod *= 0.45; timingBndMod *= 1.65; timingTag = '[LOOSE DELIVERY] '; }
+        }
+
+        let wktProb = c.freeHit ? 0.004 : Math.max(0.003, Math.min(0.32, 0.044 * (1 / batEdge) * intent.wktMod * delivery.wktMod * field.wktMod * rpsWktMod * timingWktMod));
+        if (this.rng.next() < wktProb) {
+          const mode = this.rng.pick(c.freeHit ? ['run out'] : ['caught', 'bowled', 'lbw', 'caught behind', 'caught']);
+          if (mode === 'caught' && !useAuto && skillInput && skillInput.enableCatchGame && this.isHumanBowling()) {
+            this.pendingCatch = { mode, speedKmh, batterName: strikerObj.player.name, bowlerName: bowlerObj.player.name };
+            return { awaitingCatch: true, comm: `HIGH IN THE AIR! ${strikerObj.player.name} mistimes ${bowlerObj.player.name} — TAP TO CATCH!` };
+          }
+          if ((mode === 'lbw' || mode === 'caught behind') && !useAuto && c.reviewsLeft > 0 && (this.isHumanBatting() || this.isHumanBowling())) {
+            this.pendingDRS = { mode, speedKmh, actuallyOut: this.rng.next() < 0.62, bowlerName: bowlerObj.player.name, batterName: strikerObj.player.name };
+            return { awaitingDRS: true, comm: `APPEAL! Umpire raises the finger for ${mode.toUpperCase()} against ${strikerObj.player.name}!` };
+          }
+          return this.applyWicket(mode, speedKmh);
+        }
+
+        const sixProb = Math.min(0.42, 0.052 * batEdge * intent.bndMod * delivery.bndMod * field.bndMod * ppMod * rpsBndMod * timingBndMod);
+        const fourProb = Math.min(0.42, 0.118 * batEdge * intent.bndMod * delivery.bndMod * field.bndMod * ppMod * rpsBndMod * timingBndMod);
+        const r2 = this.rng.next();
+        let runs = r2 < sixProb ? 6 : r2 < sixProb + fourProb ? 4 : r2 < sixProb + fourProb + 0.095 * intent.runMod * delivery.runMod ? 2 : r2 < sixProb + fourProb + 0.455 * intent.runMod * delivery.runMod ? 1 : 0;
+        if (skillInput && skillInput.batTiming === 'perfect' && runs === 0) runs = (intentId === 'defensive' || intentId === 'rotate') ? 2 : 4;
+
+        c.freeHit = false; c.score += runs; c.overRuns += runs; c.partnershipRuns += runs; c.partnershipBalls += 1; c.legalBalls += 1;
+        strikerObj.runs += runs; strikerObj.balls += 1;
+        if (runs === 4) strikerObj.fours += 1; if (runs === 6) strikerObj.sixes += 1;
+        bowlerObj.balls += 1; bowlerObj.runs += runs; c.thisOver.push(String(runs));
+        let milestone = null;
+        if (strikerObj.runs >= 100 && strikerObj.runs - runs < 100) milestone = `${strikerObj.player.name} reaches a sensational CENTURY!`;
+        else if (strikerObj.runs >= 50 && strikerObj.runs - runs < 50) milestone = `${strikerObj.player.name} brings up a classy FIFTY!`;
+        if (runs % 2 === 1) { const tmp = c.striker; c.striker = c.nonStriker; c.nonStriker = tmp; }
+
+        const commLines = {
+          6: `${timingTag}MAXIMUM! ${strikerObj.player.name} launches ${bowlerObj.player.name} for SIX!`,
+          4: `${timingTag}CRACKING FOUR! ${strikerObj.player.name} pierces the gap off ${bowlerObj.player.name}.`,
+          2: `${timingTag}Good running! ${strikerObj.player.name} picks up two.`,
+          1: `${timingTag}${strikerObj.player.name} rotates strike with a tidy single.`,
+          0: `${timingTag}Dot ball! Tight ${delivery.label.toLowerCase()} from ${bowlerObj.player.name}.`
+        };
+        return this.finalizeBall({ runs, isWicket: false, isLegal: true, speedKmh, milestone, shotAngle: skillInput ? skillInput.shotAngle : null, comm: commLines[runs] });
+      }
+
+      resolveCatch(caught) {
+        if (!this.pendingCatch) return null;
+        const pc = this.pendingCatch; this.pendingCatch = null;
+        if (caught) {
+          const res = this.applyWicket('caught', pc.speedKmh);
+          res.comm = `⚡ STUNNING CATCH! ${pc.batterName} is OUT off ${pc.bowlerName}!`; return res;
+        }
+        const c = this.curr, strikerObj = c.batters[c.striker], bowlerObj = c.bowlers[c.bowlerIdx];
+        c.freeHit = false; c.score += 1; c.overRuns += 1; c.partnershipRuns += 1; c.partnershipBalls += 1; c.legalBalls += 1;
+        strikerObj.runs += 1; strikerObj.balls += 1; bowlerObj.balls += 1; bowlerObj.runs += 1; c.thisOver.push('1');
+        const tmp = c.striker; c.striker = c.nonStriker; c.nonStriker = tmp;
+        return this.finalizeBall({ runs: 1, isWicket: false, isLegal: true, speedKmh: pc.speedKmh, comm: `😱 DROPPED CATCH! Lifeline for ${pc.batterName}!` });
+      }
+
+      resolveDRS(takeReview) {
+        if (!this.pendingDRS) return null;
+        const drs = this.pendingDRS; this.pendingDRS = null; const c = this.curr;
+        if (!takeReview) return this.applyWicket(drs.mode, drs.speedKmh);
+        if (!drs.actuallyOut) {
+          c.legalBalls += 1; c.batters[c.striker].balls += 1; c.bowlers[c.bowlerIdx].balls += 1; c.partnershipBalls += 1; c.thisOver.push('0');
+          return this.finalizeBall({ runs: 0, isWicket: false, isLegal: true, speedKmh: drs.speedKmh, comm: `DRS OVERTURNED! ${drs.batterName} is NOT OUT!` });
+        }
+        c.reviewsLeft = Math.max(0, c.reviewsLeft - 1);
+        const res = this.applyWicket(drs.mode, drs.speedKmh);
+        res.comm = `DRS UPHELD! ${drs.batterName} is OUT (${drs.mode}).`; return res;
+      }
+
+      applyWicket(mode, speedKmh) {
+        const c = this.curr, strikerObj = c.batters[c.striker], bowlerObj = c.bowlers[c.bowlerIdx];
+        c.freeHit = false; c.wickets += 1; c.legalBalls += 1; strikerObj.balls += 1; strikerObj.out = true;
+        strikerObj.dismissal = mode === 'run out' ? 'run out' : `${mode} b ${bowlerObj.player.name}`;
+        bowlerObj.balls += 1; if (mode !== 'run out') bowlerObj.wickets += 1;
+        c.partnershipRuns = 0; c.partnershipBalls = 0; c.thisOver.push('W');
+        if (c.nextBatter < c.batters.length) { c.striker = c.nextBatter; c.nextBatter += 1; }
+        return this.finalizeBall({ runs: 0, isWicket: true, isLegal: true, speedKmh, comm: `OUT! ${strikerObj.player.name} (${strikerObj.dismissal}) ${strikerObj.runs}(${strikerObj.balls})!` });
+      }
+
+      finalizeBall(res) {
+        const c = this.curr; let overCompleted = false, inningsEnded = false;
+        if (res.isLegal && c.legalBalls > 0 && c.legalBalls % 6 === 0) {
+          overCompleted = true;
+          if (c.overRuns === 0) c.bowlers[c.bowlerIdx].maidens += 1;
+          c.overRuns = 0; c.overTotals.push(c.score);
+          const tmp = c.striker; c.striker = c.nonStriker; c.nonStriker = tmp; c.lastBowlerIdx = c.bowlerIdx;
+        }
+        const maxWkts = this.isSuperOver ? 2 : (c.batters.length - 1);
+        if ((c.target !== null && c.score >= c.target) || c.wickets >= maxWkts || c.legalBalls >= c.maxBalls) {
+          inningsEnded = true;
+          if (!overCompleted) c.overTotals.push(c.score);
+          this.inningsData.push(c);
+          if (this.inningsNum === 1) {
+            this.inningsNum = 2; this.curr = this.createInnings(c.bowlTeam, c.batTeam, c.maxBalls, c.score + 1);
+          } else {
+            const inn1 = this.inningsData[this.inningsData.length - 2], inn2 = c;
+            if (inn2.score > inn1.score) {
+              this.matchOver = true;
+              const remWkts = Math.max(1, maxWkts - inn2.wickets);
+              this.result = { winner: inn2.batTeam, loser: inn1.batTeam, margin: `Won by ${remWkts} wicket${remWkts > 1 ? 's' : ''}${this.isSuperOver ? ' (Super Over)' : ''}` };
+            } else if (inn1.score > inn2.score) {
+              this.matchOver = true;
+              const diff = inn1.score - inn2.score;
+              this.result = { winner: inn1.batTeam, loser: inn2.batTeam, margin: `Won by ${diff} run${diff > 1 ? 's' : ''}${this.isSuperOver ? ' (Super Over)' : ''}` };
+            } else {
+              this.isSuperOver = true; this.inningsNum = 1; this.curr = this.createInnings(inn2.batTeam, inn1.batTeam, 6, null);
+            }
+          }
+        } else if (overCompleted && !this.isHumanBowling()) {
+          c.thisOver = [];
+          c.bowlerIdx = this.pickBestBowlerIndex(c.bowlers, c.lastBowlerIdx, this.isSuperOver ? 1 : this.maxOversPerBowler, Math.floor(c.legalBalls / 6));
+        }
+        return { ...res, overCompleted, inningsEnded };
+      }
+    }
+
+    /* =========================================================================
+       5. SKILL PLAY & MATCH CONTROLLER
+       ========================================================================= */
+    const SkillPlay = {
+      active: false, mode: 'bat', cursorPos: 50, dir: 1, speed: 2.2,
+      greenStart: 40, greenWidth: 20, yellowStart: 22, yellowWidth: 56,
+      raf: null, swipeStart: null, aimX: 0.5, aimY: 0.52, catchTimer: null, catchRaf: null, _bound: false,
+
+      bindInputs() {
+        if (this._bound) return; this._bound = true;
+        const wrap = document.getElementById('stadium-wrapper');
+        if (wrap) {
+          wrap.addEventListener('pointerdown', e => { if (!this.active || this.mode !== 'bat' || e.target.closest('button')) return; this.swipeStart = { x: e.clientX, y: e.clientY }; });
+          window.addEventListener('pointerup', e => {
+            if (!this.active || this.mode !== 'bat' || !this.swipeStart) return;
+            const dx = e.clientX - this.swipeStart.x, dy = e.clientY - this.swipeStart.y; this.swipeStart = null;
+            this.lockTiming(Math.hypot(dx, dy) > 18 ? Math.max(-1.35, Math.min(1.35, Math.atan2(dx, Math.max(20, -dy)))) : 0);
+          });
+        }
+        const pad = document.getElementById('pitch-aim-pad');
+        if (pad) {
+          const updateAim = (e) => {
+            const rect = pad.getBoundingClientRect();
+            const nx = Math.max(0.08, Math.min(0.92, (e.clientX - rect.left) / rect.width));
+            const ny = Math.max(0.06, Math.min(0.94, (e.clientY - rect.top) / rect.height));
+            this.aimX = nx; this.aimY = ny;
+            const dot = document.getElementById('pitch-aim-dot');
+            if (dot) { dot.style.left = `${nx * 100}%`; dot.style.top = `${ny * 100}%`; }
+            const lineTxt = nx < 0.36 ? 'Leg' : nx > 0.64 ? 'Off' : 'Stumps';
+            let lenTxt = 'Good', delId = 'good';
+            if (ny < 0.24) { lenTxt = 'Yorker'; delId = 'yorker'; }
+            else if (ny < 0.45) { lenTxt = 'Full'; delId = 'full'; }
+            else if (ny > 0.74) { lenTxt = 'Bouncer'; delId = 'bouncer'; }
+            else if (window.matchEngine?.curr.bowlers[window.matchEngine.curr.bowlerIdx]?.player.isSpinner) { lenTxt = 'Spin'; delId = 'spin'; }
+            const lbl = document.getElementById('pitch-aim-label'); if (lbl) lbl.textContent = `${lenTxt} · ${lineTxt}`;
+            MatchCtrl.selectedDelivery = delId; MatchCtrl.renderTacticalButtons(); Stadium3D.setAimMarker(nx, ny, true);
+          };
+          let aiming = false;
+          pad.addEventListener('pointerdown', e => { aiming = true; updateAim(e); });
+          pad.addEventListener('pointermove', e => { if (aiming) updateAim(e); });
+          window.addEventListener('pointerup', () => { aiming = false; });
+        }
+        window.addEventListener('keydown', e => {
+          if (e.code !== 'Space' || e.target.tagName === 'INPUT') return;
+          if (window.matchEngine?.pendingCatch) { e.preventDefault(); MatchCtrl.handleCatch(true); }
+          else if (this.active) { e.preventDefault(); this.lockTiming(null); }
+        });
+      },
+
+      start(mode) {
+        if (this.active) return; this.bindInputs(); this.active = true; this.mode = mode;
+        const c = window.matchEngine.curr;
+        const skillRating = mode === 'bat' ? (c.batters[c.striker]?.player.bat || 78) : (c.bowlers[c.bowlerIdx]?.player.bowl || 78);
+        this.greenWidth = Math.max(14, Math.min(26, Math.round(12 + (skillRating - 60) * 0.34)));
+        this.greenStart = Math.round(50 - this.greenWidth / 2);
+        this.yellowWidth = Math.min(68, this.greenWidth + 34);
+        this.yellowStart = Math.round(50 - this.yellowWidth / 2);
+        this.speed = mode === 'bat' ? 2.35 : 2.1; this.cursorPos = 5; this.dir = 1;
+        document.getElementById('skill-zone-green').style.top = `${this.greenStart}%`;
+        document.getElementById('skill-zone-green').style.height = `${this.greenWidth}%`;
+        document.getElementById('skill-zone-yellow').style.top = `${this.yellowStart}%`;
+        document.getElementById('skill-zone-yellow').style.height = `${this.yellowWidth}%`;
+        document.getElementById('skill-title').textContent = mode === 'bat' ? 'HIT' : 'AIM';
+        const batSvg = `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M19.2 2.8l2 2c.4.4.4 1.1 0 1.5l-3.6 3.6-3.5-3.5 3.6-3.6c.4-.4 1.1-.4 1.5 0z" opacity=".8"/><path d="M13.3 7.2l3.5 3.5-7.8 7.8c-.7.7-1.9.7-2.6 0l-1-1c-.7-.7-.7-1.9 0-2.6l7.9-7.7z"/><path d="M14.7 8.7L8.4 15" stroke="#0f172a" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+        const ballSvg = `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M6.5 6.5c3.5 3.5 7.5 3.5 11 0"/><path d="M6.5 17.5c3.5-3.5 7.5-3.5 11 0"/></svg>`;
+        document.getElementById('skill-action-btn').innerHTML = mode === 'bat' ? batSvg : ballSvg;
+        document.getElementById('skill-overlay').classList.remove('hidden');
+        const step = () => {
+          if (!this.active) return;
+          this.cursorPos += this.dir * this.speed;
+          if (this.cursorPos >= 98) { this.cursorPos = 98; this.dir = -1; }
+          if (this.cursorPos <= 2) { this.cursorPos = 2; this.dir = 1; }
+          document.getElementById('skill-cursor').style.top = `${this.cursorPos}%`;
+          this.raf = requestAnimationFrame(step);
+        };
+        this.raf = requestAnimationFrame(step);
+      },
+
+      lockTiming(shotAngle = null) {
+        if (!this.active) return; this.cancel();
+        const quality = (this.cursorPos >= this.greenStart && this.cursorPos <= this.greenStart + this.greenWidth) ? 'perfect'
+          : (this.cursorPos >= this.yellowStart && this.cursorPos <= this.yellowStart + this.yellowWidth) ? 'good' : 'miss';
+        MatchCtrl.executeDelivery(this.mode === 'bat'
+          ? { batTiming: quality, shotAngle, enableCatchGame: false }
+          : { bowlAccuracy: quality === 'miss' ? 'wayward' : quality, shotAngle: null, enableCatchGame: true });
+      },
+
+      cancel() { this.active = false; this.swipeStart = null; if (this.raf) cancelAnimationFrame(this.raf); this.raf = null; document.getElementById('skill-overlay')?.classList.add('hidden'); },
+
+      startCatchMiniGame(msg) {
+        this.cancelCatch();
+        const popup = document.getElementById('catch-popup'), bar = document.getElementById('catch-timer-bar');
+        document.getElementById('catch-msg').textContent = msg; popup.classList.remove('hidden');
+        const duration = 1150, t0 = performance.now();
+        const tick = (now) => {
+          const left = Math.max(0, 1 - (now - t0) / duration);
+          if (bar) bar.style.width = `${left * 100}%`;
+          if (left > 0 && window.matchEngine?.pendingCatch) this.catchRaf = requestAnimationFrame(tick);
+        };
+        this.catchRaf = requestAnimationFrame(tick);
+        this.catchTimer = setTimeout(() => { if (window.matchEngine?.pendingCatch) MatchCtrl.handleCatch(false); }, duration);
+      },
+
+      cancelCatch() { clearTimeout(this.catchTimer); if (this.catchRaf) cancelAnimationFrame(this.catchRaf); document.getElementById('catch-popup')?.classList.add('hidden'); }
+    };
+
+    const MatchCtrl = {
+      selectedIntent: 'balanced', selectedDelivery: 'good', selectedField: 'balanced', crowdHype: 35, wormChart: null,
+
+      initMatchUI(restoredUI = null) {
+        SkillPlay.cancel(); SkillPlay.cancelCatch(); SkillPlay.bindInputs();
+        document.getElementById('hud-venue-label').textContent = `${window.matchEngine.stadium.name} • ${window.matchEngine.stadium.pitch}`;
+        const feed = document.getElementById('commentary-feed');
+        if (restoredUI && Array.isArray(restoredUI.commentary)) {
+          this.selectedIntent = restoredUI.selectedIntent || 'balanced';
+          this.selectedDelivery = restoredUI.selectedDelivery || 'good';
+          this.selectedField = restoredUI.selectedField || 'balanced';
+          this.crowdHype = restoredUI.crowdHype || 35;
+          feed.innerHTML = restoredUI.commentary.map(i => `<div class="${i.cls}">${i.text}</div>`).join('');
+        } else {
+          feed.innerHTML = '';
+          this.addCommentary(`🏏 Welcome to ${window.matchEngine.stadium.name}!`, 'system');
+          if (window.tossSummary) this.addCommentary(`🪙 Toss: ${window.tossSummary}`, 'system');
+        }
+        this.renderTacticalButtons();
+        this.initWormChart();
+        this.syncHUD();
+        this.updateWormChart();
+        this.updatePlayBtnLabel();
+        if (!restoredUI && window.matchEngine.isHumanBowling()) this.openBowlerModal();
+      },
+
+      updatePlayBtnLabel() {
+        const btn = document.getElementById('btn-bowl-ball');
+        if (!btn || !window.matchEngine) return;
+        const baseCls = 'btn w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 text-white keep-white flex items-center justify-center shadow-xl';
+        const batSvg = `<svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M19.2 2.8l2 2c.4.4.4 1.1 0 1.5l-3.6 3.6-3.5-3.5 3.6-3.6c.4-.4 1.1-.4 1.5 0z" opacity=".8"/><path d="M13.3 7.2l3.5 3.5-7.8 7.8c-.7.7-1.9.7-2.6 0l-1-1c-.7-.7-.7-1.9 0-2.6l7.9-7.7z"/><path d="M14.7 8.7L8.4 15" stroke="#0f172a" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+        const ballSvg = `<svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><path d="M6.5 6.5c3.5 3.5 7.5 3.5 11 0"/><path d="M6.5 17.5c3.5-3.5 7.5-3.5 11 0"/></svg>`;
+        btn.classList.remove('btn-fire', 'btn-spin', 'btn-aggressive', 'btn-calm', 'bg-emerald-600', 'hover:bg-emerald-500');
+
+        if (window.matchEngine.isHumanBatting()) {
+          const it = this.selectedIntent;
+          if (it === 'power' || it === 'lofted') btn.className = `${baseCls} btn-fire`;
+          else if (it === 'aggressive') btn.className = `${baseCls} btn-aggressive`;
+          else if (it === 'defensive' || it === 'rotate') btn.className = `${baseCls} btn-calm`;
+          else btn.className = `${baseCls} bg-emerald-600 hover:bg-emerald-500`;
+          btn.innerHTML = batSvg;
+          btn.title = 'Bat';
+          btn.setAttribute('aria-label', 'Bat');
+          return;
+        }
+
+        if (window.matchEngine.isHumanBowling()) {
+          const del = this.selectedDelivery;
+          const bw = window.matchEngine.curr.bowlers[window.matchEngine.curr.bowlerIdx]?.player;
+          if (del === 'yorker' || del === 'bouncer' || (del === 'full' && (!bw || !bw.isSpinner))) btn.className = `${baseCls} btn-fire`;
+          else if (del === 'spin' || (bw && bw.isSpinner)) btn.className = `${baseCls} btn-spin`;
+          else if (del === 'slower') btn.className = `${baseCls} btn-aggressive`;
+          else btn.className = `${baseCls} bg-emerald-600 hover:bg-emerald-500`;
+          btn.innerHTML = ballSvg;
+          btn.title = 'Bowl';
+          btn.setAttribute('aria-label', 'Bowl');
+          return;
+        }
+
+        btn.className = `${baseCls} bg-emerald-600 hover:bg-emerald-500`;
+        btn.innerHTML = `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>`;
+        btn.title = 'Next Ball';
+        btn.setAttribute('aria-label', 'Next Ball');
+      },
+
+      renderTacticalButtons() {
+        const intentColors = {
+          defensive: 'from-slate-800 to-slate-900 border-slate-400/50 text-slate-100',
+          rotate: 'from-emerald-800 to-teal-900 border-emerald-400/60 text-emerald-100',
+          balanced: 'from-blue-800 to-indigo-900 border-sky-400/60 text-sky-100',
+          aggressive: 'from-amber-700 to-orange-800 border-amber-300/70 text-amber-50',
+          lofted: 'from-orange-700 to-rose-800 border-orange-300/70 text-orange-50',
+          power: 'from-rose-700 to-red-900 border-rose-300/80 text-white'
+        };
+        const delColors = {
+          good: 'from-emerald-800 to-emerald-950 border-emerald-400/60 text-emerald-100',
+          yorker: 'from-rose-800 to-red-950 border-rose-400/70 text-rose-100',
+          bouncer: 'from-amber-700 to-orange-900 border-amber-300/70 text-amber-50',
+          full: 'from-sky-800 to-blue-950 border-sky-400/60 text-sky-100',
+          slower: 'from-yellow-700 to-amber-900 border-yellow-300/70 text-yellow-50',
+          spin: 'from-violet-800 to-indigo-950 border-violet-300/70 text-violet-100'
+        };
+        const fldColors = {
+          attacking: 'from-rose-800 to-red-950 border-rose-400/70 text-rose-100',
+          balanced: 'from-indigo-800 to-slate-900 border-indigo-400/60 text-indigo-100',
+          defensive: 'from-teal-800 to-emerald-950 border-teal-400/60 text-teal-100'
+        };
+
+        const intentEl = document.getElementById('intent-btn-grid');
+        if (intentEl) {
+          intentEl.innerHTML = BATTING_INTENTS.map(i => `<button onclick="MatchCtrl.setIntent('${i.id}')" class="btn px-2.5 py-1 rounded-md border bg-gradient-to-b ${intentColors[i.id] || ''} keep-white font-bold text-[10px] sm:text-[11px] whitespace-nowrap transition-all ${this.selectedIntent === i.id ? 'ring-2 ring-amber-300 scale-105 shadow-[0_0_12px_rgba(251,191,36,0.45)] opacity-100' : 'opacity-85 hover:opacity-100'}">${i.label}</button>`).join('');
+        }
+        const lengthTypes = DELIVERY_TYPES.filter(d => ['bouncer', 'good', 'full', 'yorker'].includes(d.id));
+        const varTypes = DELIVERY_TYPES.filter(d => ['slower', 'spin'].includes(d.id));
+        const lenEl = document.getElementById('length-btn-grid');
+        if (lenEl) {
+          lenEl.innerHTML = lengthTypes.map(d => `<button onclick="MatchCtrl.setDelivery('${d.id}')" class="btn px-2.5 py-1 rounded-md border bg-gradient-to-b ${delColors[d.id] || ''} keep-white font-bold text-[10px] sm:text-[11px] whitespace-nowrap transition-all ${this.selectedDelivery === d.id ? 'ring-2 ring-amber-300 scale-105 shadow-[0_0_12px_rgba(251,191,36,0.45)] opacity-100' : 'opacity-85 hover:opacity-100'}">${d.label}</button>`).join('');
+        }
+        const varEl = document.getElementById('variation-btn-grid');
+        if (varEl) {
+          varEl.innerHTML = varTypes.map(d => `<button onclick="MatchCtrl.setDelivery('${d.id}')" class="btn px-2.5 py-1 rounded-md border bg-gradient-to-b ${delColors[d.id] || ''} keep-white font-bold text-[10px] sm:text-[11px] whitespace-nowrap transition-all ${this.selectedDelivery === d.id ? 'ring-2 ring-amber-300 scale-105 shadow-[0_0_12px_rgba(251,191,36,0.45)] opacity-100' : 'opacity-85 hover:opacity-100'}">${d.label}</button>`).join('');
+        }
+        const fldEl = document.getElementById('field-btn-grid');
+        if (fldEl) {
+          fldEl.innerHTML = FIELD_PRESETS.map(f => `<button onclick="MatchCtrl.setField('${f.id}')" class="btn px-2.5 py-1 rounded-md border bg-gradient-to-b ${fldColors[f.id] || ''} keep-white font-bold text-[10px] sm:text-[11px] whitespace-nowrap transition-all ${this.selectedField === f.id ? 'ring-2 ring-amber-300 scale-105 shadow-[0_0_12px_rgba(251,191,36,0.45)] opacity-100' : 'opacity-85 hover:opacity-100'}">${f.label}</button>`).join('');
+        }
+      },
+
+      setIntent(id) { this.selectedIntent = id; this.renderTacticalButtons(); this.updatePlayBtnLabel(); },
+      setDelivery(id) { this.selectedDelivery = id; this.renderTacticalButtons(); this.updatePlayBtnLabel(); },
+      setField(id) { this.selectedField = id; this.renderTacticalButtons(); Stadium3D.updateFieldPositions(id); },
+
+      playBall() {
+        const eng = window.matchEngine;
+        if (!eng || eng.matchOver || eng.pendingDRS || eng.pendingCatch) return;
+        const skillOn = document.getElementById('cfg-touch-skill')?.checked;
+        if (skillOn && (eng.isHumanBatting() || eng.isHumanBowling())) {
+          if (SkillPlay.active) SkillPlay.lockTiming(null);
+          else SkillPlay.start(eng.isHumanBatting() ? 'bat' : 'bowl');
+          return;
+        }
+        this.executeDelivery(null);
+      },
+
+      executeDelivery(skillInput) {
+        const eng = window.matchEngine; if (!eng || eng.matchOver || eng.pendingDRS || eng.pendingCatch) return;
+        const prevInn = eng.inningsNum;
+        const res = eng.simulateBall(this.selectedIntent, this.selectedDelivery, this.selectedField, false, skillInput);
+        if (res.awaitingCatch) { AudioFX.playChime(); this.addCommentary(res.comm, 'system'); SkillPlay.startCatchMiniGame(res.comm); return; }
+        if (res.awaitingDRS) { document.getElementById('drs-msg').textContent = res.comm; document.getElementById('drs-bar').classList.remove('hidden'); this.addCommentary(res.comm, 'system'); return; }
+        this.processBallResult(res, prevInn);
+      },
+
+      handleCatch(caught) { SkillPlay.cancelCatch(); if (!window.matchEngine?.pendingCatch) return; const p = window.matchEngine.inningsNum; const r = window.matchEngine.resolveCatch(caught); if (r) this.processBallResult(r, p); },
+      handleDRS(take) { document.getElementById('drs-bar').classList.add('hidden'); const p = window.matchEngine.inningsNum; const r = window.matchEngine.resolveDRS(take); if (r) this.processBallResult(r, p); },
+
+      processBallResult(res, prevInn) {
+        const eng = window.matchEngine;
+        Stadium3D.animateDelivery(res.runs || 0, res.isWicket, res.shotAngle ?? null);
+        document.getElementById('hud-ball-speed').textContent = `${res.speedKmh || 138} km/h`;
+        const shotDistEl = document.getElementById('hud-shot-dist');
+        if (res.isWicket) { this.crowdHype = Math.min(100, this.crowdHype + 28); if (shotDistEl) shotDistEl.textContent = 'TIMBER!'; AudioFX.playWicket(); this.flashEvent('WICKET!', 'bg-rose-600/90 border-rose-300'); this.addCommentary(res.comm, 'wicket'); }
+        else if (res.runs === 6) { const dm = Math.round(78 + Math.random() * 28); this.crowdHype = Math.min(100, this.crowdHype + 26); if (shotDistEl) shotDistEl.textContent = `${dm}m SIX!`; AudioFX.playBatCrack(1.5); AudioFX.playCrowdCheer(); this.flashEvent(`SIX! ${dm}m`, 'bg-emerald-600/90 border-emerald-300'); this.addCommentary(`${res.comm} (${dm}m)`, 'boundary'); }
+        else if (res.runs === 4) { this.crowdHype = Math.min(100, this.crowdHype + 14); if (shotDistEl) shotDistEl.textContent = 'CRACKING 4!'; AudioFX.playBatCrack(1.3); this.flashEvent('FOUR!', 'bg-sky-600/90 border-sky-300'); this.addCommentary(res.comm, 'boundary'); }
+        else { this.crowdHype = Math.max(20, this.crowdHype - 3); if (shotDistEl) shotDistEl.textContent = ''; AudioFX.playBatCrack(0.8); this.addCommentary(res.comm, 'normal'); }
+        document.getElementById('hud-hype-fill').style.width = `${this.crowdHype}%`;
+        if (res.milestone) { this.addCommentary(`🌟 ${res.milestone}`, 'system'); UI.toast(res.milestone, 'success'); }
+        this.syncHUD(); this.updateWormChart(); MatchStore.save(false);
+
+        if (eng.matchOver) {
+          setTimeout(() => { window.location.href = 'summary.html'; }, 650);
+          return;
+        }
+        if (res.inningsEnded && eng.inningsNum !== prevInn) {
+          Stadium3D.updateTeamColors(eng.curr.batTeam.color, eng.curr.bowlTeam.color);
+          const msg = eng.isSuperOver ? '⚡ SUPER OVER!' : `INNINGS BREAK! ${eng.curr.batTeam.name} need ${eng.curr.target} runs!`;
+          this.addCommentary(msg, 'system'); UI.toast(msg, 'info');
+          if (eng.isHumanBowling()) this.openBowlerModal();
+          return;
+        }
+        if (res.overCompleted && eng.isHumanBowling()) this.openBowlerModal();
+      },
+
+      simOver() {
+        const eng = window.matchEngine; if (!eng || eng.matchOver) return;
+        SkillPlay.cancel(); SkillPlay.cancelCatch();
+        if (eng.pendingCatch) eng.resolveCatch(true);
+        if (eng.pendingDRS) { eng.resolveDRS(false); document.getElementById('drs-bar').classList.add('hidden'); }
+        const useAuto = document.getElementById('cfg-auto-tactics').checked;
+        const startOv = Math.floor(eng.curr.legalBalls / 6), startInn = eng.inningsNum; let guard = 0;
+        while (!eng.matchOver && eng.inningsNum === startInn && Math.floor(eng.curr.legalBalls / 6) === startOv && guard < 18) {
+          const r = eng.simulateBall(this.selectedIntent, this.selectedDelivery, this.selectedField, useAuto);
+          if (r.awaitingDRS) eng.resolveDRS(false); guard++;
+        }
+        this.syncHUD(); this.updateWormChart();
+        this.addCommentary(`⏩ Over ${startOv + 1} completed — Score: ${eng.curr.score}/${eng.curr.wickets}`, 'system');
+        MatchStore.save(false);
+        if (eng.matchOver) { window.location.href = 'summary.html'; return; }
+        if (eng.inningsNum !== startInn) UI.toast(`${eng.curr.batTeam.name} need ${eng.curr.target} runs!`, 'info');
+        if (eng.isHumanBowling()) this.openBowlerModal();
+      },
+
+      simInnings() {
+        const eng = window.matchEngine; if (!eng || eng.matchOver) return;
+        SkillPlay.cancel(); SkillPlay.cancelCatch();
+        if (eng.pendingCatch) eng.resolveCatch(true);
+        if (eng.pendingDRS) { eng.resolveDRS(false); document.getElementById('drs-bar').classList.add('hidden'); }
+        const useAuto = document.getElementById('cfg-auto-tactics').checked;
+        const inn = eng.inningsNum; let g = 0;
+        while (!eng.matchOver && eng.inningsNum === inn && g < 450) {
+          const r = eng.simulateBall(this.selectedIntent, this.selectedDelivery, this.selectedField, useAuto);
+          if (r.awaitingDRS) eng.resolveDRS(false);
+          if (r.overCompleted && eng.isHumanBowling() && !r.inningsEnded) {
+            eng.curr.thisOver = [];
+            eng.curr.bowlerIdx = eng.pickBestBowlerIndex(eng.curr.bowlers, eng.curr.lastBowlerIdx, eng.isSuperOver ? 1 : eng.maxOversPerBowler, Math.floor(eng.curr.legalBalls / 6));
+          }
+          g++;
+        }
+        this.syncHUD(); this.updateWormChart(); MatchStore.save(false);
+        if (eng.matchOver) window.location.href = 'summary.html';
+        else { UI.toast(`${eng.curr.batTeam.name} need ${eng.curr.target} runs!`, 'info'); if (eng.isHumanBowling()) this.openBowlerModal(); }
+      },
+
+      openBowlerModal() {
+        const eng = window.matchEngine, c = eng.curr, maxOv = eng.isSuperOver ? 1 : eng.maxOversPerBowler;
+        document.getElementById('bowler-modal-sub').textContent = `Max ${maxOv} over(s) per bowler • Cannot bowl consecutive overs`;
+        document.getElementById('bowler-select-list').innerHTML = c.bowlers.map((b, idx) => {
+          const ov = Math.floor(b.balls / 6), disabled = idx === c.lastBowlerIdx || ov >= maxOv;
+          return `<button ${disabled ? 'disabled' : `onclick="MatchCtrl.selectBowler(${idx})"`} class="w-full flex items-center justify-between p-2.5 rounded-xl border text-left text-xs ${disabled ? 'bg-slate-900/40 border-slate-800 text-slate-600 cursor-not-allowed' : 'btn bg-slate-900 hover:bg-slate-800 border-slate-700 text-white'}"><div><div class="font-bold">${b.player.name} <span class="text-[10px] text-sky-400">(${b.player.bowlStyle})</span></div><div class="text-[10px] text-slate-400">Bowl ${b.player.bowl} • ${b.player.ability}</div></div><div class="text-right font-mono text-[11px]"><div>${eng.formatOvers(b.balls)}-${b.runs}-${b.wickets}</div></div></button>`;
+        }).join('');
+        const m = document.getElementById('modal-bowler'); m.classList.remove('hidden'); m.classList.add('flex');
+      },
+
+      selectBowler(idx) {
+        const c = window.matchEngine.curr; c.thisOver = []; c.bowlerIdx = idx;
+        const m = document.getElementById('modal-bowler'); m.classList.add('hidden'); m.classList.remove('flex');
+        this.syncHUD(); MatchStore.save(false);
+      },
+
+      flashEvent(text, cls) {
+        const wrap = document.getElementById('event-banner'), inner = document.getElementById('event-banner-inner');
+        inner.textContent = text;
+        inner.className = `event-pop px-8 py-4 rounded-2xl font-display text-3xl sm:text-5xl font-extrabold tracking-wider text-white keep-white shadow-2xl border-2 ${cls}`;
+        wrap.classList.remove('hidden'); clearTimeout(this._evTimer); this._evTimer = setTimeout(() => wrap.classList.add('hidden'), 1100);
+      },
+
+      addCommentary(text, type = 'normal') {
+        const feed = document.getElementById('commentary-feed');
+        const color = type === 'wicket' ? 'border-rose-500 bg-rose-950/40 text-rose-200' : type === 'boundary' ? 'border-emerald-500 bg-emerald-950/40 text-emerald-200' : type === 'system' ? 'border-amber-500 bg-amber-950/30 text-amber-200' : 'border-slate-700 bg-slate-900/70 text-slate-300';
+        const item = document.createElement('div'); item.className = `p-2 rounded-lg border-l-2 ${color}`; item.textContent = text; feed.prepend(item);
+      },
+
+      syncHUD() {
+        const eng = window.matchEngine, c = eng.curr;
+        const badge = document.getElementById('hud-bat-badge'); badge.textContent = c.batTeam.short; badge.style.backgroundColor = c.batTeam.color;
+        document.getElementById('hud-score').textContent = `${c.score}/${c.wickets}`;
+        document.getElementById('hud-overs').textContent = `(${eng.formatOvers(c.legalBalls)} / ${eng.isSuperOver ? 1 : eng.maxOvers})`;
+        document.getElementById('hud-crr').textContent = c.legalBalls ? ((c.score / c.legalBalls) * 6).toFixed(2) : '0.00';
+        Stadium3D.updateJumbotron(c.batTeam.short, `${c.score}/${c.wickets}`, `${eng.formatOvers(c.legalBalls)} / ${eng.isSuperOver ? 1 : eng.maxOvers}`, c.target ? `TARGET ${c.target}` : eng.stadium.name.split(',')[0]);
+
+        const chaseBox = document.getElementById('hud-chase-box');
+        if (c.target) {
+          const need = Math.max(0, c.target - c.score), rem = Math.max(0, c.maxBalls - c.legalBalls);
+          document.getElementById('hud-chase-text').textContent = `Need ${need} off ${rem}b (RRR ${rem ? ((need / rem) * 6).toFixed(2) : '0.00'})`;
+          chaseBox.classList.remove('hidden');
+        } else chaseBox.classList.add('hidden');
+
+        const ov = Math.floor(c.legalBalls / 6);
+        document.getElementById('hud-phase-badge').textContent = eng.isSuperOver ? 'SUPER OVER' : ov < eng.powerplayOvers ? 'POWERPLAY' : ov >= eng.maxOvers - 4 ? 'DEATH OVERS' : 'MIDDLE OVERS';
+        const s = c.batters[c.striker], ns = c.batters[c.nonStriker], bw = c.bowlers[c.bowlerIdx];
+        document.getElementById('hud-striker').textContent = s ? `* ${s.player.name} — ${s.runs} (${s.balls})` : '-';
+        document.getElementById('hud-nonstriker').textContent = ns ? `  ${ns.player.name} — ${ns.runs} (${ns.balls})` : '-';
+        document.getElementById('hud-bowler').textContent = bw ? `${bw.player.name} — ${bw.wickets}/${bw.runs} (${eng.formatOvers(bw.balls)})` : '-';
+        document.getElementById('hud-partnership').textContent = `Partnership: ${c.partnershipRuns} (${c.partnershipBalls}b)`;
+        const mc = document.getElementById('hud-mini-crease'); if (mc && s && bw) mc.textContent = `*${s.player.name.split(' ').pop()} ${s.runs}(${s.balls}) • ${bw.player.name.split(' ').pop()} ${bw.wickets}/${bw.runs}`;
+
+        document.getElementById('this-over-pills').innerHTML = c.thisOver.length
+          ? c.thisOver.map(b => `<span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold ${b === 'W' ? 'bg-rose-600 text-white keep-white' : b === '6' ? 'bg-emerald-600 text-white keep-white' : b === '4' ? 'bg-sky-600 text-white keep-white' : (b === 'Wd' || b === 'Nb') ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-200'}">${b}</span>`).join('')
+          : '<span class="text-slate-500 text-[11px]">New over</span>';
+
+        const humanBat = eng.isHumanBatting(), humanBowl = eng.isHumanBowling();
+        const showBat = eng.matchMode !== 'ai_vs_ai' && (humanBat || eng.matchMode === 'two_player');
+        const showBowl = eng.matchMode !== 'ai_vs_ai' && (humanBowl || eng.matchMode === 'two_player');
+        document.getElementById('controls-batting')?.classList.toggle('hidden', !showBat);
+        document.getElementById('controls-bowling')?.classList.toggle('hidden', !showBowl);
+        document.getElementById('controls-bowling-pad')?.classList.toggle('hidden', !showBowl);
+        document.getElementById('controls-batting-spacer')?.classList.toggle('hidden', showBowl);
+        document.getElementById('control-role-badge').textContent = eng.matchMode === 'two_player' ? `${c.batTeam.short} BAT · ${c.bowlTeam.short} BOWL` : humanBat ? 'BATTING' : humanBowl ? 'BOWLING' : 'AI SPECTATOR';
+        Stadium3D.setAimMarker(SkillPlay.aimX, SkillPlay.aimY, humanBowl);
+        this.updatePlayBtnLabel();
+      },
+
+      initWormChart() {
+        const canvas = document.getElementById('worm-chart'); if (!canvas || typeof Chart === 'undefined') return;
+        if (this.wormChart) this.wormChart.destroy();
+        this.wormChart = new Chart(canvas.getContext('2d'), {
+          type: 'line', data: { labels: ['Ov 0'], datasets: [] },
+          options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11, weight: 'bold' } } } }, scales: { x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }, y: { beginAtZero: true, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } } } }
+        });
+      },
+
+      updateWormChart() {
+        if (!this.wormChart || !window.matchEngine) return;
+        const all = [...window.matchEngine.inningsData, window.matchEngine.curr].slice(0, 2);
+        const maxLen = Math.max(...all.map(x => x.overTotals.length), 1);
+        this.wormChart.data.labels = Array.from({ length: maxLen }, (_, i) => `Ov ${i}`);
+        this.wormChart.data.datasets = all.map(inn => ({ label: inn.batTeam.short, data: inn.overTotals, borderColor: inn.batTeam.color, backgroundColor: inn.batTeam.color, tension: 0.25, borderWidth: 2, pointRadius: 2 }));
+        this.wormChart.update('none');
+      }
+    };
+
+    const UI = {
+      toast(msg, type = 'info') {
+        const c = document.getElementById('toast-container'), el = document.createElement('div');
+        el.className = `${type === 'success' ? 'bg-emerald-600' : type === 'warn' ? 'bg-amber-600' : 'bg-slate-800 border border-slate-600'} text-white keep-white text-xs font-semibold px-3.5 py-2.5 rounded-xl shadow-xl pointer-events-auto`;
+        el.textContent = msg; c.appendChild(el); setTimeout(() => el.remove(), 3000);
+      },
+      toggleScorecardModal() {
+        const m = document.getElementById('modal-scorecard');
+        if (m.classList.contains('hidden')) {
+          const eng = window.matchEngine, list = [...eng.inningsData]; if (!eng.matchOver) list.push(eng.curr);
+          document.getElementById('live-scorecard-content').innerHTML = list.map(inn => `
+            <div class="card rounded-2xl p-4 space-y-3 text-xs">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2"><span class="font-display text-base font-bold text-white">${inn.batTeam.name}</span><span class="font-display text-base font-extrabold text-amber-300">${inn.score}/${inn.wickets} (${Math.floor(inn.legalBalls / 6)}.${inn.legalBalls % 6})</span></div>
+              <table class="w-full text-left"><thead><tr class="text-[10px] uppercase text-slate-500 border-b border-slate-800"><th>Batter</th><th class="text-right">R</th><th class="text-right">B</th><th class="text-right">4s</th><th class="text-right">6s</th></tr></thead><tbody>${inn.batters.filter(b => b.balls > 0 || b.out).map(b => `<tr class="border-b border-slate-800/70"><td class="py-1.5 font-semibold text-white">${b.player.name}<div class="text-[10px] text-slate-400 font-normal">${b.dismissal}</div></td><td class="py-1.5 text-right font-bold text-emerald-300">${b.runs}</td><td class="py-1.5 text-right text-slate-300">${b.balls}</td><td class="py-1.5 text-right text-slate-400">${b.fours}</td><td class="py-1.5 text-right text-slate-400">${b.sixes}</td></tr>`).join('') || '<tr><td colspan="5" class="py-2 text-slate-500">Yet to bat</td></tr>'}</tbody></table>
+              <table class="w-full text-left pt-2"><thead><tr class="text-[10px] uppercase text-slate-500 border-b border-slate-800"><th>Bowler</th><th class="text-right">O</th><th class="text-right">R</th><th class="text-right">W</th></tr></thead><tbody>${inn.bowlers.filter(b => b.balls > 0).map(b => `<tr class="border-b border-slate-800/70"><td class="py-1.5 font-semibold text-white">${b.player.name}</td><td class="py-1.5 text-right text-slate-300">${Math.floor(b.balls / 6)}.${b.balls % 6}</td><td class="py-1.5 text-right text-slate-300">${b.runs}</td><td class="py-1.5 text-right font-bold text-sky-300">${b.wickets}</td></tr>`).join('') || '<tr><td colspan="4" class="py-2 text-slate-500">No overs bowled</td></tr>'}</tbody></table>
+            </div>
+          `).join('');
+          m.classList.remove('hidden'); m.classList.add('flex');
+        } else { m.classList.add('hidden'); m.classList.remove('flex'); }
+      }
+    };
+
+    window.addEventListener('beforeunload', (e) => {
+      if (window.matchEngine && !window.matchEngine.matchOver) {
+        e.preventDefault();
+        e.returnValue = 'Match is auto-saved! Reloading will resume right here.';
+        return e.returnValue;
+      }
+    });
+
+    // Safe navigation helper that prevents SyntaxError in sandboxed/preview iframes
+    function safeNavigate(url) {
+      try {
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+          window.location.href = url;
+        } else {
+          UI.toast(`Preview mode: would open ${url}`, 'info');
+        }
+      } catch (e) {
+        UI.toast(`Preview mode: would open ${url}`, 'info');
+      }
+    }
+
+    // Minimal fallback squads so match.html can run standalone in Preview mode
+    function getDefaultDemoTeams() {
+      const make = (name, role, bat, bowl, field, ability, isSpinner = false) => ({
+        uid: 'P' + Math.random().toString(36).slice(2, 9),
+        name, role, bat, bowl, field, ovr: Math.round((bat + bowl + field) / 3),
+        nat: 'IND', ability, points: 950,
+        bowlStyle: isSpinner ? 'Leg-Spin' : 'Right-Arm Fast',
+        isSpinner, paceSkill: bat, spinSkill: bat, power: bat
+      });
+      return {
+        A: {
+          name: 'Royal Challengers', short: 'RCB', color: '#dc2626',
+          players: [
+            make('Virat Kohli', 'Opener', 96, 28, 93, 'Chase Master'),
+            make('Phil Salt', 'WK-Batter', 88, 15, 86, 'Powerplay Destroyer'),
+            make('Rajat Patidar', 'Middle-Order', 87, 20, 84, 'Spin Basher'),
+            make('Liam Livingstone', 'All-Rounder', 86, 76, 87, 'Monster Sixes', true),
+            make('Jitesh Sharma', 'WK-Batter', 83, 12, 85, 'Death Finisher'),
+            make('Tim David', 'Finisher', 86, 30, 85, 'Death-Over Monster'),
+            make('Krunal Pandya', 'All-Rounder', 76, 81, 86, 'Economical Orthodox', true),
+            make('Bhuvneshwar Kumar', 'Fast Bowler', 44, 88, 82, 'Swing King'),
+            make('Josh Hazlewood', 'Fast Bowler', 34, 91, 82, 'Metronome Accuracy'),
+            make('Yash Dayal', 'Fast Bowler', 30, 83, 78, 'Left-Arm Swing'),
+            make('Suyash Sharma', 'Spinner', 24, 82, 76, 'Quick Leg-Break', true)
+          ]
+        },
+        B: {
+          name: 'Mumbai Indians', short: 'MI', color: '#2563eb',
+          players: [
+            make('Rohit Sharma', 'Opener', 93, 28, 85, 'Hitman Pull Shot'),
+            make('Ryan Rickelton', 'WK-Batter', 84, 14, 84, 'Aggressive Leftie'),
+            make('Suryakumar Yadav', 'Middle-Order', 95, 22, 89, 'Mr. 360 Innovations'),
+            make('Tilak Varma', 'Middle-Order', 87, 45, 86, 'Ice-Cool Leftie'),
+            make('Hardik Pandya', 'All-Rounder', 87, 85, 91, 'Clutch Finisher & Pace'),
+            make('Will Jacks', 'All-Rounder', 86, 72, 85, 'Explosive Off-Spin AR', true),
+            make('Naman Dhir', 'All-Rounder', 81, 62, 82, 'Clean Striker'),
+            make('Mitchell Santner', 'All-Rounder', 74, 86, 89, 'Darting Left-Arm Spin', true),
+            make('Deepak Chahar', 'Fast Bowler', 52, 85, 80, 'Powerplay Swinger'),
+            make('Trent Boult', 'Fast Bowler', 40, 91, 86, 'First-Over Wicket'),
+            make('Jasprit Bumrah', 'Fast Bowler', 36, 97, 84, 'Unplayable Yorker')
+          ]
+        }
+      };
+    }
+
+    window.onload = async function () {
+      ThemeMgr.init();
+      const savedSnap = await MatchStore.load();
+      if (savedSnap && savedSnap.engine && !savedSnap.engine.matchOver) {
+        window.matchEngine = CricketMatchEngine.fromSnapshot(savedSnap.engine);
+        window.tossSummary = savedSnap.tossSummary || '';
+        Stadium3D.init(window.matchEngine.timeOfDay, window.matchEngine.curr.batTeam, window.matchEngine.curr.bowlTeam);
+        MatchCtrl.initMatchUI(savedSnap.ui);
+        UI.toast('Resumed saved live match!', 'success');
+        return;
+      }
+      // Otherwise start fresh from squads.html + setup.html (or demo fallback in Preview)
+      let teams = null, setup = null;
+      try {
+        const tr = localStorage.getItem('cricketverse_teams_v2');
+        if (tr) teams = JSON.parse(tr).teams;
+        const sr = localStorage.getItem('cricketverse_setup_v1');
+        if (sr) setup = JSON.parse(sr);
+      } catch (e) {}
+      if (!teams || !teams.A || !teams.B || !teams.A.players.length || !teams.B.players.length) {
+        teams = getDefaultDemoTeams();
+        UI.toast('Loaded demo RCB vs MI squads for Preview!', 'info');
+      }
+      if (!setup) {
+        setup = { stadiumId: 'wankhede', maxOvers: 20, matchMode: 'user_vs_ai', aiDifficulty: 'pro', timeOfDay: 'night', firstBatIsUser: true, tossSummary: 'RCB won the toss and elected to bat first.' };
+      }
+      window.tossSummary = setup.tossSummary || '';
+      const stadium = STADIUMS.find(s => s.id === setup.stadiumId) || STADIUMS[0];
+      window.matchEngine = new CricketMatchEngine({
+        seed: setup.seed || '',
+        userTeam: teams.A,
+        aiTeam: teams.B,
+        matchMode: setup.matchMode || 'user_vs_ai',
+        stadium,
+        maxOvers: setup.maxOvers || 20,
+        aiDifficulty: setup.aiDifficulty || 'pro',
+        timeOfDay: setup.timeOfDay || 'night',
+        firstBatIsUser: setup.firstBatIsUser !== false
+      });
+      Stadium3D.init(window.matchEngine.timeOfDay, window.matchEngine.curr.batTeam, window.matchEngine.curr.bowlTeam);
+      MatchCtrl.initMatchUI(null);
+      MatchStore.save(false);
+    };
+  </script>
+</body>
+</html>
