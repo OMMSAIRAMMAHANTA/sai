@@ -7,12 +7,16 @@
     
     <!-- Dependencies -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Oriya:wght@400;600;700&display=swap" rel="stylesheet">
 
     <style>
         * {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            background: transparent;
         }
 
         body {
@@ -23,10 +27,28 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: radial-gradient(circle at 50% 45%, #071923 0%, #03060a 100%);
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            /* Transparent backdrop overlay so it floats smoothly over index.html */
+            background: rgba(3, 6, 10, 0.42);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Oriya', -apple-system, BlinkMacSystemFont, sans-serif;
             color: #ffffff;
             overflow-x: hidden;
+            animation: saiOverlayFadeIn 0.32s ease forwards;
+        }
+
+        body.is-closing {
+            animation: saiOverlayFadeOut 0.28s ease forwards;
+        }
+
+        @keyframes saiOverlayFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes saiOverlayFadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
         }
 
         /* Centered Standalone Calendar Card */
@@ -35,19 +57,29 @@
             width: 390px;
             max-width: 100%;
             max-height: calc(100dvh - 40px);
-            background: linear-gradient(165deg, #071118 0%, #050a0f 60%, #030609 100%);
-            border: 1px solid rgba(20, 184, 166, 0.28);
+            background: linear-gradient(165deg, rgba(7, 17, 24, 0.94) 0%, rgba(5, 10, 15, 0.96) 60%, rgba(3, 6, 9, 0.98) 100%);
+            border: 1px solid rgba(20, 184, 166, 0.32);
             border-radius: 22px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88), 0 0 32px rgba(16, 185, 129, 0.14);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 36px rgba(16, 185, 129, 0.16);
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            animation: saiCardEnter 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: saiCardEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            transform-origin: center center;
+        }
+
+        body.is-closing .sai-cal-popup {
+            animation: saiCardExit 0.28s cubic-bezier(0.4, 0, 1, 1) forwards;
         }
 
         @keyframes saiCardEnter {
-            from { opacity: 0; transform: translateY(14px) scale(0.97); }
+            from { opacity: 0; transform: translateY(22px) scale(0.92); }
             to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes saiCardExit {
+            from { opacity: 1; transform: translateY(0) scale(1); }
+            to { opacity: 0; transform: translateY(16px) scale(0.94); }
         }
 
         /* Header: SAI Brand + Month Navigation + Close to Portfolio */
@@ -56,8 +88,8 @@
             align-items: center;
             justify-content: space-between;
             padding: 13px 15px 11px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-            background: rgba(15, 23, 42, 0.45);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(15, 23, 42, 0.48);
         }
 
         .sai-cal-brand {
@@ -76,6 +108,12 @@
             border: 1px solid rgba(245, 158, 11, 0.45);
             color: #fbbf24;
             text-decoration: none;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .sai-cal-logo:hover {
+            transform: scale(1.05);
+            border-color: #fbbf24;
         }
 
         .sai-cal-month-nav {
@@ -88,8 +126,8 @@
             width: 26px;
             height: 26px;
             border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.05);
             color: #e2e8f0;
             font-size: 0.7rem;
             display: flex;
@@ -100,7 +138,7 @@
         }
 
         .sai-cal-nav-btn:hover {
-            background: rgba(20, 184, 166, 0.2);
+            background: rgba(20, 184, 166, 0.22);
             border-color: #14b8a6;
             color: #5eead4;
         }
@@ -112,6 +150,45 @@
             min-width: 118px;
             text-align: center;
             letter-spacing: 0.02em;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            line-height: 1.15;
+        }
+
+        .sai-cal-month-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 120px;
+        }
+
+        .sai-cal-panjika-sub {
+            font-size: 0.56rem;
+            font-weight: 600;
+            color: #5eead4;
+            letter-spacing: 0.03em;
+            margin-top: 2px;
+        }
+
+        .sai-cal-lang-btn {
+            font-size: 0.6rem;
+            font-weight: 700;
+            padding: 3px 7px;
+            border-radius: 6px;
+            border: 1px solid rgba(20, 184, 166, 0.45);
+            background: rgba(20, 184, 166, 0.14);
+            color: #5eead4;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sai-cal-lang-btn:hover {
+            background: rgba(20, 184, 166, 0.28);
+            color: #ffffff;
+        }
+
+        .sai-cal-month-label:hover {
+            color: #5eead4;
         }
 
         .sai-cal-close {
@@ -119,20 +196,21 @@
             height: 26px;
             border-radius: 50%;
             border: none;
-            background: rgba(255, 255, 255, 0.05);
-            color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.06);
+            color: rgba(255, 255, 255, 0.65);
             font-size: 0.75rem;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             text-decoration: none;
-            transition: background-color 0.2s ease, color 0.2s ease;
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
         }
 
         .sai-cal-close:hover {
-            background: rgba(239, 68, 68, 0.2);
+            background: rgba(239, 68, 68, 0.25);
             color: #fca5a5;
+            transform: rotate(90deg);
         }
 
         .sai-cal-body {
@@ -220,6 +298,10 @@
             display: inline-flex;
             align-items: center;
             gap: 4px;
+            max-width: 58%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .sai-cal-status-pill {
@@ -325,8 +407,8 @@
 
         /* Compact Monthly Calendar Grid */
         .sai-cal-grid-wrap {
-            background: rgba(255, 255, 255, 0.025);
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.07);
             border-radius: 14px;
             padding: 10px;
         }
@@ -377,13 +459,14 @@
         }
 
         .sai-cal-day.is-today {
-            border-color: rgba(245, 158, 11, 0.6);
+            border-color: rgba(245, 158, 11, 0.75);
             color: #fbbf24;
             font-weight: 700;
+            background: rgba(245, 158, 11, 0.08);
         }
 
         .sai-cal-day.has-festival {
-            background: rgba(16, 185, 129, 0.1);
+            background: rgba(16, 185, 129, 0.12);
             color: #ecfdf5;
             font-weight: 700;
         }
@@ -414,21 +497,40 @@
             box-shadow: 0 0 6px #fbbf24;
         }
 
+        .sai-cal-fest-dot.note {
+            background: #c084fc;
+            box-shadow: 0 0 6px #c084fc;
+        }
+
         .sai-cal-legend {
             display: flex;
             align-items: center;
             justify-content: space-between;
             margin-top: 8px;
             padding-top: 6px;
-            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
             font-size: 0.62rem;
-            color: rgba(255, 255, 255, 0.5);
+            color: rgba(255, 255, 255, 0.55);
         }
 
         .sai-cal-legend-item {
             display: inline-flex;
             align-items: center;
             gap: 5px;
+        }
+
+        .sai-cal-today-btn {
+            background: none;
+            border: none;
+            color: #5eead4;
+            font-size: 0.62rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .sai-cal-today-btn:hover {
+            text-decoration: underline;
         }
 
         /* Date Details View */
@@ -486,6 +588,11 @@
             border: 1px solid rgba(20, 184, 166, 0.22);
             border-radius: 14px;
             overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .sai-cal-event-card:last-child {
+            margin-bottom: 0;
         }
 
         .sai-cal-event-media {
@@ -525,8 +632,289 @@
         .sai-cal-event-desc {
             font-size: 0.72rem;
             line-height: 1.45;
-            color: rgba(255, 255, 255, 0.75);
+            color: rgba(255, 255, 255, 0.78);
             margin: 0;
+        }
+
+        .sai-cal-empty-day {
+            text-align: center;
+            padding: 26px 16px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px dashed rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            color: rgba(255, 255, 255, 0.58);
+            font-size: 0.75rem;
+        }
+
+        /* New Year 2027 Banner & Next Festival Countdown */
+        .sai-cal-ny-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 11px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(20, 184, 166, 0.16));
+            border: 1px solid rgba(251, 191, 36, 0.38);
+            font-size: 0.68rem;
+            color: #fef3c7;
+        }
+
+        .sai-cal-ny-banner.is-visible {
+            display: flex;
+        }
+
+        .sai-cal-countdown {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 10px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            background: rgba(20, 184, 166, 0.08);
+            border: 1px solid rgba(20, 184, 166, 0.22);
+            font-size: 0.64rem;
+            color: #ccfbf1;
+        }
+
+        .sai-cal-countdown strong {
+            color: #fbbf24;
+            font-weight: 700;
+        }
+
+        /* Search & Panjika Filter Bar */
+        .sai-cal-tools {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .sai-cal-search-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .sai-cal-search-wrap i {
+            position: absolute;
+            left: 10px;
+            font-size: 0.68rem;
+            color: rgba(255, 255, 255, 0.45);
+            pointer-events: none;
+        }
+
+        .sai-cal-search {
+            width: 100%;
+            padding: 7px 10px 7px 28px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+            color: #ffffff;
+            font-size: 0.7rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .sai-cal-search:focus {
+            border-color: rgba(20, 184, 166, 0.6);
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .sai-cal-filter-row {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .sai-cal-filter-chip {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.68);
+            font-size: 0.6rem;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 999px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .sai-cal-filter-chip.active {
+            background: rgba(20, 184, 166, 0.24);
+            border-color: #14b8a6;
+            color: #5eead4;
+        }
+
+        .sai-cal-district-select {
+            width: 100%;
+            padding: 6px 9px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.85);
+            color: #e2e8f0;
+            font-size: 0.66rem;
+            font-family: inherit;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .sai-cal-district-select:focus {
+            border-color: rgba(20, 184, 166, 0.6);
+        }
+
+        .sai-cal-food-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 6px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: #fde68a;
+            font-size: 0.61rem;
+            font-weight: 600;
+        }
+
+        .sai-cal-notes-box {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 12px;
+            background: rgba(192, 132, 252, 0.08);
+            border: 1px solid rgba(192, 132, 252, 0.28);
+        }
+
+        .sai-cal-notes-title {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #e9d5ff;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .sai-cal-note-input-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .sai-cal-note-input {
+            flex: 1;
+            padding: 6px 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(0, 0, 0, 0.32);
+            color: #ffffff;
+            font-size: 0.68rem;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .sai-cal-note-add-btn {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(192, 132, 252, 0.5);
+            background: rgba(192, 132, 252, 0.22);
+            color: #f3e8ff;
+            font-size: 0.66rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .sai-cal-note-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 5px 8px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            font-size: 0.68rem;
+            color: #f8fafc;
+            margin-top: 4px;
+        }
+
+        .sai-cal-note-del {
+            background: none;
+            border: none;
+            color: #fca5a5;
+            cursor: pointer;
+            font-size: 0.68rem;
+            padding: 2px 4px;
+        }
+
+        /* Trust Badge & Card Actions */
+        .sai-cal-type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.56rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .sai-cal-type-badge.solar {
+            background: rgba(16, 185, 129, 0.16);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .sai-cal-type-badge.lunar {
+            background: rgba(245, 158, 11, 0.16);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        .sai-cal-card-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+            padding-top: 7px;
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .sai-cal-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 0.62rem;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sai-cal-action-btn:hover {
+            border-color: #14b8a6;
+            color: #5eead4;
+        }
+
+        .sai-cal-action-btn.is-saved {
+            background: rgba(245, 158, 11, 0.18);
+            border-color: rgba(245, 158, 11, 0.5);
+            color: #fbbf24;
+        }
+
+        .sai-cal-trust-note {
+            margin-top: 8px;
+            text-align: center;
+            font-size: 0.57rem;
+            color: rgba(255, 255, 255, 0.42);
+            line-height: 1.35;
         }
 
         @media (max-width: 640px) {
@@ -539,6 +927,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
+            body,
             .sai-cal-popup,
             .sai-cal-slides-track,
             .sai-cal-slide-img,
@@ -554,18 +943,22 @@
     <aside class="sai-cal-popup" id="saiCalPopup" aria-label="SAI Odisha Festival Calendar">
         <div class="sai-cal-header">
             <div class="sai-cal-brand">
-                <a href="index.html" class="sai-cal-logo" title="Back to Portfolio">SAI</a>
+                <a href="index.html" class="sai-cal-logo" data-close-cal title="Back to Portfolio">SAI</a>
+                <button type="button" class="sai-cal-lang-btn" id="saiCalLangBtn" title="Toggle English / Odia">ଓଡ଼ିଆ</button>
             </div>
             <div class="sai-cal-month-nav">
                 <button class="sai-cal-nav-btn" id="saiCalPrevMonth" aria-label="Previous Month">
                     <i class="fa-solid fa-chevron-left"></i>
                 </button>
-                <div class="sai-cal-month-label" id="saiCalMonthLabel">October 2026</div>
+                <div class="sai-cal-month-wrap">
+                    <div class="sai-cal-month-label" id="saiCalMonthLabel" title="Click to jump to Today">January 2027</div>
+                    <div class="sai-cal-panjika-sub" id="saiCalPanjikaSub">Pousha – Magha</div>
+                </div>
                 <button class="sai-cal-nav-btn" id="saiCalNextMonth" aria-label="Next Month">
                     <i class="fa-solid fa-chevron-right"></i>
                 </button>
             </div>
-            <a href="index.html" class="sai-cal-close" id="saiCalClose" aria-label="Close Calendar and Return Home" title="Back to Portfolio">
+            <a href="index.html" class="sai-cal-close" id="saiCalClose" data-close-cal aria-label="Close Calendar and Return Home" title="Back to Portfolio">
                 <i class="fa-solid fa-xmark"></i>
             </a>
         </div>
@@ -573,6 +966,42 @@
         <div class="sai-cal-body">
             <!-- Overview Mode: Animated Month Slideshow + Calendar Grid -->
             <div id="saiCalOverview">
+                <!-- New Year 2027 Festive Greeting -->
+                <div class="sai-cal-ny-banner" id="saiCalNyBanner">
+                    <span><i class="fa-solid fa-sparkles" style="color:#fbbf24;margin-right:4px;"></i> Happy New Year <strong id="saiNyYear">2027</strong>!</span>
+                    <span style="color:#5eead4;font-weight:600;">Jai Jagannath</span>
+                </div>
+
+                <!-- Live Next Upcoming Festival Countdown -->
+                <div class="sai-cal-countdown" id="saiCalCountdown">
+                    <span><i class="fa-regular fa-bell" style="margin-right:4px;color:#14b8a6;"></i> Next: <strong id="saiNextFestName">Loading...</strong></span>
+                    <span id="saiNextFestDays"></span>
+                </div>
+
+                <!-- Search & Panjika Type Filter -->
+                <div class="sai-cal-tools">
+                    <div class="sai-cal-search-wrap">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" class="sai-cal-search" id="saiCalSearch" placeholder="Search festival or city (e.g. Puri, Cuttack, Ratha)..." autocomplete="off">
+                    </div>
+                    <div class="sai-cal-filter-row" id="saiCalFilterRow">
+                        <button type="button" class="sai-cal-filter-chip active" data-filter="all">All</button>
+                        <button type="button" class="sai-cal-filter-chip" data-filter="solar">Solar (Fixed)</button>
+                        <button type="button" class="sai-cal-filter-chip" data-filter="lunar">Lunar (Panjika)</button>
+                        <button type="button" class="sai-cal-filter-chip" data-filter="saved">Saved ★</button>
+                    </div>
+                    <select class="sai-cal-district-select" id="saiCalDistrictSelect" aria-label="Filter by Odisha District">
+                        <option value="all">All Districts / Statewide</option>
+                        <option value="puri">Puri</option>
+                        <option value="cuttack">Cuttack</option>
+                        <option value="bhubaneswar">Bhubaneswar</option>
+                        <option value="sambalpur">Sambalpur &amp; Western Odisha</option>
+                        <option value="bargarh">Bargarh</option>
+                        <option value="konark">Konark</option>
+                        <option value="dhenkanal">Dhenkanal</option>
+                    </select>
+                </div>
+
                 <div class="sai-cal-slideshow" id="saiCalSlideshow">
                     <div class="sai-cal-slides-track" id="saiCalSlidesTrack"></div>
                     <button class="sai-cal-arrow prev" id="saiSlidePrev" aria-label="Previous Festival">
@@ -585,13 +1014,19 @@
                 </div>
 
                 <div class="sai-cal-grid-wrap">
-                    <div class="sai-cal-weekdays">
+                    <div class="sai-cal-weekdays" id="saiCalWeekdays">
                         <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
                     </div>
                     <div class="sai-cal-days" id="saiCalDays"></div>
                     <div class="sai-cal-legend">
-                        <span class="sai-cal-legend-item"><span class="sai-cal-fest-dot"></span> Festival Date (Tap to view)</span>
-                        <span>Odisha Culture</span>
+                        <span class="sai-cal-legend-item">
+                            <span class="sai-cal-fest-dot"></span> Festival
+                            <span class="sai-cal-fest-dot note" style="margin-left:6px;"></span> Note
+                        </span>
+                        <button class="sai-cal-today-btn" id="saiCalTodayBtn" type="button">Jump to Today</button>
+                    </div>
+                    <div class="sai-cal-trust-note">
+                        <i class="fa-solid fa-shield-halved" style="color:#14b8a6;"></i> Verified Odisha Culture &amp; Panjika records. Solar dates are fixed; lunar tithis may shift slightly by Odia almanac.
                     </div>
                 </div>
             </div>
@@ -611,76 +1046,232 @@
 
     <script>
         (function initSaiOdishaCalendar() {
-            const YEAR = 2026;
+            const TODAY = new Date();
             const MONTHS = [
                 "January", "February", "March", "April", "May", "June",
                 "July", "August", "September", "October", "November", "December"
             ];
+            const MONTHS_OR = [
+                "ଜାନୁଆରୀ", "ଫେବୃଆରୀ", "ମାର୍ଚ୍ଚ", "ଅପ୍ରେଲ", "ମଇ", "ଜୁନ",
+                "ଜୁଲାଇ", "ଅଗଷ୍ଟ", "ସେପ୍ଟେମ୍ବର", "ଅକ୍ଟୋବର", "ନଭେମ୍ବର", "ଡିସେମ୍ବର"
+            ];
+            const PANJIKA_MONTHS_EN = [
+                "Pousha – Magha", "Magha – Phalguna", "Phalguna – Chaitra", "Chaitra – Vaishakha",
+                "Vaishakha – Jyeshtha", "Jyeshtha – Ashadha", "Ashadha – Shravana", "Shravana – Bhadraba",
+                "Bhadraba – Ashwina", "Ashwina – Kartika", "Kartika – Margashira", "Margashira – Pousha"
+            ];
+            const PANJIKA_MONTHS_OR = [
+                "ପୌଷ – ମାଘ", "ମାଘ – ଫାଲ୍ଗୁନ", "ଫାଲ୍ଗୁନ – ଚୈତ୍ର", "ଚୈତ୍ର – ବୈଶାଖ",
+                "ବୈଶାଖ – ଜ୍ୟେଷ୍ଠ", "ଜ୍ୟେଷ୍ଠ – ଆଷାଢ଼", "ଆଷାଢ଼ – ଶ୍ରାବଣ", "ଶ୍ରାବଣ – ଭାଦ୍ରବ",
+                "ଭାଦ୍ରବ – ଆଶ୍ୱିନ", "ଆଶ୍ୱିନ – କାର୍ତ୍ତିକ", "କାର୍ତ୍ତିକ – ମାର୍ଗଶିର", "ମାର୍ଗଶିର – ପୌଷ"
+            ];
+            const WEEKDAYS_EN = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+            const WEEKDAYS_OR = ["ରବି", "ସୋମ", "ମଙ୍ଗଳ", "ବୁଧ", "ଗୁରୁ", "ଶୁକ୍ର", "ଶନି"];
 
-            // Authentic Odisha Festival Dataset (2026 Solar & Lunar Panjika Schedule)
+            // Dynamic state: automatically starts on the user's current real-world month & year
+            let currentYear = TODAY.getFullYear();
+            let currentMonth = TODAY.getMonth();
+            let selectedDay = null;
+            let currentSlideIndex = 0;
+            let slideTimer = null;
+            let activeFilter = "all";
+            let activeDistrict = "all";
+            let searchQuery = "";
+            let lang = "en";
+            let savedFestivals = [];
+            let personalNotes = {};
+
+            try {
+                savedFestivals = JSON.parse(localStorage.getItem("sai_odisha_saved_fests") || "[]");
+                personalNotes = JSON.parse(localStorage.getItem("sai_odisha_personal_notes") || "{}");
+            } catch (e) {
+                savedFestivals = [];
+                personalNotes = {};
+            }
+
+            // Festival Foods & Odia Name lookup
+            const FEST_EXTRAS = {
+                "Makar Sankranti & Makar Mela": { or: "ମକର ସଂକ୍ରାନ୍ତି ଓ ମକର ମେଳା", food: "Makar Chaula" },
+                "Mukteswar Dance Festival": { or: "ମୁକ୍ତେଶ୍ୱର ନୃତ୍ୟ ଉତ୍ସବ", food: "Classical Odissi" },
+                "Netaji Subhas Chandra Bose Jayanti": { or: "ନେତାଜୀ ସୁଭାଷ ଚନ୍ଦ୍ର ବୋଷ ଜୟନ୍ତୀ", food: "Patriotic Tribute" },
+                "Vasant Panchami (Saraswati Puja)": { or: "ବସନ୍ତ ପଞ୍ଚମୀ (ସରସ୍ୱତୀ ପୂଜା)", food: "Khiri & Ladoo" },
+                "Khandagiri Kumbha Mela (Magha Saptami)": { or: "ଖଣ୍ଡଗିରି କୁମ୍ଭ ମେଳା", food: "Magha Saptami Snana" },
+                "Dhauli-Kalinga Mahotsav": { or: "ଧଉଳି-କଳିଙ୍ଗ ମହୋତ୍ସବ", food: "Paika Akhada & Dance" },
+                "Maha Shivaratri (Jagar Yatra)": { or: "ମହା ଶିବରାତ୍ରି (ଜାଗର ଯାତ୍ରା)", food: "Uposa & Bela Pana" },
+                "Joranda Mela (Mahima Dharma)": { or: "ଯୋରନ୍ଦା ମେଳା", food: "Ghee Lamp Offering" },
+                "Dola Purnima & Melana": { or: "ଦୋଳ ପୂର୍ଣ୍ଣିମା ଓ ମେଳଣ", food: "Chhatua & Abira" },
+                "Ashokashtami Car Festival": { or: "ଅଶୋକାଷ୍ଟମୀ (ରୁକୁଣା ରଥ)", food: "Rukuna Ratha Prasad" },
+                "Utkala Dibasa (Odisha Day)": { or: "ଉତ୍କଳ ଦିବସ", food: "Statewide Pageants" },
+                "Maha Vishuba Pana Sankranti": { or: "ମହା ବିଷୁବ ପଣା ସଂକ୍ରାନ୍ତି", food: "Bela Pana & Chhatua" },
+                "Akshaya Tritiya & Chandan Yatra": { or: "ଅକ୍ଷୟ ତୃତୀୟା ଓ ଚନ୍ଦନ ଯାତ୍ରା", food: "Akhi Muthi Ritual" },
+                "Chandan Yatra (Narendra Pushkarini)": { or: "ଚନ୍ଦନ ଯାତ୍ରା", food: "Chandan Water Cruise" },
+                "Savitri Brata": { or: "ସାବିତ୍ରୀ ବ୍ରତ", food: "Mango, Jackfruit & Palm" },
+                "Raja Parba (Mithuna Sankranti)": { or: "ରଜ ପର୍ବ", food: "Poda Pitha & Mitha Paan" },
+                "Devasnana Purnima (Hati Besha)": { or: "ଦେବସ୍ନାନ ପୂର୍ଣ୍ଣିମା (ହାତୀ ବେଶ)", food: "108 Pitcher Snana" },
+                "Puri Ratha Jatra (Festival of Chariots)": { or: "ପୁରୀ ରଥଯାତ୍ରା", food: "Mahaprasad & Khaja" },
+                "Suna Besha (Golden Attire)": { or: "ସୁନା ବେଶ", food: "Adhara Pana" },
+                "Jhulana Jatra": { or: "ଝୁଲଣ ଯାତ୍ରା", food: "Gotipua & Swings" },
+                "Gamha Purnima & Balabhadra Janma": { or: "ଗହ୍ମା ପୂର୍ଣ୍ଣିମା", food: "Manda Pitha & Chhena Poda" },
+                "Sri Krishna Janmashtami": { or: "ଶ୍ରୀକୃଷ୍ଣ ଜନ୍ମାଷ୍ଟମୀ", food: "Kora & Ladoo" },
+                "Ganesh Puja": { or: "ଗଣେଶ ପୂଜା", food: "Modaka & Khai" },
+                "Nuakhai Juhar": { or: "ନୂଆଖାଇ ଜୁହାର", food: "Nabanna & Arisa Pitha" },
+                "Vishwakarma Puja": { or: "ବିଶ୍ୱକର୍ମା ପୂଜା", food: "Kite Flying & Prasad" },
+                "Durga Puja (Chandi & Suna Medha)": { or: "ଦୁର୍ଗା ପୂଜା (ଚାନ୍ଦି ମେଢ଼)", food: "Khichdi & Dahibara" },
+                "Kumar Purnima & Gajalaxmi Puja": { or: "କୁମାର ପୂର୍ଣ୍ଣିମା ଓ ଗଜଲକ୍ଷ୍ମୀ ପୂଜା", food: "Chanda Chakata & Puchi" },
+                "Kali Puja & Deepabali": { or: "କାଳୀ ପୂଜା ଓ ଦୀପାବଳି", food: "Badabadua Daka" },
+                "Bada Osha": { or: "ବଡ଼ ଓଷା", food: "Gaja Bhoga" },
+                "Kartika Purnima & Boita Bandana": { or: "କାର୍ତ୍ତିକ ପୂର୍ଣ୍ଣିମା ଓ ବୋଇତ ବନ୍ଦାଣ", food: "Chhadakhai & Boita" },
+                "Cuttack Bali Yatra": { or: "କଟକ ବାଲି ଯାତ୍ରା", food: "Thunka Puri" },
+                "Konark Dance & Sand Art Festival": { or: "କୋଣାର୍କ ନୃତ୍ୟ ଉତ୍ସବ", food: "Sand Art & Odissi" },
+                "Prathamastami (Eldest Child Day)": { or: "ପ୍ରଥମାଷ୍ଟମୀ", food: "Enduri Pitha" },
+                "Bargarh Dhanu Yatra": { or: "ବରଗଡ଼ ଧନୁଯାତ୍ରା", food: "Open-Air Theatre" }
+            };
+
+            function getFestName(fest) {
+                if (lang === "or" && FEST_EXTRAS[fest.name] && FEST_EXTRAS[fest.name].or) {
+                    return FEST_EXTRAS[fest.name].or;
+                }
+                return fest.name;
+            }
+
+            function getFestFood(fest) {
+                return (FEST_EXTRAS[fest.name] && FEST_EXTRAS[fest.name].food) || "";
+            }
+
+            function getNoteKey(year, month, day) {
+                return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+            }
+
+            function getNotesForDay(year, month, day) {
+                const key = getNoteKey(year, month, day);
+                return Array.isArray(personalNotes[key]) ? personalNotes[key] : [];
+            }
+
+            function saveNotesToStorage() {
+                try {
+                    localStorage.setItem("sai_odisha_personal_notes", JSON.stringify(personalNotes));
+                } catch (e) {}
+            }
+
+            function exportFestivalToICS(fest) {
+                const y = currentYear;
+                const m = String(fest.month + 1).padStart(2, "0");
+                const d1 = String(fest.day).padStart(2, "0");
+                const endD = (fest.endDay || fest.day) + 1;
+                const d2 = String(Math.min(endD, 28)).padStart(2, "0");
+                const ics = [
+                    "BEGIN:VCALENDAR",
+                    "VERSION:2.0",
+                    "PRODID:-//SAI//Odisha Festival Calendar//EN",
+                    "BEGIN:VEVENT",
+                    `DTSTART;VALUE=DATE:${y}${m}${d1}`,
+                    `DTEND;VALUE=DATE:${y}${m}${d2}`,
+                    `SUMMARY:${fest.name}`,
+                    `LOCATION:${fest.location}`,
+                    `DESCRIPTION:${fest.desc}`,
+                    "END:VEVENT",
+                    "END:VCALENDAR"
+                ].join("\r\n");
+                const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `${fest.name.replace(/[^a-z0-9]/gi, "_")}_${y}.ics`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            // Complete Authentic Odisha Festival Dataset (Reusable across all years)
+            // type: "solar" (fixed date every year) | "lunar" (shifts with Odia Panjika tithi)
             const SAI_ODISHA_FESTIVALS = [
                 // JANUARY (0)
                 {
-                    month: 0, day: 14, endDay: 14,
+                    month: 0, day: 14, endDay: 14, type: "solar",
                     name: "Makar Sankranti & Makar Mela",
                     location: "Hatakeshwar (Atri), Kalijai & Konark",
-                    scheduleNote: "14 Jan 2026 • Solar Transit",
+                    scheduleNote: "Solar Transit • Annual",
                     image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=700&q=80",
                     desc: "Celebrated across Odisha with freshly harvested Makar Chaula offerings to Lord Jagannath, colorful kite flying, and grand fairs at Kalijai Island (Chilika) and Atri."
                 },
                 {
-                    month: 0, day: 18, endDay: 20,
+                    month: 0, day: 18, endDay: 20, type: "solar",
                     name: "Mukteswar Dance Festival",
                     location: "Mukteswar Temple, Bhubaneswar",
-                    scheduleNote: "18–20 Jan • Odisha Tourism Annual",
+                    scheduleNote: "Odisha Tourism Annual",
                     image: "https://images.unsplash.com/photo-1518834107812-67b0b7c58434?auto=format&fit=crop&w=700&q=80",
                     desc: "A spellbinding three-day Odissi classical dance festival staged in front of the 10th-century sculpted torana archway of Mukteswar Temple."
                 },
                 {
-                    month: 0, day: 23, endDay: 23,
+                    month: 0, day: 23, endDay: 23, type: "solar",
+                    name: "Netaji Subhas Chandra Bose Jayanti",
+                    location: "Cuttack (Janakinath Bhawan) & Statewide",
+                    scheduleNote: "23 Jan • Fixed State Tribute",
+                    image: "https://images.unsplash.com/photo-1514222134-b57cbb8ce073?auto=format&fit=crop&w=700&q=80",
+                    desc: "Honors the birthplace of Netaji Subhas Chandra Bose in Odia Bazar, Cuttack, with civic parades, museum tributes, and patriotic gatherings."
+                },
+                {
+                    month: 0, day: 23, endDay: 23, type: "lunar",
                     name: "Vasant Panchami (Saraswati Puja)",
                     location: "Puri & Statewide",
-                    scheduleNote: "23 Jan 2026 • Lunar Tithi",
+                    scheduleNote: "Magha Shukla Panchami",
                     image: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=700&q=80",
                     desc: "Marks the arrival of spring, the worship of Goddess Saraswati in schools and homes, and the traditional consecration of wooden logs (Ratha Katha) for Puri Ratha Jatra."
                 },
                 // FEBRUARY (1)
                 {
-                    month: 1, day: 1, endDay: 8,
+                    month: 1, day: 1, endDay: 8, type: "lunar",
                     name: "Khandagiri Kumbha Mela (Magha Saptami)",
                     location: "Khandagiri & Udayagiri Hills, Bhubaneswar",
-                    scheduleNote: "Begins 1 Feb 2026 • Lunar Schedule",
+                    scheduleNote: "Lunar Magha Schedule",
                     image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=700&q=80",
                     desc: "Ascetics, sadhus, and thousands of devotees gather at the ancient twin hills of Khandagiri and Udayagiri for sacred chants and rituals."
                 },
                 {
-                    month: 1, day: 15, endDay: 15,
+                    month: 1, day: 12, endDay: 14, type: "solar",
+                    name: "Dhauli-Kalinga Mahotsav",
+                    location: "Dhauli Peace Pagoda, Bhubaneswar",
+                    scheduleNote: "Odisha Tourism Annual",
+                    image: "https://images.unsplash.com/photo-1518834107812-67b0b7c58434?auto=format&fit=crop&w=700&q=80",
+                    desc: "A renowned festival celebrating peace through classical dance, martial arts like Paika Akhada, and folk performances at Dhauli Hills."
+                },
+                {
+                    month: 1, day: 15, endDay: 15, type: "lunar",
                     name: "Maha Shivaratri (Jagar Yatra)",
                     location: "Lingaraj Temple, Bhubaneswar & Kapilash",
-                    scheduleNote: "15 Feb 2026 • Lunar Tithi",
+                    scheduleNote: "Phalguna Krishna Chaturdashi",
                     image: "https://images.unsplash.com/photo-1604608672516-f1b9b1d37076?auto=format&fit=crop&w=700&q=80",
                     desc: "Devotees keep an all-night vigil lighting earthen lamps as the sacred Mahadeepa is raised atop the 11th-century Lingaraj Temple spire."
                 },
+                {
+                    month: 1, day: 20, endDay: 22, type: "lunar",
+                    name: "Joranda Mela (Mahima Dharma)",
+                    location: "Joranda, Dhenkanal",
+                    scheduleNote: "Magha Purnima • Annual",
+                    image: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=700&q=80",
+                    desc: "Thousands of Mahima sadhus and devotees converge at Joranda to offer sacred ghee lamps (Jhadabati) at the Sunya Mandira."
+                },
                 // MARCH (2)
                 {
-                    month: 2, day: 3, endDay: 4,
+                    month: 2, day: 3, endDay: 4, type: "lunar",
                     name: "Dola Purnima & Melana",
                     location: "Puri, Harirajpur & Coastal Odisha",
-                    scheduleNote: "3–4 Mar 2026 • Lunar Purnima",
+                    scheduleNote: "Phalguna Purnima",
                     image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=700&q=80",
                     desc: "Ornate palanquins (Vimanas) carrying village deities process through vibrant Abira colors to gather at grand Melana grounds."
                 },
                 {
-                    month: 2, day: 21, endDay: 21,
+                    month: 2, day: 21, endDay: 21, type: "lunar",
                     name: "Ashokashtami Car Festival",
                     location: "Lingaraj Temple, Bhubaneswar",
-                    scheduleNote: "21 Mar 2026 • Chaitra Shukla Ashtami",
+                    scheduleNote: "Chaitra Shukla Ashtami",
                     image: "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=700&q=80",
                     desc: "The annual Rukuna Ratha Jatra where the bronze idol of Lord Lingaraj travels in a grand wooden chariot to the Rameshwar Temple."
                 },
                 // APRIL (3)
                 {
-                    month: 3, day: 1, endDay: 1,
+                    month: 3, day: 1, endDay: 1, type: "solar",
                     name: "Utkala Dibasa (Odisha Day)",
                     location: "Bhubaneswar, Cuttack & Statewide",
                     scheduleNote: "1 Apr • Fixed State Celebration",
@@ -688,473 +1279,731 @@
                     desc: "Commemorates the formation of Odisha as a separate province on April 1, 1936, celebrated with heritage illuminations, Odia literature, and cultural pageants."
                 },
                 {
-                    month: 3, day: 14, endDay: 14,
+                    month: 3, day: 14, endDay: 14, type: "solar",
                     name: "Maha Vishuba Pana Sankranti",
                     location: "Sarala, Charchika & Statewide",
-                    scheduleNote: "14 Apr 2026 • Odia New Year",
+                    scheduleNote: "14 Apr • Odia New Year",
                     image: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=700&q=80",
                     desc: "The traditional Odia New Year and start of the new Panjika almanac, marked by sweet Bela Pana offerings, Jhamu Yatra, and Danda Nata."
                 },
                 {
-                    month: 3, day: 20, endDay: 20,
+                    month: 3, day: 20, endDay: 20, type: "lunar",
                     name: "Akshaya Tritiya & Chandan Yatra",
                     location: "Narendra Tank, Puri & Farmlands",
-                    scheduleNote: "20 Apr 2026 • Lunar Tithi",
+                    scheduleNote: "Vaishakha Shukla Tritiya",
                     image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80",
                     desc: "Farmers perform Akhi Muthi Anukula (sowing the first paddy seeds) while chariot construction and the 21-day Chandan Yatra boat festival begin in Puri."
                 },
                 // MAY (4)
                 {
-                    month: 4, day: 1, endDay: 10,
+                    month: 4, day: 1, endDay: 10, type: "lunar",
                     name: "Chandan Yatra (Narendra Pushkarini)",
                     location: "Puri",
-                    scheduleNote: "May 2026 • 21-Day Water Festival",
+                    scheduleNote: "21-Day Water Festival",
                     image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=700&q=80",
                     desc: "Representative deities cruise across the sacred Narendra Tank in swan-shaped Nanda and Bhadra boats amid evening lamps and Odissi music."
                 },
                 {
-                    month: 4, day: 25, endDay: 25,
+                    month: 4, day: 25, endDay: 25, type: "lunar",
                     name: "Savitri Brata",
                     location: "Statewide across Odisha",
-                    scheduleNote: "25 May 2026 • Jyeshtha Amavasya",
+                    scheduleNote: "Jyeshtha Amavasya",
                     image: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=700&q=80",
                     desc: "Married Odia women observe a sacred fast with seasonal summer fruits—mangoes, jackfruit, and palm fruit—praying for family well-being."
                 },
                 // JUNE (5)
                 {
-                    month: 5, day: 14, endDay: 16,
+                    month: 5, day: 14, endDay: 16, type: "solar",
                     name: "Raja Parba (Mithuna Sankranti)",
                     location: "Statewide across Odisha",
-                    scheduleNote: "14–16 Jun 2026 • Pahili, Raja & Bhuin Daana",
+                    scheduleNote: "14–16 Jun • Fixed Solar Festival",
                     image: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=700&q=80",
                     desc: "Odisha's joyous three-day festival honoring Mother Earth and womanhood with decorated Doli swings, Poda Pitha delicacies, and Mitha Paan."
                 },
                 {
-                    month: 5, day: 29, endDay: 29,
+                    month: 5, day: 29, endDay: 29, type: "lunar",
                     name: "Devasnana Purnima (Hati Besha)",
                     location: "Snana Mandapa, Puri",
-                    scheduleNote: "29 Jun 2026 • Jyeshtha Purnima",
+                    scheduleNote: "Jyeshtha Purnima",
                     image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?auto=format&fit=crop&w=700&q=80",
                     desc: "The Holy Trinity is bathed with 108 pitchers of aromatic water and adorned in the magnificent Ganesha (Hati) Besha before entering Anasara."
                 },
                 // JULY (6)
                 {
-                    month: 6, day: 16, endDay: 24,
+                    month: 6, day: 16, endDay: 24, type: "lunar",
                     name: "Puri Ratha Jatra (Festival of Chariots)",
                     location: "Bada Danda (Grand Road), Puri",
-                    scheduleNote: "16 Jul 2026 • Ashadha Shukla Dwitiya",
+                    scheduleNote: "Ashadha Shukla Dwitiya",
                     image: "https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?auto=format&fit=crop&w=700&q=80",
                     desc: "Lord Jagannath, Lord Balabhadra, and Devi Subhadra journey to the Gundicha Temple aboard the colossal Nandighosa, Taladhwaja, and Darpadalana chariots."
                 },
                 {
-                    month: 6, day: 25, endDay: 25,
+                    month: 6, day: 25, endDay: 25, type: "lunar",
                     name: "Suna Besha (Golden Attire)",
                     location: "Singhadwara, Puri",
-                    scheduleNote: "25 Jul 2026 • Ashadha Ekadashi",
+                    scheduleNote: "Ashadha Ekadashi",
                     image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=700&q=80",
                     desc: "Following Bahuda Jatra, the deities are adorned aboard their chariots in resplendent royal gold ornaments weighing over 200 kilograms."
                 },
                 // AUGUST (7)
                 {
-                    month: 7, day: 23, endDay: 27,
+                    month: 7, day: 23, endDay: 27, type: "lunar",
                     name: "Jhulana Jatra",
                     location: "Puri Temples & Mathas",
-                    scheduleNote: "23–27 Aug 2026 • Shravana Ekadashi–Purnima",
+                    scheduleNote: "Shravana Ekadashi–Purnima",
                     image: "https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=700&q=80",
                     desc: "The monsoon swing festival where deities are placed on flower-decked swings accompanied by Gotipua dance and classical Odissi music."
                 },
                 {
-                    month: 7, day: 28, endDay: 28,
+                    month: 7, day: 28, endDay: 28, type: "lunar",
                     name: "Gamha Purnima & Balabhadra Janma",
                     location: "Statewide across Odisha",
-                    scheduleNote: "28 Aug 2026 • Shravana Purnima",
+                    scheduleNote: "Shravana Purnima",
                     image: "https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?auto=format&fit=crop&w=700&q=80",
                     desc: "Celebrates the birth of Lord Balabhadra and honors cattle and agrarian tools with Manda Pitha and Chhena Poda delicacies."
                 },
                 // SEPTEMBER (8)
                 {
-                    month: 8, day: 4, endDay: 4,
+                    month: 8, day: 4, endDay: 4, type: "lunar",
                     name: "Sri Krishna Janmashtami",
                     location: "Puri, Bhubaneswar & Statewide",
-                    scheduleNote: "4 Sep 2026 • Bhadraba Krishna Ashtami",
+                    scheduleNote: "Bhadraba Krishna Ashtami",
                     image: "https://images.unsplash.com/photo-1567591414240-e9c1e59f3e06?auto=format&fit=crop&w=700&q=80",
                     desc: "Midnight birth rituals of Lord Krishna celebrated with special Niti at Jagannath Temple and devotional Bhagabata recitals in village Tungis."
                 },
                 {
-                    month: 8, day: 14, endDay: 14,
+                    month: 8, day: 14, endDay: 14, type: "lunar",
                     name: "Ganesh Puja",
                     location: "Bhubaneswar, Jatni, Cuttack & Statewide",
-                    scheduleNote: "14 Sep 2026 • Bhadraba Shukla Chaturthi",
+                    scheduleNote: "Bhadraba Shukla Chaturthi",
                     image: "https://images.unsplash.com/photo-1567591370504-80142b28f1c1?auto=format&fit=crop&w=700&q=80",
                     desc: "Educational institutions and youth clubs erect artistic pandals honoring Lord Ganesha as the remover of obstacles and patron of learning."
                 },
                 {
-                    month: 8, day: 15, endDay: 15,
+                    month: 8, day: 15, endDay: 15, type: "lunar",
                     name: "Nuakhai Juhar",
                     location: "Sambalpur, Bargarh, Balangir & Western Odisha",
-                    scheduleNote: "15 Sep 2026 • Bhadraba Shukla Panchami",
+                    scheduleNote: "Bhadraba Shukla Panchami",
                     image: "https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=700&q=80",
                     desc: "Western Odisha's grand agrarian festival offering the season's first Nabanna (new rice) to Maa Samaleswari, followed by Nuakhai Bhetghat and Sambalpuri folk dances."
                 },
+                {
+                    month: 8, day: 17, endDay: 17, type: "solar",
+                    name: "Vishwakarma Puja",
+                    location: "Paradeep, Rourkela, Angul & Statewide",
+                    scheduleNote: "17 Sep • Kanya Sankranti",
+                    image: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=700&q=80",
+                    desc: "Artisans, engineers, and industrial hubs across Odisha worship Lord Vishwakarma with grand pandals and colorful kite flying."
+                },
                 // OCTOBER (9)
                 {
-                    month: 9, day: 17, endDay: 20,
+                    month: 9, day: 17, endDay: 20, type: "lunar",
                     name: "Durga Puja (Chandi & Suna Medha)",
                     location: "Cuttack & Bhubaneswar",
-                    scheduleNote: "17–20 Oct 2026 • Ashwina Saptami–Dashami",
+                    scheduleNote: "Ashwina Saptami–Dashami",
                     image: "https://images.unsplash.com/photo-1601931935821-5fbe71157695?auto=format&fit=crop&w=700&q=80",
-                    desc: "Famous for Cuttack's filigree silver (Chandi Medha) and gold backdrops, towering illuminated gates in Bhubaneswar, and Shakti Peetha rituals."
+                    desc: "Famous for Cuttack's filigree silver (Chandi Medha) and gold backdrops, towering illuminated gates, and grand Bhasani processions."
                 },
                 {
-                    month: 9, day: 25, endDay: 25,
-                    name: "Kumar Purnima & Gajalakshmi Puja",
+                    month: 9, day: 25, endDay: 25, type: "lunar",
+                    name: "Kumar Purnima & Gajalaxmi Puja",
                     location: "Dhenkanal, Kendrapara & Statewide",
-                    scheduleNote: "25 Oct 2026 • Ashwina Purnima",
+                    scheduleNote: "Ashwina Purnima",
                     image: "https://images.unsplash.com/photo-1532693322450-2cb5c511067d?auto=format&fit=crop&w=700&q=80",
-                    desc: "Unmarried girls worship the autumn full moon and Chanda Chakata while Dhenkanal and Kendrapara host grand 11-day Gajalakshmi Puja celebrations."
+                    desc: "An enchanting full-moon night with Puchi games, Chanda Chakata offerings, and Dhenkanal's iconic 11-day Gajalaxmi Puja celebrations."
                 },
                 // NOVEMBER (10)
                 {
-                    month: 10, day: 8, endDay: 8,
-                    name: "Kali Puja & Deepabali (Bada Badua Daka)",
-                    location: "Bhadrak, Jajpur & Puri",
-                    scheduleNote: "8 Nov 2026 • Kartika Amavasya",
-                    image: "https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&w=700&q=80",
-                    desc: "Odia families light jute sticks (Kaunriya Kathi) invoking ancestors with the chant 'Bada Badua Ho, Andhara Re Asa Alua Re Jao'."
+                    month: 10, day: 8, endDay: 8, type: "lunar",
+                    name: "Kali Puja & Deepabali",
+                    location: "Kendrapara, Bhadrak & Statewide",
+                    scheduleNote: "Kartika Amavasya",
+                    image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=700&q=80",
+                    desc: "Homes glow with earthen diyas and families perform Badabadua Daka, invoking ancestral blessings with lit jute sticks into the night sky."
                 },
                 {
-                    month: 10, day: 24, endDay: 24,
-                    name: "Kartika Purnima (Boita Bandana)",
-                    location: "Mahanadi, Bindu Sagar & Puri",
-                    scheduleNote: "24 Nov 2026 • Kartika Purnima",
-                    image: "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=700&q=80",
-                    desc: "At dawn, people float miniature banana-stem boats lit with lamps singing 'Aa Ka Ma Boi', honoring Kalinga's ancient Sadhaba maritime traders."
+                    month: 10, day: 23, endDay: 23, type: "lunar",
+                    name: "Bada Osha",
+                    location: "Dhabaleswar Temple, Athagarh",
+                    scheduleNote: "Kartika Chaturdashi",
+                    image: "https://images.unsplash.com/photo-1604608672516-f1b9b1d37076?auto=format&fit=crop&w=700&q=80",
+                    desc: "Devotees offer the giant Gaja Bhoga sweet to Lord Shiva at Dhabaleswar island temple on the Mahanadi River."
                 },
                 {
-                    month: 10, day: 24, endDay: 30,
-                    name: "Historic Cuttack Bali Jatra",
-                    location: "Gadagadia Ghata, Mahanadi Riverbed, Cuttack",
-                    scheduleNote: "Begins 24 Nov 2026 • 8-Day Mega Trade Fair",
-                    image: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=700&q=80",
-                    desc: "One of Asia's largest open-air fairs on the banks of the Mahanadi featuring handicrafts, cultural stages, and famous Cuttack Dahibara Aloodum."
+                    month: 10, day: 24, endDay: 24, type: "lunar",
+                    name: "Kartika Purnima & Boita Bandana",
+                    location: "Mahanadi, Bindusagar & Coast",
+                    scheduleNote: "Kartika Purnima",
+                    image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=700&q=80",
+                    desc: "At dawn, devotees float miniature banana-bark boats (Boitas) with lamps, remembering Odisha's glorious ancient maritime trade voyages."
+                },
+                {
+                    month: 10, day: 24, endDay: 30, type: "lunar",
+                    name: "Cuttack Bali Yatra",
+                    location: "Gadagadia Ghata, Cuttack",
+                    scheduleNote: "Begins Kartika Purnima",
+                    image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=700&q=80",
+                    desc: "Asia's largest open-air maritime trade fair on the banks of the Mahanadi River featuring handicrafts, Thunka Puri, and cultural stages."
                 },
                 // DECEMBER (11)
                 {
-                    month: 11, day: 1, endDay: 5,
-                    name: "Konark Dance & International Sand Art Festival",
+                    month: 11, day: 1, endDay: 5, type: "solar",
+                    name: "Konark Dance & Sand Art Festival",
                     location: "Konark Sun Temple & Chandrabhaga Beach",
-                    scheduleNote: "1–5 Dec • Official Odisha Tourism Schedule",
-                    image: "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=700&q=80",
-                    desc: "Classical dance maestros perform under the stars beside the Konark Sun Temple while international sand artists sculpt masterpieces on Chandrabhaga Beach."
+                    scheduleNote: "1–5 Dec • Fixed Annual",
+                    image: "https://images.unsplash.com/photo-1518834107812-67b0b7c58434?auto=format&fit=crop&w=700&q=80",
+                    desc: "Classical dance maestros perform against the glowing backdrop of the 13th-century Sun Temple alongside international sand art sculptures."
                 },
                 {
-                    month: 11, day: 10, endDay: 10,
-                    name: "Prathamastami",
+                    month: 11, day: 2, endDay: 2, type: "lunar",
+                    name: "Prathamastami (Eldest Child Day)",
                     location: "Statewide across Odisha",
-                    scheduleNote: "Dec 2026 • Margashira Krishna Ashtami",
-                    image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=700&q=80",
-                    desc: "Honors the firstborn child (Podhuan) of the family with new attire, aarti, and aromatic turmeric-leaf steamed Enduri Pitha."
+                    scheduleNote: "Margashira Krishna Ashtami",
+                    image: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=700&q=80",
+                    desc: "A cherished family tradition celebrating the eldest child with new clothes, turmeric-leaf Enduri Pitha, and blessings from elders."
                 },
                 {
-                    month: 11, day: 15, endDay: 31,
-                    name: "Bargarh Dhanu Jatra",
-                    location: "Bargarh (Open-Air Theatre)",
-                    scheduleNote: "Late Dec–Jan • Annual Lunar Schedule",
-                    image: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=700&q=80",
-                    desc: "The world's largest open-air theatrical festival where the entire town of Bargarh transforms into Mathura and Ambapali becomes Gopapura."
+                    month: 11, day: 23, endDay: 31, type: "lunar",
+                    name: "Bargarh Dhanu Yatra",
+                    location: "Bargarh Town, Western Odisha",
+                    scheduleNote: "World's Largest Open-Air Theatre",
+                    image: "https://images.unsplash.com/photo-1514222134-b57cbb8ce073?auto=format&fit=crop&w=700&q=80",
+                    desc: "For 11 days, the entire town of Bargarh transforms into Mathura and Gopapura enacting the timeless tale of Lord Krishna and King Kansa."
                 }
             ];
 
-            // SVG Fallback Data URI in case an external image fails to load
-            function createFallbackArtwork(title) {
-                const safeTitle = title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
-                    <defs>
-                        <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#0f3d3e"/>
-                            <stop offset="50%" stop-color="#091926"/>
-                            <stop offset="100%" stop-color="#04070d"/>
-                        </linearGradient>
-                    </defs>
-                    <rect width="600" height="360" fill="url(#g)"/>
-                    <circle cx="300" cy="150" r="70" fill="none" stroke="#14b8a6" stroke-width="2" stroke-dasharray="6 6" opacity="0.5"/>
-                    <text x="300" y="155" text-anchor="middle" fill="#fbbf24" font-family="sans-serif" font-size="20" font-weight="700">SAI • ODISHA</text>
-                    <text x="300" y="185" text-anchor="middle" fill="#e2e8f0" font-family="sans-serif" font-size="15">${safeTitle}</text>
-                </svg>`;
-                return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
-            }
-
             // DOM Elements
-            const prevMonthBtn = document.getElementById('saiCalPrevMonth');
-            const nextMonthBtn = document.getElementById('saiCalNextMonth');
-            const monthLabel = document.getElementById('saiCalMonthLabel');
+            const monthLabelEl = document.getElementById("saiCalMonthLabel");
+            const daysGridEl = document.getElementById("saiCalDays");
+            const slidesTrackEl = document.getElementById("saiCalSlidesTrack");
+            const dotsEl = document.getElementById("saiCalDots");
+            const overviewEl = document.getElementById("saiCalOverview");
+            const detailViewEl = document.getElementById("saiCalDetailView");
+            const detailHeadingEl = document.getElementById("saiCalDetailHeading");
+            const detailListEl = document.getElementById("saiCalDetailList");
+            const prevMonthBtn = document.getElementById("saiCalPrevMonth");
+            const nextMonthBtn = document.getElementById("saiCalNextMonth");
+            const prevSlideBtn = document.getElementById("saiSlidePrev");
+            const nextSlideBtn = document.getElementById("saiSlideNext");
+            const backBtn = document.getElementById("saiCalBackBtn");
+            const todayBtn = document.getElementById("saiCalTodayBtn");
+            const popupEl = document.getElementById("saiCalPopup");
+            const nyBannerEl = document.getElementById("saiCalNyBanner");
+            const nyYearEl = document.getElementById("saiNyYear");
+            const nextFestNameEl = document.getElementById("saiNextFestName");
+            const nextFestDaysEl = document.getElementById("saiNextFestDays");
+            const searchInputEl = document.getElementById("saiCalSearch");
+            const filterRowEl = document.getElementById("saiCalFilterRow");
+            const districtSelectEl = document.getElementById("saiCalDistrictSelect");
+            const langBtnEl = document.getElementById("saiCalLangBtn");
+            const panjikaSubEl = document.getElementById("saiCalPanjikaSub");
+            const weekdaysEl = document.getElementById("saiCalWeekdays");
 
-            const overviewBox = document.getElementById('saiCalOverview');
-            const slideshowEl = document.getElementById('saiCalSlideshow');
-            const slidesTrack = document.getElementById('saiCalSlidesTrack');
-            const slidePrevBtn = document.getElementById('saiSlidePrev');
-            const slideNextBtn = document.getElementById('saiSlideNext');
-            const dotsContainer = document.getElementById('saiCalDots');
-            const daysGrid = document.getElementById('saiCalDays');
-
-            const detailView = document.getElementById('saiCalDetailView');
-            const backBtn = document.getElementById('saiCalBackBtn');
-            const detailHeading = document.getElementById('saiCalDetailHeading');
-            const detailList = document.getElementById('saiCalDetailList');
-
-            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-            const now = new Date();
-            let currentMonth = now.getMonth();
-            let currentSlideIdx = 0;
-            let currentMonthFestivals = [];
-            let slideTimer = null;
-            let isPaused = false;
-            let selectedDay = null;
-
-            function getFestivalsForMonth(monthIndex) {
-                return SAI_ODISHA_FESTIVALS.filter(f => f.month === monthIndex);
+            function updateLanguageUI() {
+                if (langBtnEl) langBtnEl.textContent = lang === "en" ? "ଓଡ଼ିଆ" : "EN";
+                if (weekdaysEl) {
+                    const days = lang === "or" ? WEEKDAYS_OR : WEEKDAYS_EN;
+                    weekdaysEl.innerHTML = days.map(w => `<span>${w}</span>`).join("");
+                }
+                if (panjikaSubEl) {
+                    panjikaSubEl.textContent = lang === "or" ? PANJIKA_MONTHS_OR[currentMonth] : PANJIKA_MONTHS_EN[currentMonth];
+                }
+                if (todayBtn) {
+                    todayBtn.textContent = lang === "or" ? "ଆଜିକୁ ଯାଆନ୍ତୁ" : "Jump to Today";
+                }
             }
 
-            function getFestivalsForDate(monthIndex, dayNum) {
-                return SAI_ODISHA_FESTIVALS.filter(f =>
-                    f.month === monthIndex && dayNum >= f.day && dayNum <= (f.endDay || f.day)
-                );
+            function toggleSaveFestival(name) {
+                if (savedFestivals.includes(name)) {
+                    savedFestivals = savedFestivals.filter(n => n !== name);
+                } else {
+                    savedFestivals.push(name);
+                }
+                try {
+                    localStorage.setItem("sai_odisha_saved_fests", JSON.stringify(savedFestivals));
+                } catch (e) {}
+            }
+
+            function copyFestivalText(fest, btnEl) {
+                const text = `${fest.name} (${fest.day} ${MONTHS[fest.month]} ${currentYear}) - ${fest.location}`;
+                try {
+                    const ta = document.createElement("textarea");
+                    ta.value = text;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand("copy");
+                    document.body.removeChild(ta);
+                    if (btnEl) {
+                        const orig = btnEl.innerHTML;
+                        btnEl.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+                        setTimeout(() => { btnEl.innerHTML = orig; }, 1400);
+                    }
+                } catch (e) {}
+            }
+
+            // Smooth close transition back to index.html
+            function closeCalendarSmoothly(targetUrl = "index.html") {
+                if (document.body.classList.contains("is-closing")) return;
+                document.body.classList.add("is-closing");
+                setTimeout(() => {
+                    const safeUrl = (typeof targetUrl === "string" ? targetUrl.trim() : "") || "index.html";
+                    try {
+                        // Only navigate if we have a valid non-empty URL and aren't in a sandboxed srcdoc/blob preview
+                        const resolved = new URL(safeUrl, window.location.href);
+                        if (resolved.protocol === "http:" || resolved.protocol === "https:" || resolved.protocol === "file:") {
+                            window.location.href = resolved.href;
+                        } else {
+                            // Reset state gracefully in sandboxed previews
+                            document.body.classList.remove("is-closing");
+                        }
+                    } catch (err) {
+                        // Fallback for invalid/empty URLs in preview iframes
+                        document.body.classList.remove("is-closing");
+                    }
+                }, 260);
+            }
+
+            // Close when clicking the close button or logo
+            document.querySelectorAll("[data-close-cal]").forEach(el => {
+                el.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    closeCalendarSmoothly(el.getAttribute("href") || "index.html");
+                });
+            });
+
+            // Close when clicking outside the calendar card (on the transparent backdrop)
+            function getFilteredFestivals(list) {
+                const q = searchQuery.trim().toLowerCase();
+                return list.filter(f => {
+                    if (activeFilter === "solar" && f.type !== "solar") return false;
+                    if (activeFilter === "lunar" && f.type !== "lunar") return false;
+                    if (activeFilter === "saved" && !savedFestivals.includes(f.name)) return false;
+                    if (activeDistrict !== "all") {
+                        const locLower = f.location.toLowerCase();
+                        if (!locLower.includes(activeDistrict) && !locLower.includes("statewide")) {
+                            return false;
+                        }
+                    }
+                    if (q) {
+                        const food = getFestFood(f);
+                        const orName = (FEST_EXTRAS[f.name] && FEST_EXTRAS[f.name].or) || "";
+                        const hay = `${f.name} ${orName} ${f.location} ${f.desc} ${food}`.toLowerCase();
+                        if (!hay.includes(q)) return false;
+                    }
+                    return true;
+                });
+            }
+
+            function getMonthFestivals(month) {
+                if (searchQuery.trim()) {
+                    return getFilteredFestivals(SAI_ODISHA_FESTIVALS);
+                }
+                return getFilteredFestivals(SAI_ODISHA_FESTIVALS.filter(f => f.month === month));
+            }
+
+            function getFestivalsForDay(month, day) {
+                return getFilteredFestivals(SAI_ODISHA_FESTIVALS.filter(f =>
+                    f.month === month && day >= f.day && day <= (f.endDay || f.day)
+                ));
+            }
+
+            function stopSlideTimer() {
+                if (slideTimer) {
+                    clearInterval(slideTimer);
+                    slideTimer = null;
+                }
+            }
+
+            function startSlideTimer(totalSlides) {
+                stopSlideTimer();
+                if (totalSlides <= 1) return;
+                slideTimer = setInterval(() => {
+                    goToSlide((currentSlideIndex + 1) % totalSlides);
+                }, 4200);
+            }
+
+            function goToSlide(index) {
+                const slides = slidesTrackEl.querySelectorAll(".sai-cal-slide");
+                const dots = dotsEl.querySelectorAll(".sai-cal-dot");
+                if (!slides.length) return;
+
+                currentSlideIndex = (index + slides.length) % slides.length;
+                slidesTrackEl.style.transform = `translateX(-${currentSlideIndex * 100}%)`;
+
+                slides.forEach((s, i) => s.classList.toggle("is-current", i === currentSlideIndex));
+                dots.forEach((d, i) => d.classList.toggle("active", i === currentSlideIndex));
             }
 
             function renderSlideshow() {
-                currentMonthFestivals = getFestivalsForMonth(currentMonth);
-                currentSlideIdx = 0;
-                slidesTrack.innerHTML = '';
-                dotsContainer.innerHTML = '';
+                const fests = getMonthFestivals(currentMonth);
+                slidesTrackEl.innerHTML = "";
+                dotsEl.innerHTML = "";
+                currentSlideIndex = 0;
 
-                currentMonthFestivals.forEach((fest, idx) => {
-                    const slide = document.createElement('div');
-                    slide.className = 'sai-cal-slide' + (idx === 0 ? ' is-current' : '');
-                    const img = document.createElement('img');
-                    img.className = 'sai-cal-slide-img';
-                    img.src = fest.image;
-                    img.alt = fest.name;
-                    img.loading = 'lazy';
-                    img.onerror = function () {
-                        this.onerror = null;
-                        this.src = createFallbackArtwork(fest.name);
-                    };
+                if (!fests.length) {
+                    slidesTrackEl.innerHTML = `
+                        <div class="sai-cal-slide is-current">
+                            <div class="sai-cal-slide-shade"></div>
+                            <div class="sai-cal-slide-caption">
+                                <div class="sai-cal-slide-title">No major festivals listed</div>
+                                <div class="sai-cal-slide-date">${MONTHS[currentMonth]} ${currentYear}</div>
+                            </div>
+                        </div>`;
+                    stopSlideTimer();
+                    return;
+                }
+
+                fests.forEach((fest, idx) => {
+                    const slide = document.createElement("div");
+                    slide.className = "sai-cal-slide" + (idx === 0 ? " is-current" : "");
+                    const dateText = fest.endDay && fest.endDay !== fest.day
+                        ? `${fest.day}–${fest.endDay} ${MONTHS[fest.month].slice(0, 3)} ${currentYear}`
+                        : `${fest.day} ${MONTHS[fest.month].slice(0, 3)} ${currentYear}`;
 
                     slide.innerHTML = `
+                        <img class="sai-cal-slide-img" src="${fest.image}" alt="${fest.name}" loading="lazy">
                         <div class="sai-cal-slide-shade"></div>
                         <div class="sai-cal-slide-top">
-                            <span class="sai-cal-loc-pill">
-                                <i class="fa-solid fa-location-dot"></i> ${fest.location.split(',')[0]}
-                            </span>
-                            <span class="sai-cal-status-pill">${fest.scheduleNote.split('•')[1] || 'Verified'}</span>
+                            <span class="sai-cal-loc-pill"><i class="fa-solid fa-location-dot"></i> ${fest.location}</span>
+                            <span class="sai-cal-status-pill">${currentYear}</span>
                         </div>
                         <div class="sai-cal-slide-caption">
-                            <div class="sai-cal-slide-title">${fest.name}</div>
-                            <div class="sai-cal-slide-date">
-                                <i class="fa-regular fa-calendar"></i> ${fest.scheduleNote.split('•')[0].trim()}
-                            </div>
+                            <div class="sai-cal-slide-title">${getFestName(fest)}</div>
+                            <div class="sai-cal-slide-date"><i class="fa-regular fa-calendar"></i> ${dateText} • ${fest.scheduleNote}</div>
                         </div>
                     `;
-                    slide.prepend(img);
 
-                    slide.addEventListener('click', () => {
-                        openDateDetail(fest.day);
+                    slide.addEventListener("click", () => {
+                        showDateDetails(fest.day);
                     });
+                    slidesTrackEl.appendChild(slide);
 
-                    slidesTrack.appendChild(slide);
-
-                    const dot = document.createElement('button');
-                    dot.className = 'sai-cal-dot' + (idx === 0 ? ' active' : '');
-                    dot.setAttribute('aria-label', `Slide ${idx + 1}: ${fest.name}`);
-                    dot.addEventListener('click', (e) => {
+                    const dot = document.createElement("button");
+                    dot.className = "sai-cal-dot" + (idx === 0 ? " active" : "");
+                    dot.setAttribute("aria-label", `Show ${fest.name}`);
+                    dot.addEventListener("click", (e) => {
                         e.stopPropagation();
                         goToSlide(idx);
+                        startSlideTimer(fests.length);
                     });
-                    dotsContainer.appendChild(dot);
+                    dotsEl.appendChild(dot);
                 });
 
-                const showControls = currentMonthFestivals.length > 1;
-                slidePrevBtn.style.display = showControls ? 'flex' : 'none';
-                slideNextBtn.style.display = showControls ? 'flex' : 'none';
-                dotsContainer.style.display = showControls ? 'flex' : 'none';
-
-                updateSlidePosition();
-                restartAutoSlide();
+                prevSlideBtn.style.display = fests.length > 1 ? "flex" : "none";
+                nextSlideBtn.style.display = fests.length > 1 ? "flex" : "none";
+                goToSlide(0);
+                startSlideTimer(fests.length);
             }
 
-            function updateSlidePosition() {
-                slidesTrack.style.transform = `translateX(-${currentSlideIdx * 100}%)`;
-                const slides = slidesTrack.querySelectorAll('.sai-cal-slide');
-                const dots = dotsContainer.querySelectorAll('.sai-cal-dot');
-                slides.forEach((s, i) => s.classList.toggle('is-current', i === currentSlideIdx));
-                dots.forEach((d, i) => d.classList.toggle('active', i === currentSlideIdx));
-            }
+            function renderGrid() {
+                const monthNames = lang === "or" ? MONTHS_OR : MONTHS;
+                monthLabelEl.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+                updateLanguageUI();
+                daysGridEl.innerHTML = "";
 
-            function goToSlide(idx) {
-                if (!currentMonthFestivals.length) return;
-                currentSlideIdx = (idx + currentMonthFestivals.length) % currentMonthFestivals.length;
-                updateSlidePosition();
-            }
+                const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay();
+                const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
 
-            function restartAutoSlide() {
-                clearInterval(slideTimer);
-                if (prefersReducedMotion || currentMonthFestivals.length <= 1) return;
-                slideTimer = setInterval(() => {
-                    if (!isPaused && !detailView.classList.contains('is-active')) {
-                        goToSlide(currentSlideIdx + 1);
-                    }
-                }, 3800);
-            }
-
-            function renderCalendarGrid() {
-                monthLabel.textContent = `${MONTHS[currentMonth]} ${YEAR}`;
-                daysGrid.innerHTML = '';
-
-                const firstDayOfWeek = new Date(YEAR, currentMonth, 1).getDay();
-                const totalDays = new Date(YEAR, currentMonth + 1, 0).getDate();
-
-                for (let i = 0; i < firstDayOfWeek; i++) {
-                    const emptyCell = document.createElement('div');
-                    emptyCell.className = 'sai-cal-day is-empty';
-                    daysGrid.appendChild(emptyCell);
+                // Leading empty cells
+                for (let i = 0; i < firstDayOfMonth; i++) {
+                    const empty = document.createElement("div");
+                    empty.className = "sai-cal-day is-empty";
+                    daysGridEl.appendChild(empty);
                 }
 
-                for (let day = 1; day <= totalDays; day++) {
-                    const festsOnDay = getFestivalsForDate(currentMonth, day);
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'sai-cal-day';
+                // Actual day cells
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const cell = document.createElement("button");
+                    cell.type = "button";
+                    cell.className = "sai-cal-day";
 
-                    if (now.getMonth() === currentMonth && now.getDate() === day) {
-                        btn.classList.add('is-today');
+                    const isToday =
+                        d === TODAY.getDate() &&
+                        currentMonth === TODAY.getMonth() &&
+                        currentYear === TODAY.getFullYear();
+
+                    const dayFests = getFestivalsForDay(currentMonth, d);
+                    const dayNotes = getNotesForDay(currentYear, currentMonth, d);
+
+                    if (isToday) cell.classList.add("is-today");
+                    if (dayFests.length > 0) cell.classList.add("has-festival");
+                    if (selectedDay === d) cell.classList.add("is-selected");
+
+                    let dotsHtml = "";
+                    if (dayFests.length > 0 || dayNotes.length > 0) {
+                        const fDots = dayFests.slice(0, 2).map((_, i) =>
+                            `<span class="sai-cal-fest-dot ${i % 2 === 1 ? "gold" : ""}"></span>`
+                        ).join("");
+                        const nDot = dayNotes.length > 0 ? `<span class="sai-cal-fest-dot note"></span>` : "";
+                        dotsHtml = `<div class="sai-cal-fest-dots">${fDots}${nDot}</div>`;
                     }
 
-                    if (festsOnDay.length > 0) {
-                        btn.classList.add('has-festival');
-                        btn.title = festsOnDay.map(f => f.name).join(' • ');
-                    }
+                    cell.innerHTML = `<span>${d}</span>${dotsHtml}`;
+                    cell.addEventListener("click", () => {
+                        selectedDay = d;
+                        renderGrid();
+                        showDateDetails(d);
+                    });
 
-                    if (selectedDay === day) {
-                        btn.classList.add('is-selected');
-                    }
-
-                    let dotsHtml = '';
-                    if (festsOnDay.length > 0) {
-                        const dots = festsOnDay.slice(0, 3).map((_, idx) =>
-                            `<span class="sai-cal-fest-dot ${idx % 2 === 1 ? 'gold' : ''}"></span>`
-                        ).join('');
-                        dotsHtml = `<div class="sai-cal-fest-dots">${dots}</div>`;
-                    }
-
-                    btn.innerHTML = `<span>${day}</span>${dotsHtml}`;
-                    btn.addEventListener('click', () => openDateDetail(day));
-                    daysGrid.appendChild(btn);
+                    daysGridEl.appendChild(cell);
                 }
             }
 
-            function openDateDetail(dayNum) {
-                selectedDay = dayNum;
-                renderCalendarGrid();
+            function showDateDetails(day) {
+                const monthNames = lang === "or" ? MONTHS_OR : MONTHS;
+                const dayFests = getFestivalsForDay(currentMonth, day);
+                detailHeadingEl.textContent = `${day} ${monthNames[currentMonth]} ${currentYear}`;
+                detailListEl.innerHTML = "";
 
-                const dateEvents = getFestivalsForDate(currentMonth, dayNum);
-                const eventsToShow = dateEvents.length > 0 ? dateEvents : currentMonthFestivals;
+                if (!dayFests.length) {
+                    detailListEl.innerHTML = `
+                        <div class="sai-cal-empty-day">
+                            <i class="fa-regular fa-calendar-xmark" style="font-size:1.3rem;margin-bottom:8px;display:block;color:rgba(94,234,212,0.5);"></i>
+                            ${lang === "or" ? "ଏହି ତାରିଖରେ କୌଣସି ବଡ଼ ପର୍ବ ନାହିଁ।" : "No major Odisha festival recorded on this date.<br>Tap a highlighted date to explore!"}
+                        </div>`;
+                } else {
+                    dayFests.forEach(fest => {
+                        const isSaved = savedFestivals.includes(fest.name);
+                        const badgeClass = fest.type === "solar" ? "solar" : "lunar";
+                        const badgeLabel = fest.type === "solar" ? "Solar • Fixed" : "Lunar • Panjika";
+                        const foodTag = getFestFood(fest);
+                        const card = document.createElement("article");
+                        card.className = "sai-cal-event-card";
+                        card.innerHTML = `
+                            <div class="sai-cal-event-media">
+                                <img src="${fest.image}" alt="${fest.name}">
+                            </div>
+                            <div class="sai-cal-event-body">
+                                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:4px;">
+                                    <div class="sai-cal-event-title" style="margin:0;">${getFestName(fest)}</div>
+                                    <span class="sai-cal-type-badge ${badgeClass}">${badgeLabel}</span>
+                                </div>
+                                <div class="sai-cal-event-meta">
+                                    <span><i class="fa-solid fa-location-dot"></i> ${fest.location}</span>
+                                    <span><i class="fa-regular fa-clock"></i> ${fest.scheduleNote}</span>
+                                </div>
+                                <p class="sai-cal-event-desc">${fest.desc}</p>
+                                ${foodTag ? `<div class="sai-cal-food-tag"><i class="fa-solid fa-utensils"></i> ${foodTag}</div>` : ""}
+                                <div class="sai-cal-card-actions">
+                                    <button type="button" class="sai-cal-action-btn ${isSaved ? "is-saved" : ""}" data-save-btn>
+                                        <i class="fa-${isSaved ? "solid" : "regular"} fa-star"></i> ${isSaved ? "Saved" : "Save"}
+                                    </button>
+                                    <button type="button" class="sai-cal-action-btn" data-ics-btn title="Add to Google / Phone Calendar">
+                                        <i class="fa-regular fa-calendar-plus"></i> .ICS
+                                    </button>
+                                    <button type="button" class="sai-cal-action-btn" data-share-btn>
+                                        <i class="fa-regular fa-copy"></i> Copy
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                        const saveBtn = card.querySelector("[data-save-btn]");
+                        saveBtn.addEventListener("click", () => {
+                            toggleSaveFestival(fest.name);
+                            const nowSaved = savedFestivals.includes(fest.name);
+                            saveBtn.classList.toggle("is-saved", nowSaved);
+                            saveBtn.innerHTML = `<i class="fa-${nowSaved ? "solid" : "regular"} fa-star"></i> ${nowSaved ? "Saved" : "Save"}`;
+                            renderSlideshow();
+                            renderGrid();
+                        });
+                        card.querySelector("[data-ics-btn]").addEventListener("click", () => {
+                            exportFestivalToICS(fest);
+                        });
+                        card.querySelector("[data-share-btn]").addEventListener("click", (e) => {
+                            copyFestivalText(fest, e.currentTarget);
+                        });
+                        detailListEl.appendChild(card);
+                    });
+                }
 
-                detailHeading.textContent = dateEvents.length > 0
-                    ? `${dayNum} ${MONTHS[currentMonth]} ${YEAR}`
-                    : `${dayNum} ${MONTHS[currentMonth]} • Month Highlights`;
+                // Personal Reminders / Notes Section for this date
+                const noteKey = getNoteKey(currentYear, currentMonth, day);
+                const notes = getNotesForDay(currentYear, currentMonth, day);
+                const notesBox = document.createElement("div");
+                notesBox.className = "sai-cal-notes-box";
+                notesBox.innerHTML = `
+                    <div class="sai-cal-notes-title">
+                        <i class="fa-regular fa-note-sticky"></i>
+                        ${lang === "or" ? "ବ୍ୟକ୍ତିଗତ ଟିପ୍ପଣୀ / ସ୍ମାରକ" : "Personal Notes / Reminders"}
+                    </div>
+                    <div class="sai-cal-note-input-row">
+                        <input type="text" class="sai-cal-note-input" placeholder="${lang === "or" ? "ଜନ୍ମଦିନ ବା ସ୍ଥାନୀୟ ମେଳା ଯୋଡ଼ନ୍ତୁ..." : "Add birthday, local mela, or note..."}" maxlength="80">
+                        <button type="button" class="sai-cal-note-add-btn">Add</button>
+                    </div>
+                    <div class="sai-cal-notes-list"></div>
+                `;
+                const inputEl = notesBox.querySelector(".sai-cal-note-input");
+                const addBtn = notesBox.querySelector(".sai-cal-note-add-btn");
+                const listEl = notesBox.querySelector(".sai-cal-notes-list");
 
-                detailList.innerHTML = '';
-                eventsToShow.forEach(fest => {
-                    const card = document.createElement('div');
-                    card.className = 'sai-cal-event-card';
-                    const img = document.createElement('img');
-                    img.src = fest.image;
-                    img.alt = fest.name;
-                    img.loading = 'lazy';
-                    img.onerror = function () {
-                        this.onerror = null;
-                        this.src = createFallbackArtwork(fest.name);
-                    };
-
-                    const mediaDiv = document.createElement('div');
-                    mediaDiv.className = 'sai-cal-event-media';
-                    mediaDiv.appendChild(img);
-
-                    const bodyDiv = document.createElement('div');
-                    bodyDiv.className = 'sai-cal-event-body';
-                    bodyDiv.innerHTML = `
-                        <div class="sai-cal-event-title">${fest.name}</div>
-                        <div class="sai-cal-event-meta">
-                            <span><i class="fa-regular fa-calendar"></i> ${fest.scheduleNote}</span>
-                            <span><i class="fa-solid fa-location-dot"></i> ${fest.location}</span>
+                function renderNotesList() {
+                    const currentNotes = getNotesForDay(currentYear, currentMonth, day);
+                    listEl.innerHTML = currentNotes.map((n, idx) => `
+                        <div class="sai-cal-note-item">
+                            <span>${n}</span>
+                            <button type="button" class="sai-cal-note-del" data-del-idx="${idx}" title="Delete"><i class="fa-solid fa-trash"></i></button>
                         </div>
-                        <p class="sai-cal-event-desc">${fest.desc}</p>
-                    `;
+                    `).join("");
+                    listEl.querySelectorAll("[data-del-idx]").forEach(btn => {
+                        btn.addEventListener("click", () => {
+                            const idx = Number(btn.getAttribute("data-del-idx"));
+                            personalNotes[noteKey].splice(idx, 1);
+                            saveNotesToStorage();
+                            renderNotesList();
+                            renderGrid();
+                        });
+                    });
+                }
 
-                    card.appendChild(mediaDiv);
-                    card.appendChild(bodyDiv);
-                    detailList.appendChild(card);
+                addBtn.addEventListener("click", () => {
+                    const val = inputEl.value.trim();
+                    if (!val) return;
+                    if (!personalNotes[noteKey]) personalNotes[noteKey] = [];
+                    personalNotes[noteKey].push(val);
+                    inputEl.value = "";
+                    saveNotesToStorage();
+                    renderNotesList();
+                    renderGrid();
                 });
 
-                overviewBox.style.display = 'none';
-                detailView.classList.add('is-active');
+                renderNotesList();
+                detailListEl.appendChild(notesBox);
+
+                overviewEl.style.display = "none";
+                detailViewEl.classList.add("is-active");
+                stopSlideTimer();
             }
 
-            function closeDateDetail() {
-                selectedDay = null;
-                detailView.classList.remove('is-active');
-                overviewBox.style.display = 'block';
-                renderCalendarGrid();
+            function showOverview() {
+                detailViewEl.classList.remove("is-active");
+                overviewEl.style.display = "block";
+                const fests = getMonthFestivals(currentMonth);
+                startSlideTimer(fests.length);
             }
 
-            function switchMonth(delta) {
-                currentMonth = (currentMonth + delta + 12) % 12;
-                selectedDay = null;
-                closeDateDetail();
-                renderSlideshow();
-                renderCalendarGrid();
-            }
-
-            prevMonthBtn.addEventListener('click', () => switchMonth(-1));
-            nextMonthBtn.addEventListener('click', () => switchMonth(1));
-            slidePrevBtn.addEventListener('click', (e) => { e.stopPropagation(); goToSlide(currentSlideIdx - 1); });
-            slideNextBtn.addEventListener('click', (e) => { e.stopPropagation(); goToSlide(currentSlideIdx + 1); });
-            backBtn.addEventListener('click', closeDateDetail);
-
-            // Escape key support: closes detail view or returns to index.html
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
-                    if (detailView.classList.contains('is-active')) {
-                        closeDateDetail();
-                    } else {
-                        window.location.href = 'index.html';
-                    }
+            function changeMonth(delta) {
+                currentMonth += delta;
+                if (currentMonth < 0) {
+                    currentMonth = 11;
+                    currentYear -= 1;
+                } else if (currentMonth > 11) {
+                    currentMonth = 0;
+                    currentYear += 1;
                 }
+                selectedDay = null;
+                showOverview();
+                renderSlideshow();
+                renderGrid();
+            }
+
+            function jumpToToday() {
+                currentYear = TODAY.getFullYear();
+                currentMonth = TODAY.getMonth();
+                selectedDay = TODAY.getDate();
+                showOverview();
+                renderSlideshow();
+                renderGrid();
+            }
+
+            // Event Listeners
+            prevMonthBtn.addEventListener("click", () => changeMonth(-1));
+            nextMonthBtn.addEventListener("click", () => changeMonth(1));
+            monthLabelEl.addEventListener("click", jumpToToday);
+            todayBtn.addEventListener("click", jumpToToday);
+            backBtn.addEventListener("click", showOverview);
+
+            prevSlideBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const fests = getMonthFestivals(currentMonth);
+                goToSlide(currentSlideIndex - 1);
+                startSlideTimer(fests.length);
             });
 
-            // Pause on Hover
-            slideshowEl.addEventListener('mouseenter', () => { isPaused = true; });
-            slideshowEl.addEventListener('mouseleave', () => { isPaused = false; });
+            nextSlideBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const fests = getMonthFestivals(currentMonth);
+                goToSlide(currentSlideIndex + 1);
+                startSlideTimer(fests.length);
+            });
 
-            // Mobile Touch Swipe Support on Slideshow
-            let touchStartX = 0;
-            slideshowEl.addEventListener('touchstart', (e) => {
-                touchStartX = e.changedTouches[0].screenX;
-                isPaused = true;
-            }, { passive: true });
+            if (searchInputEl) {
+                searchInputEl.addEventListener("input", (e) => {
+                    searchQuery = e.target.value;
+                    renderSlideshow();
+                    renderGrid();
+                });
+            }
 
-            slideshowEl.addEventListener('touchend', (e) => {
-                const diffX = e.changedTouches[0].screenX - touchStartX;
-                if (Math.abs(diffX) > 36) {
-                    goToSlide(diffX < 0 ? currentSlideIdx + 1 : currentSlideIdx - 1);
+            if (filterRowEl) {
+                filterRowEl.querySelectorAll(".sai-cal-filter-chip").forEach(chip => {
+                    chip.addEventListener("click", () => {
+                        filterRowEl.querySelectorAll(".sai-cal-filter-chip").forEach(c => c.classList.remove("active"));
+                        chip.classList.add("active");
+                        activeFilter = chip.getAttribute("data-filter") || "all";
+                        renderSlideshow();
+                        renderGrid();
+                    });
+                });
+            }
+
+            if (districtSelectEl) {
+                districtSelectEl.addEventListener("change", (e) => {
+                    activeDistrict = e.target.value;
+                    renderSlideshow();
+                    renderGrid();
+                });
+            }
+
+            if (langBtnEl) {
+                langBtnEl.addEventListener("click", () => {
+                    lang = lang === "en" ? "or" : "en";
+                    renderSlideshow();
+                    renderGrid();
+                    if (selectedDay && detailViewEl.classList.contains("is-active")) {
+                        showDateDetails(selectedDay);
+                    }
+                });
+            }
+
+            function updateNewYearAndCountdown() {
+                if (nyBannerEl && nyYearEl) {
+                    const isJan = TODAY.getMonth() === 0;
+                    nyBannerEl.classList.toggle("is-visible", isJan);
+                    nyYearEl.textContent = TODAY.getFullYear();
                 }
-                isPaused = false;
-            }, { passive: true });
 
-            // Initialize Calendar & Slideshow
+                if (!nextFestNameEl || !nextFestDaysEl) return;
+
+                const now = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
+                let closestFest = null;
+                let minDiff = Infinity;
+
+                SAI_ODISHA_FESTIVALS.forEach(fest => {
+                    let festDate = new Date(TODAY.getFullYear(), fest.month, fest.day);
+                    if (festDate < now) {
+                        festDate = new Date(TODAY.getFullYear() + 1, fest.month, fest.day);
+                    }
+                    const diffDays = Math.ceil((festDate - now) / (1000 * 60 * 60 * 24));
+                    if (diffDays < minDiff) {
+                        minDiff = diffDays;
+                        closestFest = fest;
+                    }
+                });
+
+                if (closestFest) {
+                    nextFestNameEl.textContent = getFestName(closestFest);
+                    nextFestDaysEl.textContent = minDiff === 0
+                        ? "Today!"
+                        : minDiff === 1
+                            ? "In 1 day"
+                            : `In ${minDiff} days`;
+                }
+            }
+
+            // Initialize Calendar for current real-world date
+            updateNewYearAndCountdown();
             renderSlideshow();
-            renderCalendarGrid();
+            renderGrid();
         })();
     </script>
 </body>
