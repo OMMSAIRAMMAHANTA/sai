@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CricketVerse — Post-Match Summary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Bebas+Neue&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
@@ -383,16 +385,23 @@
       downloadTXT() {
         const text = this.buildTextReport(false);
         if (!text) return;
-        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `CricketVerse_Report_${Date.now()}.txt`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        UI.toast('Downloaded full .TXT report!', 'success');
+        try {
+          const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.style.display = 'none';
+          a.href = url;
+          a.download = `CricketVerse_Report_${Date.now()}.txt`;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          }, 1500);
+          UI.toast('Downloaded full .TXT report!', 'success');
+        } catch (e) {
+          UI.toast('Download failed — try Copy WhatsApp Summary.', 'warn');
+        }
       },
 
       downloadPNG() {
@@ -507,11 +516,36 @@
           y += blockH + 26;
         });
 
-        const link = document.createElement('a');
-        link.download = `CricketVerse_Scorecard_${Date.now()}.png`;
-        link.href = c.toDataURL('image/png');
-        link.click();
-        UI.toast('Downloaded high-res PNG scorecard!', 'success');
+        try {
+          const filename = `CricketVerse_Scorecard_${Date.now()}.png`;
+          if (c.toBlob) {
+            c.toBlob((blob) => {
+              if (!blob) { UI.toast('Could not generate PNG.', 'warn'); return; }
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.style.display = 'none';
+              a.href = url;
+              a.download = filename;
+              document.body.appendChild(a);
+              a.click();
+              setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+              }, 1500);
+              UI.toast('Downloaded high-res PNG scorecard!', 'success');
+            }, 'image/png');
+          } else {
+            const a = document.createElement('a');
+            a.download = filename;
+            a.href = c.toDataURL('image/png');
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            UI.toast('Downloaded high-res PNG scorecard!', 'success');
+          }
+        } catch (e) {
+          UI.toast('PNG download blocked by browser.', 'warn');
+        }
       }
     };
 
@@ -587,17 +621,22 @@
     window.onload = function () {
       ThemeMgr.init();
       try {
-        const raw = localStorage.getItem('cricketverse_last_match_v1') || localStorage.getItem('cricketverse_live_match_v1');
+        const raw = localStorage.getItem('cricketverse_last_match_v1');
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.engine && parsed.engine.inningsData && parsed.engine.inningsData.length) {
+          if (parsed && parsed.engine && parsed.engine.matchOver && parsed.engine.inningsData && parsed.engine.inningsData.length) {
             currentSummary = parsed;
           }
         }
       } catch (e) {}
       if (!currentSummary) {
-        currentSummary = getDemoSummary();
-        UI.toast('Showing sample match summary (play a match to load yours).', 'info');
+        document.getElementById('pm-winner').textContent = 'MATCH NOT FINISHED YET';
+        document.getElementById('pm-margin').textContent = 'Complete a match first to unlock your Summary, Awards & PNG/TXT downloads.';
+        document.getElementById('pm-meta').textContent = '';
+        document.getElementById('pm-scores-summary').innerHTML = `<a href="match.html" class="btn px-5 py-2 rounded-xl bg-emerald-600 text-white keep-white font-bold text-xs uppercase tracking-wider">← Return to Live Match</a>`;
+        document.getElementById('pm-awards').innerHTML = '';
+        document.getElementById('pm-scorecards').innerHTML = '';
+        return;
       }
       renderSummary();
     };
