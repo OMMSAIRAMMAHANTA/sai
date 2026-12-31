@@ -89,6 +89,7 @@
       color: var(--text-primary);
       min-height: 100vh;
       overflow-x: hidden;
+      overscroll-behavior-y: none; /* Prevents accidental pull-to-refresh on phone/APK */
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
@@ -217,6 +218,7 @@
       width: 100%;
       height: 100%;
       cursor: grab;
+      touch-action: none; /* Stops browser refresh/scroll when swiping or orbiting 3D stadium */
     }
     #stadium-canvas:active { cursor: grabbing; }
 
