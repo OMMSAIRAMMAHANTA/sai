@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CricketVerse — Live 3D Match</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -625,9 +627,6 @@
       { id: 'defensive', label: 'Boundary Save', runMod: 0.92, bndMod: 0.82, wktMod: 0.84 }
     ];
 
-    /* =========================================================================
-       2. THEME MANAGER & INDEXEDDB AUTO-SAVE STORE
-       ========================================================================= */
     const ThemeMgr = {
       themes: ['theme-almanac', 'theme-studio', 'theme-premier', 'theme-pavilion'],
       init() {
@@ -660,8 +659,8 @@
           try {
             const req = indexedDB.open(this.DB_NAME, 1);
             req.onupgradeneeded = (ev) => {
-              const db = ev.target.result;
-              if (!db.objectStoreNames.contains(this.STORE_NAME)) db.createObjectStore(this.STORE_NAME);
+              const d = ev.target.result;
+              if (!d.objectStoreNames.contains(this.STORE_NAME)) d.createObjectStore(this.STORE_NAME);
             };
             req.onsuccess = (ev) => resolve(ev.target.result);
             req.onerror = () => resolve(null);
@@ -2068,6 +2067,10 @@
       }
       if (!setup) {
         setup = { stadiumId: 'wankhede', maxOvers: 20, matchMode: 'user_vs_ai', aiDifficulty: 'pro', timeOfDay: 'night', firstBatIsUser: true, tossSummary: 'RCB won the toss and elected to bat first.' };
+      } else if (!setup.tossCompleted && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+        UI.toast('Complete the Toss on Setup page first!', 'warn');
+        setTimeout(() => safeNavigate('setup.html'), 900);
+        return;
       }
       window.tossSummary = setup.tossSummary || '';
       const stadium = STADIUMS.find(s => s.id === setup.stadiumId) || STADIUMS[0];
