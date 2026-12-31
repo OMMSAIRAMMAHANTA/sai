@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CricketVerse — Post-Match Summary</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Bebas+Neue&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      overscroll-behavior: none;
+      overscroll-behavior-y: none;
+    }
+
+    :root {
+      color-scheme: light;
+      --bg-page: #f3efe4;
+      --bg-surface: #fcfaf3;
+      --bg-elevated: #f5f1e6;
+      --bg-header: rgba(243, 239, 228, 0.96);
+      --border-subtle: #ded7c6;
+      --border-strong: #c8bfa9;
+      --text-primary: #181614;
+      --text-secondary: #5e584c;
+      --shadow-card: 0 2px 10px rgba(24, 22, 20, 0.05);
+    }
+
+    body.theme-almanac {
+      color-scheme: light;
+      --bg-page: #f3efe4;
+      --bg-surface: #fcfaf3;
+      --bg-elevated: #f5f1e6;
+      --bg-header: rgba(243, 239, 228, 0.96);
+      --border-subtle: #ded7c6;
+      --border-strong: #c8bfa9;
+      --text-primary: #181614;
+      --text-secondary: #5e584c;
+      --shadow-card: 0 2px 12px rgba(24, 22, 20, 0.05);
+    }
+
+    body.theme-studio {
+      color-scheme: dark;
+      --bg-page: #0b0f17;
+      --bg-surface: #111827;
+      --bg-elevated: #161f30;
+      --bg-header: rgba(11, 15, 23, 0.95);
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    body.theme-premier {
+      color-scheme: dark;
+      --bg-page: #070d19;
+      --bg-surface: #0d1629;
+      --bg-elevated: #13203b;
+      --bg-header: rgba(7, 13, 25, 0.95);
+      --border-subtle: #1b2c4e;
+      --border-strong: #2c4370;
+      --text-primary: #f8fafc;
+      --text-secondary: #93a7c6;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    body.theme-pavilion {
+      color-scheme: dark;
+      --bg-page: #07130f;
+      --bg-surface: #0d1f19;
+      --bg-elevated: #132b23;
+      --bg-header: rgba(7, 19, 15, 0.95);
+      --border-subtle: #1a382d;
+      --border-strong: #285243;
+      --text-primary: #f8fafc;
+      --text-secondary: #94b3a7;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-display {
+      font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    table, .font-mono { font-variant-numeric: tabular-nums; }
+
+    header.app-header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+    }
+
+    .btn-crimson {
+      background-color: #b83b24;
+      color: #ffffff !important;
+      border: 1px solid #9f2f1b;
+    }
+    .btn-crimson:hover { background-color: #9f2f1b; }
+
+    body.theme-almanac .text-white { color: #181614 !important; }
+    body.theme-almanac .text-slate-200 { color: #292524 !important; }
+    body.theme-almanac .text-slate-300 { color: #44403c !important; }
+    body.theme-almanac .text-slate-400 { color: #6b6456 !important; }
+    body.theme-almanac .text-slate-500 { color: #78716c !important; }
+    body.theme-almanac .bg-slate-900,
+    body.theme-almanac .bg-slate-950 { background-color: #f5f1e6 !important; }
+    body.theme-almanac .bg-slate-800 { background-color: #eae4d4 !important; color: #181614 !important; }
+    body.theme-almanac .border-slate-800,
+    body.theme-almanac .border-slate-700 { border-color: #d6cebc !important; }
+    body.theme-almanac .text-emerald-400,
+    body.theme-almanac .text-emerald-300 { color: #155e3b !important; }
+    body.theme-almanac .text-amber-400,
+    body.theme-almanac .text-amber-300 { color: #b45309 !important; }
+    body.theme-almanac .text-sky-400,
+    body.theme-almanac .text-sky-300 { color: #0f4c81 !important; }
+    body.theme-almanac .bg-emerald-600 { background-color: #b83b24 !important; }
+    body.theme-almanac .keep-white { color: #ffffff !important; }
+
+    .btn {
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .btn:active { transform: scale(0.98); }
+  </style>
+</head>
+<body class="theme-almanac">
+
+  <!-- ==================== EDITORIAL TOP HEADER ==================== -->
+  <header class="app-header sticky top-0 z-40 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <a href="cricketverse.html" class="text-left group cursor-pointer">
+        <div class="font-display text-2xl sm:text-3xl leading-none tracking-wider">
+          <span class="text-white">CRICKET</span><span class="text-[#b83b24]">VERSE</span>
+        </div>
+        <div class="text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400">Post-Match Presentation</div>
+      </a>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <nav class="flex items-center gap-1">
+          <a href="cricketverse.html" class="btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-white uppercase tracking-wider text-[11px]">Auction</a>
+          <a href="squads.html" class="btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-white uppercase tracking-wider text-[11px]">Squads</a>
+          <a href="setup.html" class="btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-white uppercase tracking-wider text-[11px]">Setup</a>
+          <a href="match.html" class="btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-white uppercase tracking-wider text-[11px]">Match</a>
+          <a href="summary.html" class="btn px-3 py-1.5 rounded-lg bg-emerald-600 text-white keep-white font-bold uppercase tracking-wider text-[11px]">Summary</a>
+        </nav>
+
+        <select id="theme-switcher" onchange="ThemeMgr.set(this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-slate-200 uppercase tracking-wider cursor-pointer">
+          <option value="theme-almanac">Almanac Cream</option>
+          <option value="theme-studio">Studio Dark</option>
+          <option value="theme-premier">Premier Night</option>
+          <option value="theme-pavilion">Pavilion Green</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+    <!-- WINNER & EXPORT HERO CARD -->
+    <div class="card rounded-2xl p-6 text-center space-y-3 border-t-4 border-t-amber-500">
+      <div class="w-12 h-12 mx-auto rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      </div>
+      <h2 id="pm-winner" class="font-display text-3xl sm:text-5xl font-extrabold text-amber-400 tracking-wider">MATCH SUMMARY</h2>
+      <p id="pm-margin" class="text-sm sm:text-base font-semibold text-white"></p>
+      <p id="pm-meta" class="text-xs text-slate-400"></p>
+      <div id="pm-scores-summary" class="flex flex-wrap justify-center gap-3 pt-1 text-xs font-mono font-bold text-slate-300"></div>
+
+      <!-- 3 REPORT DOWNLOAD / SHARE BUTTONS -->
+      <div class="flex flex-wrap justify-center gap-2.5 pt-3">
+        <button onclick="ReportExporter.downloadPNG()" class="btn px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white keep-white font-bold text-xs uppercase tracking-wider shadow-sm">
+          🖼️ Download Scorecard Image (PNG)
+        </button>
+        <button onclick="ReportExporter.downloadTXT()" class="btn px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs uppercase tracking-wider">
+          📄 Download Full Report (.TXT)
+        </button>
+        <button onclick="ReportExporter.copyWhatsApp()" class="btn px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white keep-white font-bold text-xs uppercase tracking-wider shadow-sm">
+          📋 Copy WhatsApp Summary
+        </button>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-3 pt-2 border-t border-slate-800/70">
+        <a href="setup.html" class="btn px-6 py-2.5 rounded-lg btn-crimson font-bold text-xs uppercase tracking-wider">Play Rematch →</a>
+        <a href="squads.html" class="btn px-6 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-bold text-xs uppercase tracking-wider">Edit Squads</a>
+      </div>
+    </div>
+
+    <!-- AWARDS -->
+    <div id="pm-awards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+    <!-- FULL SCORECARDS -->
+    <div id="pm-scorecards" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+  </main>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs pointer-events-none"></div>
+
+  <script>
+    const UI = {
+      toast(msg, type = 'info') {
+        const c = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const bg = type === 'success' ? 'bg-emerald-600' : type === 'warn' ? 'bg-amber-600' : 'bg-slate-800 border border-slate-600';
+        el.className = `${bg} text-white keep-white text-xs font-semibold px-3.5 py-2.5 rounded-xl shadow-xl pointer-events-auto`;
+        el.textContent = msg;
+        c.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+      }
+    };
+
+    const ThemeMgr = {
+      themes: ['theme-almanac', 'theme-studio', 'theme-premier', 'theme-pavilion'],
+      init() {
+        let saved = 'theme-almanac';
+        try {
+          const s = localStorage.getItem('cricketverse_theme');
+          if (s && this.themes.includes(s)) saved = s;
+        } catch (e) {}
+        this.set(saved);
+      },
+      set(theme) {
+        this.themes.forEach(t => document.body.classList.remove(t));
+        document.body.classList.add(theme);
+        const sel = document.getElementById('theme-switcher');
+        if (sel) sel.value = theme;
+        try { localStorage.setItem('cricketverse_theme', theme); } catch (e) {}
+      }
+    };
+
+    let currentSummary = null;
+
+    function formatOvers(balls) {
+      return `${Math.floor((balls || 0) / 6)}.${(balls || 0) % 6}`;
+    }
+
+    function computeAwards(inningsData) {
+      const allBat = inningsData.flatMap(i => i.batters || []);
+      const allBowl = inningsData.flatMap(i => i.bowlers || []);
+      const bestBat = [...allBat].sort((a, b) => b.runs - a.runs || a.balls - b.balls)[0];
+      const bestBowl = [...allBowl].sort((a, b) => b.wickets - a.wickets || a.runs - b.runs)[0];
+
+      const impactMap = new Map();
+      allBat.forEach(b => impactMap.set(b.player.name, (impactMap.get(b.player.name) || 0) + b.runs * 1.2 + (b.sixes || 0) * 4 + (b.fours || 0) * 2));
+      allBowl.forEach(b => impactMap.set(b.player.name, (impactMap.get(b.player.name) || 0) + b.wickets * 28 - b.runs * 0.35));
+
+      let potmName = bestBat?.player.name || 'Match Star';
+      let bestImpact = -999;
+      impactMap.forEach((val, key) => { if (val > bestImpact) { bestImpact = val; potmName = key; } });
+      return { bestBat, bestBowl, potmName, bestImpact: Math.round(bestImpact) };
+    }
+
+    function buildScorecardHTML(inn) {
+      const batRows = (inn.batters || []).filter(b => b.balls > 0 || b.out).map(b => `
+        <tr class="border-b border-slate-800/70">
+          <td class="py-1.5 font-semibold text-white">${b.player.name}<div class="text-[10px] text-slate-400 font-normal">${b.dismissal || 'not out'}</div></td>
+          <td class="py-1.5 text-right font-bold text-emerald-300">${b.runs}</td>
+          <td class="py-1.5 text-right text-slate-300">${b.balls}</td>
+          <td class="py-1.5 text-right text-slate-400">${b.fours || 0}</td>
+          <td class="py-1.5 text-right text-slate-400">${b.sixes || 0}</td>
+          <td class="py-1.5 text-right text-slate-400">${b.balls ? ((b.runs / b.balls) * 100).toFixed(1) : '0.0'}</td>
+        </tr>
+      `).join('');
+
+      const bowlRows = (inn.bowlers || []).filter(b => b.balls > 0).map(b => `
+        <tr class="border-b border-slate-800/70">
+          <td class="py-1.5 font-semibold text-white">${b.player.name}</td>
+          <td class="py-1.5 text-right text-slate-300">${formatOvers(b.balls)}</td>
+          <td class="py-1.5 text-right text-slate-400">${b.maidens || 0}</td>
+          <td class="py-1.5 text-right text-slate-300">${b.runs}</td>
+          <td class="py-1.5 text-right font-bold text-sky-300">${b.wickets}</td>
+          <td class="py-1.5 text-right text-slate-400">${b.balls ? ((b.runs / b.balls) * 6).toFixed(2) : '0.00'}</td>
+        </tr>
+      `).join('');
+
+      return `
+        <div class="card rounded-2xl p-4 space-y-3 text-xs">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span class="font-display text-lg font-bold text-white">${inn.batTeam.name}</span>
+            <span class="font-display text-lg font-extrabold text-amber-300">${inn.score}/${inn.wickets} (${formatOvers(inn.legalBalls)})</span>
+          </div>
+          <table class="w-full text-left">
+            <thead><tr class="text-[10px] uppercase text-slate-500 border-b border-slate-800"><th>Batter</th><th class="text-right">R</th><th class="text-right">B</th><th class="text-right">4s</th><th class="text-right">6s</th><th class="text-right">SR</th></tr></thead>
+            <tbody>${batRows || '<tr><td colspan="6" class="py-2 text-slate-500">Yet to bat</td></tr>'}</tbody>
+          </table>
+          <table class="w-full text-left pt-2">
+            <thead><tr class="text-[10px] uppercase text-slate-500 border-b border-slate-800"><th>Bowler</th><th class="text-right">O</th><th class="text-right">M</th><th class="text-right">R</th><th class="text-right">W</th><th class="text-right">Econ</th></tr></thead>
+            <tbody>${bowlRows || '<tr><td colspan="6" class="py-2 text-slate-500">No overs bowled</td></tr>'}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    const ReportExporter = {
+      buildTextReport(isWhatsApp = false) {
+        if (!currentSummary) return '';
+        const eng = currentSummary.engine;
+        const awards = computeAwards(eng.inningsData);
+        const winner = eng.result?.winner?.name || 'Winner';
+        const loser = eng.result?.loser?.name || (eng.inningsData.find(i => i.batTeam.name !== winner)?.batTeam.name || 'Runner-Up');
+        const margin = eng.result?.margin || '';
+        const toss = currentSummary.tossSummary || 'Not recorded';
+        const venue = eng.stadium?.name || 'Stadium';
+
+        if (isWhatsApp) {
+          const lines = [
+            `🏏 *CRICKETVERSE MATCH RESULT*`,
+            `🏆 *${winner}* — ${margin}`,
+            `🥈 Runner-Up: ${loser}`,
+            `🪙 Toss: ${toss}`,
+            `🏟️ Venue: ${venue}`,
+            ``,
+            ...eng.inningsData.map(i => `• *${i.batTeam.short}*: ${i.score}/${i.wickets} (${formatOvers(i.legalBalls)} ov)`),
+            ``,
+            `⭐ *POTM:* ${awards.potmName} (Impact ${awards.bestImpact})`,
+            awards.bestBat ? `🏏 *Best Batter:* ${awards.bestBat.player.name} — ${awards.bestBat.runs}(${awards.bestBat.balls})` : '',
+            awards.bestBowl ? `⚾ *Best Bowler:* ${awards.bestBowl.player.name} — ${awards.bestBowl.wickets}/${awards.bestBowl.runs}` : ''
+          ];
+          return lines.filter(Boolean).join('\n');
+        }
+
+        const out = [
+          '==============================================',
+          '         CRICKETVERSE MATCH REPORT            ',
+          '==============================================',
+          `WINNER    : ${winner} (${margin})`,
+          `RUNNER-UP : ${loser}`,
+          `TOSS      : ${toss}`,
+          `VENUE     : ${venue}`,
+          `POTM      : ${awards.potmName} (Impact Score: ${awards.bestImpact})`,
+          awards.bestBat ? `BEST BAT  : ${awards.bestBat.player.name} - ${awards.bestBat.runs} (${awards.bestBat.balls}b)` : '',
+          awards.bestBowl ? `BEST BOWL : ${awards.bestBowl.player.name} - ${awards.bestBowl.wickets}/${awards.bestBowl.runs} (${formatOvers(awards.bestBowl.balls)} ov)` : '',
+          '----------------------------------------------'
+        ].filter(Boolean);
+
+        eng.inningsData.forEach(inn => {
+          out.push(`\n${inn.batTeam.name.toUpperCase()} — ${inn.score}/${inn.wickets} (${formatOvers(inn.legalBalls)} ov)`);
+          out.push('BATTING:');
+          (inn.batters || []).filter(b => b.balls > 0 || b.out).forEach(b => {
+            out.push(`  ${b.player.name.padEnd(22)} ${String(b.runs).padStart(3)}(${b.balls})  [${b.dismissal || 'not out'}]`);
+          });
+          out.push('BOWLING:');
+          (inn.bowlers || []).filter(b => b.balls > 0).forEach(b => {
+            out.push(`  ${b.player.name.padEnd(22)} ${formatOvers(b.balls)}-${b.maidens || 0}-${b.runs}-${b.wickets}`);
+          });
+        });
+
+        out.push('\n==============================================');
+        return out.join('\n');
+      },
+
+      copyWhatsApp() {
+        const text = this.buildTextReport(true);
+        if (!text) return;
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          UI.toast('WhatsApp summary copied! Paste in any chat.', 'success');
+        } catch (e) {
+          UI.toast('Could not copy summary.', 'warn');
+        }
+      },
+
+      downloadTXT() {
+        const text = this.buildTextReport(false);
+        if (!text) return;
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `CricketVerse_Report_${Date.now()}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        UI.toast('Downloaded full .TXT report!', 'success');
+      },
+
+      downloadPNG() {
+        if (!currentSummary) return;
+        const eng = currentSummary.engine;
+        const awards = computeAwards(eng.inningsData);
+        const winner = eng.result?.winner?.name || 'Winner';
+        const loser = eng.result?.loser?.name || (eng.inningsData.find(i => i.batTeam.name !== winner)?.batTeam.name || 'Runner-Up');
+
+        const W = 1200;
+        const innHeights = eng.inningsData.map(i => {
+          const bCount = (i.batters || []).filter(b => b.balls > 0 || b.out).length;
+          const bwCount = (i.bowlers || []).filter(b => b.balls > 0).length;
+          return 130 + bCount * 28 + bwCount * 26;
+        });
+        const H = 310 + innHeights.reduce((a, b) => a + b, 0) + 60;
+
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+
+        // Dark Broadcast Background
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#070d19');
+        grad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Top Crimson Accent Bar
+        ctx.fillStyle = '#b83b24';
+        ctx.fillRect(0, 0, W, 10);
+
+        // Header Text
+        ctx.fillStyle = '#facc15';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillText('CRICKETVERSE PRO — OFFICIAL MATCH SCORECARD', 50, 56);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 46px sans-serif';
+        ctx.fillText(winner.toUpperCase(), 50, 112);
+
+        ctx.fillStyle = '#34d399';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText(`${eng.result?.margin || ''}  •  Runner-Up: ${loser}`, 50, 148);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '18px sans-serif';
+        ctx.fillText(`Venue: ${eng.stadium?.name || ''}   |   Toss: ${currentSummary.tossSummary || 'N/A'}`, 50, 180);
+
+        // Awards Strip
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(50, 204, W - 100, 74);
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(50, 204, W - 100, 74);
+
+        ctx.fillStyle = '#facc15';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText(`★ POTM: ${awards.potmName} (Impact ${awards.bestImpact})`, 75, 247);
+        if (awards.bestBat) {
+          ctx.fillStyle = '#34d399';
+          ctx.fillText(`Best Bat: ${awards.bestBat.player.name} ${awards.bestBat.runs}(${awards.bestBat.balls})`, 490, 247);
+        }
+        if (awards.bestBowl) {
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillText(`Best Bowl: ${awards.bestBowl.player.name} ${awards.bestBowl.wickets}/${awards.bestBowl.runs}`, 820, 247);
+        }
+
+        // Innings Tables
+        let y = 310;
+        eng.inningsData.forEach(inn => {
+          ctx.fillStyle = '#111827';
+          const blockH = 90 + (inn.batters || []).filter(b => b.balls > 0 || b.out).length * 28 + (inn.bowlers || []).filter(b => b.balls > 0).length * 26;
+          ctx.fillRect(50, y, W - 100, blockH);
+
+          ctx.fillStyle = inn.batTeam.color || '#b83b24';
+          ctx.fillRect(50, y, 8, blockH);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 26px sans-serif';
+          ctx.fillText(`${inn.batTeam.name.toUpperCase()}`, 76, y + 36);
+          ctx.fillStyle = '#facc15';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${inn.score}/${inn.wickets} (${formatOvers(inn.legalBalls)} ov)`, W - 76, y + 36);
+          ctx.textAlign = 'left';
+
+          let ry = y + 66;
+          ctx.font = '16px monospace';
+          (inn.batters || []).filter(b => b.balls > 0 || b.out).forEach(b => {
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText(b.player.name.padEnd(24), 76, ry);
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText((b.dismissal || 'not out').slice(0, 32), 340, ry);
+            ctx.fillStyle = '#34d399';
+            ctx.textAlign = 'right';
+            ctx.fillText(`${b.runs} (${b.balls}b)  4s:${b.fours || 0}  6s:${b.sixes || 0}`, W - 76, ry);
+            ctx.textAlign = 'left';
+            ry += 28;
+          });
+
+          ry += 12;
+          (inn.bowlers || []).filter(b => b.balls > 0).forEach(b => {
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText(b.player.name.padEnd(24), 76, ry);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.textAlign = 'right';
+            ctx.fillText(`${formatOvers(b.balls)} ov   ${b.runs} runs   ${b.wickets} wkts`, W - 76, ry);
+            ctx.textAlign = 'left';
+            ry += 26;
+          });
+
+          y += blockH + 26;
+        });
+
+        const link = document.createElement('a');
+        link.download = `CricketVerse_Scorecard_${Date.now()}.png`;
+        link.href = c.toDataURL('image/png');
+        link.click();
+        UI.toast('Downloaded high-res PNG scorecard!', 'success');
+      }
+    };
+
+    function getDemoSummary() {
+      return {
+        tossSummary: 'RCB won the toss (HEADS) and elected to bat first.',
+        engine: {
+          stadium: { name: 'Wankhede Stadium, Mumbai' },
+          result: { winner: { name: 'Royal Challengers', short: 'RCB' }, loser: { name: 'Mumbai Indians', short: 'MI' }, margin: 'Won by 14 runs' },
+          inningsData: [
+            {
+              batTeam: { name: 'Royal Challengers', short: 'RCB', color: '#dc2626' },
+              score: 192, wickets: 5, legalBalls: 120,
+              batters: [
+                { player: { name: 'Virat Kohli' }, runs: 78, balls: 49, fours: 8, sixes: 3, out: true, dismissal: 'caught b Bumrah' },
+                { player: { name: 'Phil Salt' }, runs: 42, balls: 24, fours: 5, sixes: 2, out: true, dismissal: 'bowled b Boult' },
+                { player: { name: 'Rajat Patidar' }, runs: 39, balls: 22, fours: 3, sixes: 2, out: false, dismissal: 'not out' }
+              ],
+              bowlers: [
+                { player: { name: 'Jasprit Bumrah' }, balls: 24, maidens: 0, runs: 28, wickets: 2 },
+                { player: { name: 'Trent Boult' }, balls: 24, maidens: 0, runs: 36, wickets: 1 }
+              ]
+            },
+            {
+              batTeam: { name: 'Mumbai Indians', short: 'MI', color: '#2563eb' },
+              score: 178, wickets: 7, legalBalls: 120,
+              batters: [
+                { player: { name: 'Suryakumar Yadav' }, runs: 64, balls: 36, fours: 7, sixes: 3, out: true, dismissal: 'caught b Hazlewood' },
+                { player: { name: 'Rohit Sharma' }, runs: 34, balls: 22, fours: 4, sixes: 1, out: true, dismissal: 'lbw b Bhuvneshwar' }
+              ],
+              bowlers: [
+                { player: { name: 'Josh Hazlewood' }, balls: 24, maidens: 0, runs: 29, wickets: 3 },
+                { player: { name: 'Bhuvneshwar Kumar' }, balls: 24, maidens: 0, runs: 31, wickets: 2 }
+              ]
+            }
+          ]
+        }
+      };
+    }
+
+    function renderSummary() {
+      const eng = currentSummary.engine;
+      const awards = computeAwards(eng.inningsData);
+
+      document.getElementById('pm-winner').textContent = eng.result?.winner?.name || 'Match Completed';
+      document.getElementById('pm-margin').textContent = eng.result?.margin || '';
+      document.getElementById('pm-meta').textContent = `Venue: ${eng.stadium?.name || ''}  •  Toss: ${currentSummary.tossSummary || 'Not recorded'}`;
+      document.getElementById('pm-scores-summary').innerHTML = eng.inningsData.map(i => `
+        <span class="px-3 py-1 rounded-xl bg-slate-900 border border-slate-800">${i.batTeam.short}: ${i.score}/${i.wickets} (${formatOvers(i.legalBalls)})</span>
+      `).join('');
+
+      document.getElementById('pm-awards').innerHTML = `
+        <div class="card rounded-2xl p-4 text-center border border-amber-500/40">
+          <div class="text-[10px] uppercase tracking-wider text-amber-400 font-bold">⭐ Player of the Match</div>
+          <div class="font-display text-xl font-extrabold text-white mt-1">${awards.potmName}</div>
+          <div class="text-xs text-slate-400 mt-0.5">Impact Score: ${awards.bestImpact}</div>
+        </div>
+        <div class="card rounded-2xl p-4 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-bold">🏏 Best Batter</div>
+          <div class="font-display text-xl font-extrabold text-white mt-1">${awards.bestBat ? awards.bestBat.player.name : '-'}</div>
+          <div class="text-xs text-slate-400 mt-0.5">${awards.bestBat ? `${awards.bestBat.runs} runs (${awards.bestBat.balls} balls)` : ''}</div>
+        </div>
+        <div class="card rounded-2xl p-4 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-sky-400 font-bold">⚾ Best Bowler</div>
+          <div class="font-display text-xl font-extrabold text-white mt-1">${awards.bestBowl ? awards.bestBowl.player.name : '-'}</div>
+          <div class="text-xs text-slate-400 mt-0.5">${awards.bestBowl ? `${awards.bestBowl.wickets}/${awards.bestBowl.runs} (${formatOvers(awards.bestBowl.balls)} ov)` : ''}</div>
+        </div>
+      `;
+
+      document.getElementById('pm-scorecards').innerHTML = eng.inningsData.map(i => buildScorecardHTML(i)).join('');
+    }
+
+    window.onload = function () {
+      ThemeMgr.init();
+      try {
+        const raw = localStorage.getItem('cricketverse_last_match_v1') || localStorage.getItem('cricketverse_live_match_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.engine && parsed.engine.inningsData && parsed.engine.inningsData.length) {
+            currentSummary = parsed;
+          }
+        }
+      } catch (e) {}
+      if (!currentSummary) {
+        currentSummary = getDemoSummary();
+        UI.toast('Showing sample match summary (play a match to load yours).', 'info');
+      }
+      renderSummary();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CricketVerse — Squad Builder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Bebas+Neue&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      overscroll-behavior: none;
+      overscroll-behavior-y: none;
+    }
+
+    :root {
+      color-scheme: light;
+      --bg-page: #f3efe4;
+      --bg-surface: #fcfaf3;
+      --bg-elevated: #f5f1e6;
+      --bg-header: rgba(243, 239, 228, 0.96);
+      --border-subtle: #ded7c6;
+      --border-strong: #c8bfa9;
+      --text-primary: #181614;
+      --text-secondary: #5e584c;
+      --shadow-card: 0 2px 10px rgba(24, 22, 20, 0.05);
+    }
+
+    body.theme-almanac {
+      color-scheme: light;
+      --bg-page: #f3efe4;
+      --bg-surface: #fcfaf3;
+      --bg-elevated: #f5f1e6;
+      --bg-header: rgba(243, 239, 228, 0.96);
+      --border-subtle: #ded7c6;
+      --border-strong: #c8bfa9;
+      --text-primary: #181614;
+      --text-secondary: #5e584c;
+      --shadow-card: 0 2px 12px rgba(24, 22, 20, 0.05);
+    }
+
+    body.theme-studio {
+      color-scheme: dark;
+      --bg-page: #0b0f17;
+      --bg-surface: #111827;
+      --bg-elevated: #161f30;
+      --bg-header: rgba(11, 15, 23, 0.95);
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    body.theme-premier {
+      color-scheme: dark;
+      --bg-page: #070d19;
+      --bg-surface: #0d1629;
+      --bg-elevated: #13203b;
+      --bg-header: rgba(7, 13, 25, 0.95);
+      --border-subtle: #1b2c4e;
+      --border-strong: #2c4370;
+      --text-primary: #f8fafc;
+      --text-secondary: #93a7c6;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    body.theme-pavilion {
+      color-scheme: dark;
+      --bg-page: #07130f;
+      --bg-surface: #0d1f19;
+      --bg-elevated: #132b23;
+      --bg-header: rgba(7, 19, 15, 0.95);
+      --border-subtle: #1a382d;
+      --border-strong: #285243;
+      --text-primary: #f8fafc;
+      --text-secondary: #94b3a7;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-display {
+      font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    header.app-header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+    }
+
+    .btn-crimson {
+      background-color: #b83b24;
+      color: #ffffff !important;
+      border: 1px solid #9f2f1b;
+    }
+    .btn-crimson:hover { background-color: #9f2f1b; }
+
+    .hero-maroon {
+      background: linear-gradient(95deg, #2d1216 0%, #4b1d20 60%, #5b2424 100%);
+      border: 1px solid #6b2d2d;
+      color: #ffffff;
+    }
+
+    /* Almanac Cream light-mode contrast overrides */
+    body.theme-almanac .text-white { color: #181614 !important; }
+    body.theme-almanac .text-slate-200 { color: #292524 !important; }
+    body.theme-almanac .text-slate-300 { color: #44403c !important; }
+    body.theme-almanac .text-slate-400 { color: #6b6456 !important; }
+    body.theme-almanac .text-slate-500 { color: #78716c !important; }
+    body.theme-almanac .bg-slate-900,
+    body.theme-almanac .bg-slate-950 { background-color: #f5f1e6 !important; }
+    body.theme-almanac .bg-slate-800 { background-color: #eae4d4 !important; color: #181614 !important; }
+    body.theme-almanac .hover\:bg-slate-800:hover { background-color: #e6dfd0 !important; }
+    body.theme-almanac .hover\:bg-slate-700:hover { background-color: #dcd3bf !important; }
+    body.theme-almanac .border-slate-800,
+    body.theme-almanac .border-slate-700 { border-color: #d6cebc !important; }
+    body.theme-almanac .text-emerald-400,
+    body.theme-almanac .text-emerald-300 { color: #155e3b !important; }
+    body.theme-almanac .text-amber-400,
+    body.theme-almanac .text-amber-300 { color: #b45309 !important; }
+    body.theme-almanac .text-sky-400,
+    body.theme-almanac .text-sky-300 { color: #0f4c81 !important; }
+    body.theme-almanac .text-rose-400 { color: #b83b24 !important; }
+    body.theme-almanac .bg-emerald-600 { background-color: #b83b24 !important; }
+    body.theme-almanac .bg-sky-600 { background-color: #0e2038 !important; }
+    body.theme-almanac .keep-white,
+    body.theme-almanac .hero-maroon * { color: #ffffff !important; }
+    body.theme-almanac .hero-maroon .hero-muted { color: rgba(255, 255, 255, 0.78) !important; }
+
+    .btn {
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .btn:active { transform: scale(0.98); }
+  </style>
+</head>
+<body class="theme-almanac">
+
+  <!-- ==================== EDITORIAL TOP HEADER ==================== -->
+  <header class="app-header sticky top-0 z-40 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="cricketverse.html" class="text-left group cursor-pointer">
+          <div class="font-display text-2xl sm:text-3xl leading-none tracking-wider">
+            <span class="text-white">CRICKET</span><span class="text-[#b83b24]">VERSE</span>
+          </div>
+          <div class="text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400">Cricket Strategy Simulator</div>
+        </a>
+      </div>
+
+      <div class="hidden xl:block text-center">
+        <div class="font-display text-lg tracking-widest leading-none">
+          <span class="text-white">SQUAD</span> <span class="text-[#b83b24]">BUILDER</span>
+        </div>
+        <div class="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400 mt-0.5">180+ Verified Players · 18 Franchises</div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <nav class="flex items-center gap-1">
+          <a href="cricketverse.html" class="btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-white uppercase tracking-wider text-[11px]">Auction</a>
+          <a href="squads.html" class="btn px-3 py-1.5 rounded-lg bg-emerald-600 text-white keep-white font-bold uppercase tracking-wider text-[11px]">Squads</a>
+          <a href="setup.html" class="btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-white uppercase tracking-wider text-[11px]">Setup</a>
+          <a href="match.html" class="btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-white uppercase tracking-wider text-[11px]">Match</a>
+          <a href="summary.html" class="btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-white uppercase tracking-wider text-[11px]">Summary</a>
+        </nav>
+
+        <select id="theme-switcher" onchange="ThemeMgr.set(this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-slate-200 uppercase tracking-wider cursor-pointer" title="Switch Theme">
+          <option value="theme-almanac">Almanac Cream</option>
+          <option value="theme-studio">Studio Dark</option>
+          <option value="theme-premier">Premier Night</option>
+          <option value="theme-pavilion">Pavilion Green</option>
+        </select>
+
+        <button onclick="Builder.resetDefaults()" class="btn btn-crimson px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+    <!-- TOP MAROON STATUS STRIP -->
+    <div class="hero-maroon rounded-2xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300">
+            <span class="w-1.5 h-1.5 rounded-full bg-red-400"></span> STEP 2 · POST-AUCTION SQUADS · AUTO-SAVED
+          </div>
+          <div class="font-display text-xl sm:text-2xl tracking-wider leading-tight mt-0.5">CRICKETVERSE 2026 SQUAD BUILDER</div>
+          <p class="hero-muted text-xs">Build any IPL, International, or custom XI with real abilities &amp; ratings. Refreshing stays right here.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="cricketverse.html" class="btn px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 font-display text-sm tracking-widest whitespace-nowrap">
+          ← AUCTION ROOM
+        </a>
+        <button onclick="Builder.enterMatchRoom()" class="btn btn-crimson px-5 py-2.5 rounded-xl font-display text-base tracking-widest whitespace-nowrap shadow-md">
+          ENTER MATCH ROOM →
+        </button>
+      </div>
+    </div>
+
+    <!-- FRANCHISE & PARITY CONTROL STRIP -->
+    <div class="card rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-800/60">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18h20L19 6l-5 5-2-6-2 6-5-5-3 12z"/></svg>
+          <div>
+            <h3 class="font-display text-2xl tracking-wider text-white leading-none">YOUR FRANCHISE MATCHUP</h3>
+            <p class="text-[11px] text-slate-400">Search by name/nickname (SKY, ABD, MSD, Boom) or paste your full auction squad</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="cfg-squad-size" onchange="Builder.changeSquadSize()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-200">
+            <option value="11" selected>11v11 FULL XI</option>
+            <option value="7">7v7 QUICK</option>
+            <option value="5">5v5 BLITZ</option>
+          </select>
+          <button onclick="Builder.openBulkModal()" class="btn px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs uppercase tracking-wider">
+            Paste Squad
+          </button>
+          <button onclick="Builder.swapTeams()" class="btn px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs uppercase tracking-wider">
+            ⇄ Swap Sides
+          </button>
+        </div>
+      </div>
+
+      <!-- PARITY METER -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 rounded-xl px-4 py-2.5 border border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Match Parity</span>
+          <span id="fairness-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">Balanced</span>
+        </div>
+        <div class="flex-1 max-w-xl flex items-center gap-3">
+          <span id="fairness-label-A" class="font-mono text-xs font-bold text-white w-20 text-right">RCB 0</span>
+          <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden flex">
+            <div id="fairness-bar-A" class="h-full bg-[#b83b24] transition-all duration-300" style="width: 50%"></div>
+            <div id="fairness-bar-B" class="h-full bg-[#0e2038] transition-all duration-300" style="width: 50%"></div>
+          </div>
+          <span id="fairness-label-B" class="font-mono text-xs font-bold text-white w-20">MI 0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DUAL TEAM CARDS -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- TEAM A CARD -->
+      <div id="card-team-A" class="card rounded-xl p-4 space-y-3 border-t-[3px]" style="border-top-color: #dc2626;">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-slate-800/80">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Home Franchise / Team A</span>
+          <div class="flex items-center gap-1.5">
+            <select id="preset-team-A" onchange="Builder.selectPreset('A')" class="bg-slate-900 border border-slate-700 rounded-md px-2.5 py-1 text-xs font-semibold text-white"></select>
+            <button onclick="Builder.loadPresetSquad('A')" class="btn px-2.5 py-1 rounded-md bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-400 text-xs font-bold">Load XI</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-12 gap-2">
+          <input id="teamA-name" oninput="Builder.updateMeta('A')" type="text" value="Royal Challengers" class="col-span-7 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-emerald-500" placeholder="Team Name" />
+          <input id="teamA-short" oninput="Builder.updateMeta('A')" type="text" maxlength="4" value="RCB" class="col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-sm font-bold text-center uppercase text-white focus:outline-none focus:border-emerald-500" placeholder="CODE" />
+          <input id="teamA-color" oninput="Builder.updateMeta('A')" type="color" value="#dc2626" class="col-span-2 h-10 w-full bg-slate-900 border border-slate-700 rounded-lg p-1 cursor-pointer" title="Team Color" />
+        </div>
+
+        <div class="relative flex gap-2">
+          <div class="relative flex-1">
+            <input id="input-search-A" oninput="Builder.onSearch('A')" onkeydown="Builder.handleEnter(event, 'A')" type="text" autocomplete="off" placeholder="Search player (Virat, SKY, ABD, or type custom name)..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+            <div id="dropdown-A" class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-slate-900 border border-slate-700 rounded-lg shadow-2xl max-h-60 overflow-y-auto divide-y divide-slate-800"></div>
+          </div>
+          <button onclick="Builder.addTypedPlayer('A')" class="btn px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white keep-white font-bold text-xs whitespace-nowrap">+ Add</button>
+        </div>
+
+        <div class="flex items-center justify-between text-xs">
+          <span id="count-team-A" class="font-bold text-slate-300">0 / 11 Players</span>
+          <div class="flex gap-1.5">
+            <button onclick="Builder.autoFillTeam('A')" class="btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-emerald-400 font-semibold text-[11px]">Auto-Fill XI</button>
+            <button onclick="Builder.clearTeam('A')" class="btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-rose-900/50 text-rose-400 font-semibold text-[11px]">Clear</button>
+          </div>
+        </div>
+
+        <div id="list-team-A" class="space-y-1.5 max-h-[390px] overflow-y-auto pr-1"></div>
+        <div id="teamA-summary" class="grid grid-cols-4 gap-2 pt-2.5 border-t border-slate-800 text-center text-xs"></div>
+      </div>
+
+      <!-- TEAM B CARD -->
+      <div id="card-team-B" class="card rounded-xl p-4 space-y-3 border-t-[3px]" style="border-top-color: #2563eb;">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-slate-800/80">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Away Franchise / Team B</span>
+          <div class="flex items-center gap-1.5">
+            <select id="preset-team-B" onchange="Builder.selectPreset('B')" class="bg-slate-900 border border-slate-700 rounded-md px-2.5 py-1 text-xs font-semibold text-white"></select>
+            <button onclick="Builder.loadPresetSquad('B')" class="btn px-2.5 py-1 rounded-md bg-sky-600/15 hover:bg-sky-600/25 border border-sky-500/30 text-sky-400 text-xs font-bold">Load XI</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-12 gap-2">
+          <input id="teamB-name" oninput="Builder.updateMeta('B')" type="text" value="Mumbai Indians" class="col-span-7 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-sky-500" placeholder="Team Name" />
+          <input id="teamB-short" oninput="Builder.updateMeta('B')" type="text" maxlength="4" value="MI" class="col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-sm font-bold text-center uppercase text-white focus:outline-none focus:border-sky-500" placeholder="CODE" />
+          <input id="teamB-color" oninput="Builder.updateMeta('B')" type="color" value="#2563eb" class="col-span-2 h-10 w-full bg-slate-900 border border-slate-700 rounded-lg p-1 cursor-pointer" title="Team Color" />
+        </div>
+
+        <div class="relative flex gap-2">
+          <div class="relative flex-1">
+            <input id="input-search-B" oninput="Builder.onSearch('B')" onkeydown="Builder.handleEnter(event, 'B')" type="text" autocomplete="off" placeholder="Search player (Rohit, Bumrah, MSD, or type custom name)..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+            <div id="dropdown-B" class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-slate-900 border border-slate-700 rounded-lg shadow-2xl max-h-60 overflow-y-auto divide-y divide-slate-800"></div>
+          </div>
+          <button onclick="Builder.addTypedPlayer('B')" class="btn px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white keep-white font-bold text-xs whitespace-nowrap">+ Add</button>
+        </div>
+
+        <div class="flex items-center justify-between text-xs">
+          <span id="count-team-B" class="font-bold text-slate-300">0 / 11 Players</span>
+          <div class="flex gap-1.5">
+            <button onclick="Builder.autoFillTeam('B')" class="btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-sky-400 font-semibold text-[11px]">Auto-Fill XI</button>
+            <button onclick="Builder.clearTeam('B')" class="btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-rose-900/50 text-rose-400 font-semibold text-[11px]">Clear</button>
+          </div>
+        </div>
+
+        <div id="list-team-B" class="space-y-1.5 max-h-[390px] overflow-y-auto pr-1"></div>
+        <div id="teamB-summary" class="grid grid-cols-4 gap-2 pt-2.5 border-t border-slate-800 text-center text-xs"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- EDIT PLAYER MODAL -->
+  <div id="modal-edit-player" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="card rounded-2xl max-w-md w-full p-5 space-y-4 border border-slate-700">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <h3 class="font-display text-lg font-bold text-white">Edit Player Attributes</h3>
+        <button onclick="Builder.closeEditModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <input id="edit-uid" type="hidden" />
+        <input id="edit-side" type="hidden" />
+        <div>
+          <label class="text-slate-400 block mb-1">Player Name</label>
+          <input id="edit-name" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-slate-400 block mb-1">Role</label>
+            <select id="edit-role" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
+              <option>Opener</option><option>Middle-Order</option><option>WK-Batter</option>
+              <option>Finisher</option><option>All-Rounder</option><option>Fast Bowler</option><option>Spinner</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Points</label>
+            <input id="edit-points" type="number" min="100" max="1500" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-amber-300 font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Special Ability</label>
+          <input id="edit-ability" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-emerald-300 font-semibold" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-slate-400 block mb-1">Batting</label>
+            <input id="edit-bat" type="number" min="10" max="99" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-bold text-center" />
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Bowling</label>
+            <input id="edit-bowl" type="number" min="5" max="99" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-bold text-center" />
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Fielding</label>
+            <input id="edit-field" type="number" min="20" max="99" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-bold text-center" />
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="Builder.closeEditModal()" class="btn px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Cancel</button>
+        <button onclick="Builder.saveEditedPlayer()" class="btn px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-950">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BULK SQUAD IMPORT MODAL -->
+  <div id="modal-bulk-import" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="card rounded-2xl max-w-lg w-full p-5 space-y-4 border border-slate-700">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <h3 class="font-display text-lg font-bold text-white">Bulk Import Squad</h3>
+        <button onclick="Builder.closeBulkModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="text-slate-400 block mb-1">Target Team</label>
+          <select id="bulk-target-side" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold">
+            <option value="A">Team A (Home)</option>
+            <option value="B">Team B (Away)</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Paste Player Names (one per line or comma-separated)</label>
+          <textarea id="bulk-names-input" rows="6" placeholder="Virat Kohli&#10;AB de Villiers&#10;Jasprit Bumrah&#10;Your Friend Name..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"></textarea>
+          <p class="text-[11px] text-slate-400 mt-1">Known players pull real stats &amp; abilities; new names get balanced custom stats.</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="Builder.closeBulkModal()" class="btn px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Cancel</button>
+        <button onclick="Builder.applyBulkImport()" class="btn px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-950">Import Players</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs pointer-events-none"></div>
+
+  <script>
+    const UI = {
+      toast(msg, type = 'info') {
+        const c = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const bg = type === 'success' ? 'bg-emerald-600' : type === 'warn' ? 'bg-amber-600' : 'bg-slate-800 border border-slate-600';
+        el.className = `${bg} text-white keep-white text-xs font-semibold px-3.5 py-2.5 rounded-xl shadow-xl pointer-events-auto`;
+        el.textContent = msg;
+        c.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+      }
+    };
+
+    const ThemeMgr = {
+      themes: ['theme-almanac', 'theme-studio', 'theme-premier', 'theme-pavilion'],
+      init() {
+        let saved = 'theme-almanac';
+        try {
+          const s = localStorage.getItem('cricketverse_theme');
+          if (s && this.themes.includes(s)) saved = s;
+        } catch (e) {}
+        this.set(saved);
+      },
+      set(theme) {
+        this.themes.forEach(t => document.body.classList.remove(t));
+        document.body.classList.add(theme);
+        const sel = document.getElementById('theme-switcher');
+        if (sel) sel.value = theme;
+        try { localStorage.setItem('cricketverse_theme', theme); } catch (e) {}
+      }
+    };
+
+    function createPlayerObj(name, role, bat, bowl, field, nat = 'IND', ability = 'Match Winner', points = 900, bowlStyle = 'Right-Arm Medium') {
+      const isSpinner = role === 'Spinner' || /spin|orthodox|chinaman|googl/i.test(bowlStyle);
+      const ovr = role === 'All-Rounder'
+        ? Math.round(bat * 0.45 + bowl * 0.45 + field * 0.10)
+        : (role === 'Fast Bowler' || role === 'Spinner')
+          ? Math.round(bowl * 0.72 + field * 0.16 + bat * 0.12)
+          : Math.round(bat * 0.75 + field * 0.15 + bowl * 0.10);
+      return {
+        uid: 'P' + Math.random().toString(36).slice(2, 9),
+        name, role, bat, bowl, field, ovr, nat, ability, points, bowlStyle, isSpinner,
+        paceSkill: Math.min(99, bat + (role === 'Opener' ? 3 : 0)),
+        spinSkill: Math.min(99, bat + (role === 'Middle-Order' || role === 'WK-Batter' ? 3 : 0)),
+        power: Math.min(99, bat + (role === 'Finisher' || role === 'All-Rounder' ? 6 : 0))
+      };
+    }
+
+    function generateCustomPlayer(name) {
+      let hash = 0;
+      for (let i = 0; i < name.length; i++) hash = ((hash << 5) - hash) + name.charCodeAt(i);
+      const h = Math.abs(hash);
+      const roles = ['Opener', 'Middle-Order', 'Finisher', 'All-Rounder', 'WK-Batter', 'Fast Bowler', 'Spinner'];
+      const role = roles[h % roles.length];
+      let bat = 78, bowl = 42, field = 80, bowlStyle = 'Right-Arm Medium', ability = 'Clutch Performer';
+      if (role === 'All-Rounder') { bat = 78 + (h % 9); bowl = 76 + (h % 9); ability = '3D Impact Player'; }
+      else if (role === 'Fast Bowler') { bat = 36 + (h % 16); bowl = 82 + (h % 9); bowlStyle = 'Right-Arm Fast'; ability = 'Express Pace'; }
+      else if (role === 'Spinner') { bat = 38 + (h % 16); bowl = 82 + (h % 9); bowlStyle = 'Leg-Spin'; ability = 'Mystery Turn'; }
+      else { bat = 81 + (h % 10); bowl = 22 + (h % 18); ability = role === 'Finisher' ? 'Death-Over Blaster' : 'Stroke Maker'; }
+      return createPlayerObj(name, role, bat, bowl, field, 'CUSTOM', ability, 820 + (h % 160), bowlStyle);
+    }
+
+    const RAW_PLAYERS = [
+      ['Virat Kohli', 'Opener', 96, 28, 93, 'IND', 'Chase Master', 1120, 'Right-Arm Medium', 'vk king kohli cheeku'],
+      ['Faf du Plessis', 'Opener', 89, 24, 92, 'SA', 'Powerplay Anchor', 980, 'Leg-Spin', 'faf'],
+      ['Phil Salt', 'WK-Batter', 88, 15, 86, 'ENG', 'Powerplay Destroyer', 960, 'Right-Arm Medium', 'salt'],
+      ['Rajat Patidar', 'Middle-Order', 87, 20, 84, 'IND', 'Spin Basher', 930, 'Off-Spin', 'patidar'],
+      ['Liam Livingstone', 'All-Rounder', 86, 76, 87, 'ENG', 'Monster Sixes', 950, 'Leg-Spin', 'livi'],
+      ['Jitesh Sharma', 'WK-Batter', 83, 12, 85, 'IND', 'Death Finisher', 870, 'Right-Arm Medium', 'jitesh'],
+      ['Krunal Pandya', 'All-Rounder', 76, 81, 86, 'IND', 'Economical Orthodox', 880, 'Left-Arm Orthodox', 'krunal'],
+      ['Tim David', 'Finisher', 86, 30, 85, 'AUS', 'Death-Over Monster', 920, 'Off-Spin', 'david'],
+      ['Bhuvneshwar Kumar', 'Fast Bowler', 44, 88, 82, 'IND', 'Swing King', 940, 'Right-Arm Fast-Medium', 'bhuvi'],
+      ['Josh Hazlewood', 'Fast Bowler', 34, 91, 82, 'AUS', 'Metronome Accuracy', 1010, 'Right-Arm Fast', 'hoff'],
+      ['Yash Dayal', 'Fast Bowler', 30, 83, 78, 'IND', 'Left-Arm Swing', 860, 'Left-Arm Fast-Medium', 'dayal'],
+      ['Suyash Sharma', 'Spinner', 24, 82, 76, 'IND', 'Quick Leg-Break', 840, 'Leg-Spin', 'suyash'],
+      ['Rohit Sharma', 'Opener', 93, 28, 85, 'IND', 'Hitman Pull Shot', 1080, 'Off-Spin', 'hitman ro rohit'],
+      ['Suryakumar Yadav', 'Middle-Order', 95, 22, 89, 'IND', 'Mr. 360 Innovations', 1100, 'Right-Arm Medium', 'sky surya'],
+      ['Tilak Varma', 'Middle-Order', 87, 45, 86, 'IND', 'Ice-Cool Leftie', 940, 'Off-Spin', 'tilak'],
+      ['Hardik Pandya', 'All-Rounder', 87, 85, 91, 'IND', 'Clutch Finisher & Pace', 1040, 'Right-Arm Fast-Medium', 'kungfu pandya hp'],
+      ['Naman Dhir', 'All-Rounder', 81, 62, 82, 'IND', 'Clean Striker', 840, 'Off-Spin', 'naman'],
+      ['Ryan Rickelton', 'WK-Batter', 84, 14, 84, 'SA', 'Aggressive Leftie', 890, 'Right-Arm Medium', 'rickelton'],
+      ['Will Jacks', 'All-Rounder', 86, 72, 85, 'ENG', 'Explosive Off-Spin AR', 930, 'Off-Spin', 'jacks'],
+      ['Mitchell Santner', 'All-Rounder', 74, 86, 89, 'NZ', 'Darting Left-Arm Spin', 930, 'Left-Arm Orthodox', 'santner'],
+      ['Jasprit Bumrah', 'Fast Bowler', 36, 97, 84, 'IND', 'Unplayable Yorker', 1150, 'Right-Arm Fast', 'boom jassi bumrah'],
+      ['Trent Boult', 'Fast Bowler', 40, 91, 86, 'NZ', 'First-Over Wicket', 1020, 'Left-Arm Fast', 'boulty'],
+      ['Deepak Chahar', 'Fast Bowler', 52, 85, 80, 'IND', 'Powerplay Swinger', 900, 'Right-Arm Fast-Medium', 'chahar'],
+      ['MS Dhoni', 'WK-Batter', 88, 18, 95, 'IND', 'Captain Cool Finisher', 1060, 'Right-Arm Medium', 'msd mahi thala dhoni'],
+      ['Ruturaj Gaikwad', 'Opener', 90, 20, 86, 'IND', 'Silky Timing', 1000, 'Off-Spin', 'rutu gaikwad'],
+      ['Devon Conway', 'Opener', 88, 16, 85, 'NZ', 'Classic Anchor', 960, 'Right-Arm Medium', 'conway'],
+      ['Rachin Ravindra', 'All-Rounder', 85, 75, 86, 'NZ', 'Elegant All-Rounder', 940, 'Left-Arm Orthodox', 'rachin'],
+      ['Shivam Dube', 'All-Rounder', 87, 68, 80, 'IND', 'Spin Destroyer', 950, 'Right-Arm Medium', 'dube'],
+      ['Ravindra Jadeja', 'All-Rounder', 83, 88, 97, 'IND', 'Sir Jadeja 3D Star', 1050, 'Left-Arm Orthodox', 'jaddu sir jadeja'],
+      ['Ravichandran Ashwin', 'All-Rounder', 68, 87, 82, 'IND', 'Carrom Ball Tactician', 940, 'Off-Spin', 'ash ashwin'],
+      ['Sam Curran', 'All-Rounder', 79, 84, 86, 'ENG', 'Death Slower-Ball AR', 940, 'Left-Arm Fast-Medium', 'curran'],
+      ['Noor Ahmad', 'Spinner', 28, 88, 80, 'AFG', 'Sharp Left-Arm Wrist', 950, 'Left-Arm Chinaman', 'noor'],
+      ['Matheesha Pathirana', 'Fast Bowler', 22, 91, 80, 'SL', 'Slinga Death Yorker', 1010, 'Right-Arm Fast', 'baby malinga pathirana'],
+      ['Khaleel Ahmed', 'Fast Bowler', 26, 84, 78, 'IND', 'Left-Arm Angle', 870, 'Left-Arm Fast-Medium', 'khaleel'],
+      ['Sunil Narine', 'All-Rounder', 84, 92, 85, 'WI', 'Mystery Spin & Pinch Hitter', 1060, 'Off-Spin', 'narine'],
+      ['Quinton de Kock', 'WK-Batter', 88, 12, 88, 'SA', 'Fluent Left-Hand Opener', 970, 'Right-Arm Medium', 'qdk'],
+      ['Ajinkya Rahane', 'Middle-Order', 83, 20, 88, 'IND', 'Classical Strokeplay', 880, 'Right-Arm Medium', 'jinks rahane'],
+      ['Venkatesh Iyer', 'All-Rounder', 85, 68, 84, 'IND', 'Big-Match Leftie', 920, 'Right-Arm Medium', 'venky'],
+      ['Rinku Singh', 'Finisher', 89, 24, 90, 'IND', 'Last-Over Miracle', 990, 'Off-Spin', 'rinku lord'],
+      ['Andre Russell', 'All-Rounder', 91, 84, 88, 'WI', 'Dre Russ Muscle Power', 1070, 'Right-Arm Fast', 'dre russ russell'],
+      ['Ramandeep Singh', 'Finisher', 81, 64, 89, 'IND', 'Electric Finisher', 860, 'Right-Arm Medium', 'ramandeep'],
+      ['Harshit Rana', 'Fast Bowler', 40, 86, 82, 'IND', 'Heavy Ball & Slower', 910, 'Right-Arm Fast', 'harshit'],
+      ['Varun Chakaravarthy', 'Spinner', 24, 91, 78, 'IND', 'Unreadable Mystery Spin', 1010, 'Leg-Spin', 'varun'],
+      ['Anrich Nortje', 'Fast Bowler', 28, 88, 80, 'SA', '150 km/h Express', 950, 'Right-Arm Fast', 'nortje'],
+      ['Vaibhav Arora', 'Fast Bowler', 26, 82, 78, 'IND', 'New-Ball Outswinger', 850, 'Right-Arm Fast-Medium', 'vaibhav'],
+      ['Travis Head', 'Opener', 94, 48, 88, 'AUS', 'Fearless Blitz Opener', 1090, 'Off-Spin', 'head trav'],
+      ['Abhishek Sharma', 'All-Rounder', 89, 68, 84, 'IND', 'Powerplay Six Machine', 980, 'Left-Arm Orthodox', 'abhishek'],
+      ['Ishan Kishan', 'WK-Batter', 86, 12, 85, 'IND', 'Pocket Dynamo', 930, 'Right-Arm Medium', 'ishan'],
+      ['Nitish Kumar Reddy', 'All-Rounder', 85, 76, 86, 'IND', 'Emerging Seam AR', 930, 'Right-Arm Fast-Medium', 'nkr nitish'],
+      ['Heinrich Klaasen', 'WK-Batter', 94, 15, 86, 'SA', 'Ultimate Spin Killer', 1080, 'Right-Arm Medium', 'klaasen'],
+      ['Abhinav Manohar', 'Finisher', 81, 20, 83, 'IND', 'Clean Long Levers', 850, 'Leg-Spin', 'manohar'],
+      ['Pat Cummins', 'Fast Bowler', 64, 92, 87, 'AUS', 'Clutch Captain & Pace', 1060, 'Right-Arm Fast', 'cummins pat'],
+      ['Mohammed Shami', 'Fast Bowler', 38, 92, 81, 'IND', 'Razor Seam Position', 1040, 'Right-Arm Fast', 'shami lala'],
+      ['Harshal Patel', 'Fast Bowler', 48, 86, 81, 'IND', 'Purple Cap Dipper', 920, 'Right-Arm Fast-Medium', 'purple patel harshal'],
+      ['Rahul Chahar', 'Spinner', 32, 84, 82, 'IND', 'Skiddy Leg-Break', 880, 'Leg-Spin', 'rahul chahar'],
+      ['Adam Zampa', 'Spinner', 30, 89, 82, 'AUS', 'Middle-Overs Strike', 970, 'Leg-Spin', 'zampa'],
+      ['Yashasvi Jaiswal', 'Opener', 92, 26, 88, 'IND', 'Fearless Leftie', 1040, 'Leg-Spin', 'jaiswal ybj'],
+      ['Sanju Samson', 'WK-Batter', 90, 14, 88, 'IND', 'Effortless Six-Hitter', 1010, 'Right-Arm Medium', 'sanju'],
+      ['Nitish Rana', 'Middle-Order', 84, 58, 83, 'IND', 'Spin Sweeper', 890, 'Off-Spin', 'nitish rana'],
+      ['Riyan Parag', 'All-Rounder', 86, 68, 89, 'IND', '360 Middle-Order', 940, 'Leg-Spin', 'parag'],
+      ['Dhruv Jurel', 'WK-Batter', 84, 14, 88, 'IND', 'Calm Under Pressure', 890, 'Right-Arm Medium', 'jurel'],
+      ['Shimron Hetmyer', 'Finisher', 86, 16, 86, 'WI', 'Clutch Death Hitter', 930, 'Right-Arm Medium', 'hetty'],
+      ['Wanindu Hasaranga', 'All-Rounder', 72, 90, 87, 'SL', 'Googly Wicket-Taker', 990, 'Leg-Spin', 'hasaranga'],
+      ['Jofra Archer', 'Fast Bowler', 52, 91, 86, 'ENG', 'Lethal 150km/h Bounce', 1020, 'Right-Arm Fast', 'jofra archer'],
+      ['Maheesh Theekshana', 'Spinner', 32, 87, 80, 'SL', 'Powerplay Carrom Spin', 930, 'Off-Spin', 'theekshana'],
+      ['Sandeep Sharma', 'Fast Bowler', 30, 86, 80, 'IND', 'Knuckle-Ball Death Pro', 910, 'Right-Arm Medium', 'sandy sandeep'],
+      ['Tushar Deshpande', 'Fast Bowler', 32, 83, 79, 'IND', 'Wicket-Taking Skiddy', 860, 'Right-Arm Fast-Medium', 'tushar'],
+      ['KL Rahul', 'WK-Batter', 91, 14, 88, 'IND', 'Stylish All-Format Class', 1020, 'Right-Arm Medium', 'kl rahul'],
+      ['Jake Fraser-McGurk', 'Opener', 86, 20, 87, 'AUS', 'Ball-One Blitz', 930, 'Leg-Spin', 'jfm'],
+      ['Abishek Porel', 'WK-Batter', 82, 12, 83, 'IND', 'Attacking Leftie', 850, 'Right-Arm Medium', 'porel'],
+      ['Tristan Stubbs', 'Finisher', 88, 52, 90, 'SA', 'Explosive Finisher', 970, 'Off-Spin', 'stubbs'],
+      ['Axar Patel', 'All-Rounder', 83, 89, 90, 'IND', 'Bapu All-Phase Star', 1020, 'Left-Arm Orthodox', 'bapu axar'],
+      ['Ashutosh Sharma', 'Finisher', 83, 24, 83, 'IND', 'Fearless Slogger', 880, 'Right-Arm Medium', 'ashutosh'],
+      ['Mitchell Starc', 'Fast Bowler', 50, 93, 84, 'AUS', 'Big-Final Inswinging Yorker', 1070, 'Left-Arm Fast', 'starc'],
+      ['Kuldeep Yadav', 'Spinner', 36, 92, 82, 'IND', 'Chinaman Magician', 1040, 'Left-Arm Chinaman', 'kuldeep kd'],
+      ['T Natarajan', 'Fast Bowler', 24, 87, 79, 'IND', 'Yorker Specialist', 930, 'Left-Arm Fast-Medium', 'nattu'],
+      ['Mukesh Kumar', 'Fast Bowler', 26, 84, 79, 'IND', 'Death-Over Control', 870, 'Right-Arm Fast-Medium', 'mukesh'],
+      ['Mohit Sharma', 'Fast Bowler', 32, 84, 80, 'IND', 'Back-of-Hand Slower', 880, 'Right-Arm Medium', 'mohit'],
+      ['Shreyas Iyer', 'Middle-Order', 90, 22, 89, 'IND', 'Championship Captain', 1010, 'Leg-Spin', 'iyer shreyas'],
+      ['Prabhsimran Singh', 'WK-Batter', 84, 12, 82, 'IND', 'Powerplay Striker', 880, 'Right-Arm Medium', 'prabh'],
+      ['Josh Inglis', 'WK-Batter', 86, 14, 88, 'AUS', '360 Ramp Shot', 930, 'Right-Arm Medium', 'inglis'],
+      ['Glenn Maxwell', 'All-Rounder', 88, 79, 94, 'AUS', 'Big Show Freak Shots', 1000, 'Off-Spin', 'maxi maxwell'],
+      ['Marcus Stoinis', 'All-Rounder', 86, 80, 87, 'AUS', 'Hulk Power & Seam', 970, 'Right-Arm Fast-Medium', 'stoinis hulk'],
+      ['Shashank Singh', 'Finisher', 86, 40, 85, 'IND', 'Ice-Cool Chaser', 930, 'Right-Arm Medium', 'shashank'],
+      ['Nehal Wadhera', 'Middle-Order', 82, 24, 84, 'IND', 'Clean Left-Hand Power', 860, 'Leg-Spin', 'nehal'],
+      ['Marco Jansen', 'All-Rounder', 74, 88, 86, 'SA', 'Steep Bounce & Lower Runs', 970, 'Left-Arm Fast', 'jansen'],
+      ['Arshdeep Singh', 'Fast Bowler', 32, 91, 82, 'IND', 'Death & Swing King', 1020, 'Left-Arm Fast-Medium', 'arsh arshdeep'],
+      ['Yuzvendra Chahal', 'Spinner', 24, 91, 78, 'IND', 'IPL All-Time Wicket King', 1020, 'Leg-Spin', 'yuzi chahal'],
+      ['Lockie Ferguson', 'Fast Bowler', 30, 88, 82, 'NZ', '152 km/h Thunderbolts', 950, 'Right-Arm Fast', 'lockie'],
+      ['Shubman Gill', 'Opener', 93, 20, 89, 'IND', 'Prince Elegant Drives', 1070, 'Off-Spin', 'gill prince'],
+      ['Jos Buttler', 'WK-Batter', 93, 14, 89, 'ENG', 'White-Ball Boss', 1080, 'Right-Arm Medium', 'jos buttler'],
+      ['Sai Sudharsan', 'Opener', 88, 22, 85, 'IND', 'Mr. Consistent', 960, 'Leg-Spin', 'sai'],
+      ['Glenn Phillips', 'All-Rounder', 86, 72, 96, 'NZ', 'Superman Fielder & Hitter', 960, 'Off-Spin', 'gp phillips'],
+      ['Shahrukh Khan', 'Finisher', 82, 46, 84, 'IND', 'Long-Handle Finisher', 870, 'Off-Spin', 'srk shahrukh'],
+      ['Rahul Tewatia', 'Finisher', 84, 66, 84, 'IND', 'Last-Over Iceman', 910, 'Leg-Spin', 'tewatia'],
+      ['Washington Sundar', 'All-Rounder', 78, 84, 85, 'IND', 'Powerplay Off-Spin', 920, 'Off-Spin', 'washi sundar'],
+      ['Rashid Khan', 'All-Rounder', 74, 95, 92, 'AFG', 'King of T20 Spin', 1120, 'Leg-Spin', 'rashid'],
+      ['Kagiso Rabada', 'Fast Bowler', 42, 91, 85, 'SA', 'Steep Bounce Strike', 1020, 'Right-Arm Fast', 'kg rabada'],
+      ['Mohammed Siraj', 'Fast Bowler', 30, 89, 84, 'IND', 'Miyan Magic Seam', 980, 'Right-Arm Fast', 'miyan dsp siraj'],
+      ['Prasidh Krishna', 'Fast Bowler', 28, 86, 80, 'IND', 'Hit-the-Deck Bounce', 910, 'Right-Arm Fast', 'prasidh'],
+      ['Rishabh Pant', 'WK-Batter', 92, 14, 89, 'IND', 'One-Handed Sixes', 1060, 'Right-Arm Medium', 'spidey pant rp'],
+      ['Aiden Markram', 'All-Rounder', 86, 70, 91, 'SA', 'Silky Captain & Off-Spin', 950, 'Off-Spin', 'markram'],
+      ['Mitchell Marsh', 'All-Rounder', 88, 78, 86, 'AUS', 'Bison Power Hitter', 980, 'Right-Arm Fast-Medium', 'bison marsh'],
+      ['Nicholas Pooran', 'WK-Batter', 93, 14, 87, 'WI', 'Nicky P Six Machine', 1070, 'Right-Arm Medium', 'nicky p pooran'],
+      ['David Miller', 'Finisher', 90, 16, 91, 'SA', 'Killer Miller Chaser', 1010, 'Off-Spin', 'killer miller'],
+      ['Ayush Badoni', 'Middle-Order', 82, 46, 84, 'IND', '360 Youngster', 860, 'Off-Spin', 'badoni'],
+      ['Abdul Samad', 'Finisher', 82, 34, 84, 'IND', 'Pure Six-Hitting Power', 860, 'Leg-Spin', 'samad'],
+      ['Ravi Bishnoi', 'Spinner', 30, 89, 89, 'IND', 'Rapid Wrong-Un', 970, 'Leg-Spin', 'bishnoi'],
+      ['Mayank Yadav', 'Fast Bowler', 24, 89, 80, 'IND', '156 km/h Rocket', 970, 'Right-Arm Fast', 'mayank'],
+      ['Avesh Khan', 'Fast Bowler', 30, 85, 80, 'IND', 'Hard Length & Death', 900, 'Right-Arm Fast', 'avesh'],
+      ['Akash Deep', 'Fast Bowler', 38, 85, 81, 'IND', 'Skiddy Seam', 900, 'Right-Arm Fast', 'akash deep'],
+      ['Babar Azam', 'Opener', 92, 18, 85, 'PAK', 'Cover Drive Elegance', 1030, 'Off-Spin', 'babar'],
+      ['Mohammad Rizwan', 'WK-Batter', 89, 12, 89, 'PAK', 'Gritty Anchor', 980, 'Right-Arm Medium', 'rizwan'],
+      ['Fakhar Zaman', 'Opener', 87, 22, 84, 'PAK', 'Big-Day Destroyer', 940, 'Left-Arm Orthodox', 'fakhar'],
+      ['Shaheen Afridi', 'Fast Bowler', 46, 92, 83, 'PAK', '1st-Over Inswinging Eagle', 1040, 'Left-Arm Fast', 'shaheen'],
+      ['Naseem Shah', 'Fast Bowler', 42, 89, 81, 'PAK', 'Late Outswing Pace', 970, 'Right-Arm Fast', 'naseem'],
+      ['Haris Rauf', 'Fast Bowler', 30, 88, 82, 'PAK', '150 km/h Death Pace', 950, 'Right-Arm Fast', 'rauf'],
+      ['Shadab Khan', 'All-Rounder', 78, 85, 91, 'PAK', 'Athletic Leg-Spin AR', 940, 'Leg-Spin', 'shadab'],
+      ['Steve Smith', 'Middle-Order', 91, 40, 91, 'AUS', 'Unorthodox Genius', 1020, 'Leg-Spin', 'smudge smith'],
+      ['David Warner', 'Opener', 90, 20, 92, 'AUS', 'Bull Powerplay Attack', 1010, 'Leg-Spin', 'warner bull'],
+      ['Ben Stokes', 'All-Rounder', 89, 84, 92, 'ENG', 'Ultimate Big-Game Clutch', 1050, 'Right-Arm Fast-Medium', 'stokes'],
+      ['Joe Root', 'Middle-Order', 92, 62, 88, 'ENG', 'Master of Placement', 1030, 'Off-Spin', 'root'],
+      ['Harry Brook', 'Middle-Order', 90, 24, 88, 'ENG', 'Fearless Stroke Maker', 1000, 'Right-Arm Medium', 'brook'],
+      ['Mark Wood', 'Fast Bowler', 38, 90, 84, 'ENG', '154 km/h Raw Express', 990, 'Right-Arm Fast', 'woody wood'],
+      ['Adil Rashid', 'Spinner', 46, 90, 82, 'ENG', 'Crafty Googly Master', 990, 'Leg-Spin', 'adil'],
+      ['Kane Williamson', 'Middle-Order', 92, 36, 89, 'NZ', 'Ice-Cold Tactician', 1030, 'Off-Spin', 'kane'],
+      ['Daryl Mitchell', 'All-Rounder', 88, 66, 87, 'NZ', 'Straight-Hit Specialist', 960, 'Right-Arm Medium', 'daryl'],
+      ['Matt Henry', 'Fast Bowler', 40, 89, 83, 'NZ', 'New-Ball Seam Machine', 980, 'Right-Arm Fast', 'henry'],
+      ['Shakib Al Hasan', 'All-Rounder', 84, 88, 86, 'BAN', 'Veteran Left-Arm AR', 980, 'Left-Arm Orthodox', 'shakib'],
+      ['Rovman Powell', 'Finisher', 85, 58, 88, 'WI', 'Towering Straight Sixes', 920, 'Right-Arm Fast-Medium', 'powell'],
+      ['Alzarri Joseph', 'Fast Bowler', 42, 87, 82, 'WI', 'Heavy Bounce Pace', 930, 'Right-Arm Fast', 'alzarri'],
+      ['Sachin Tendulkar', 'Opener', 98, 56, 89, 'IND', 'God of Cricket', 1200, 'Leg-Spin', 'sachin srt god'],
+      ['AB de Villiers', 'WK-Batter', 98, 22, 96, 'SA', 'Original Mr. 360', 1200, 'Right-Arm Medium', 'abd ab'],
+      ['Chris Gayle', 'Opener', 95, 58, 82, 'WI', 'Universe Boss', 1140, 'Off-Spin', 'gayle boss'],
+      ['Suresh Raina', 'Middle-Order', 90, 56, 95, 'IND', 'Mr. IPL', 1040, 'Off-Spin', 'chinnathala raina'],
+      ['Yuvraj Singh', 'All-Rounder', 92, 74, 92, 'IND', '6 Sixes Clutch Hero', 1090, 'Left-Arm Orthodox', 'yuvi yuvraj'],
+      ['Virender Sehwag', 'Opener', 94, 52, 84, 'IND', 'See Ball Hit Ball', 1100, 'Off-Spin', 'viru sehwag'],
+      ['Gautam Gambhir', 'Opener', 89, 18, 86, 'IND', 'Final-Match Warrior', 990, 'Leg-Spin', 'gg gambhir'],
+      ['Zaheer Khan', 'Fast Bowler', 42, 93, 82, 'IND', 'Reverse Swing Knuckleball', 1060, 'Left-Arm Fast', 'zak zaheer'],
+      ['Lasith Malinga', 'Fast Bowler', 34, 96, 81, 'SL', 'Toe-Crushing Slinga', 1130, 'Right-Arm Fast', 'malinga slinga'],
+      ['Dale Steyn', 'Fast Bowler', 44, 97, 86, 'SA', 'Steyn Gun Outswinger', 1150, 'Right-Arm Fast', 'steyn'],
+      ['Shane Warne', 'Spinner', 56, 97, 86, 'AUS', 'Ball of the Century', 1160, 'Leg-Spin', 'warne warney'],
+      ['Muttiah Muralitharan', 'Spinner', 32, 97, 80, 'SL', 'Doosra Wizard', 1150, 'Off-Spin', 'murali'],
+      ['Kieron Pollard', 'All-Rounder', 89, 78, 93, 'WI', 'Clutch Giant Sixes', 1030, 'Right-Arm Medium', 'polly pollard'],
+      ['Dwayne Bravo', 'All-Rounder', 78, 90, 91, 'WI', 'Champion Slower-Ball King', 1030, 'Right-Arm Fast-Medium', 'dj bravo'],
+      ['Dinesh Karthik', 'WK-Batter', 87, 12, 88, 'IND', 'Nidahas Death Finisher', 960, 'Right-Arm Medium', 'dk karthik']
+    ];
+
+    const PLAYER_DB = RAW_PLAYERS.map(r => {
+      const p = createPlayerObj(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8]);
+      p.searchKey = (r[0] + ' ' + (r[9] || '') + ' ' + r[1] + ' ' + r[5]).toLowerCase();
+      return p;
+    });
+
+    const FRANCHISE_PRESETS = [
+      { id: 'rcb', name: 'Royal Challengers', short: 'RCB', color: '#dc2626', squad: ['Virat Kohli', 'Phil Salt', 'Rajat Patidar', 'Liam Livingstone', 'Jitesh Sharma', 'Tim David', 'Krunal Pandya', 'Bhuvneshwar Kumar', 'Josh Hazlewood', 'Yash Dayal', 'Suyash Sharma'] },
+      { id: 'mi', name: 'Mumbai Indians', short: 'MI', color: '#2563eb', squad: ['Rohit Sharma', 'Ryan Rickelton', 'Suryakumar Yadav', 'Tilak Varma', 'Hardik Pandya', 'Will Jacks', 'Naman Dhir', 'Mitchell Santner', 'Deepak Chahar', 'Trent Boult', 'Jasprit Bumrah'] },
+      { id: 'csk', name: 'Chennai Super Kings', short: 'CSK', color: '#eab308', squad: ['Ruturaj Gaikwad', 'Devon Conway', 'Rachin Ravindra', 'Shivam Dube', 'Sam Curran', 'Ravindra Jadeja', 'MS Dhoni', 'Ravichandran Ashwin', 'Noor Ahmad', 'Khaleel Ahmed', 'Matheesha Pathirana'] },
+      { id: 'kkr', name: 'Kolkata Knight Riders', short: 'KKR', color: '#7c3aed', squad: ['Sunil Narine', 'Quinton de Kock', 'Ajinkya Rahane', 'Venkatesh Iyer', 'Rinku Singh', 'Andre Russell', 'Ramandeep Singh', 'Harshit Rana', 'Varun Chakaravarthy', 'Anrich Nortje', 'Vaibhav Arora'] },
+      { id: 'srh', name: 'Sunrisers Hyderabad', short: 'SRH', color: '#f97316', squad: ['Travis Head', 'Abhishek Sharma', 'Ishan Kishan', 'Nitish Kumar Reddy', 'Heinrich Klaasen', 'Abhinav Manohar', 'Pat Cummins', 'Harshal Patel', 'Mohammed Shami', 'Rahul Chahar', 'Adam Zampa'] },
+      { id: 'rr', name: 'Rajasthan Royals', short: 'RR', color: '#ec4899', squad: ['Yashasvi Jaiswal', 'Sanju Samson', 'Nitish Rana', 'Riyan Parag', 'Dhruv Jurel', 'Shimron Hetmyer', 'Wanindu Hasaranga', 'Jofra Archer', 'Maheesh Theekshana', 'Sandeep Sharma', 'Tushar Deshpande'] },
+      { id: 'dc', name: 'Delhi Capitals', short: 'DC', color: '#1d4ed8', squad: ['Jake Fraser-McGurk', 'KL Rahul', 'Abishek Porel', 'Tristan Stubbs', 'Axar Patel', 'Ashutosh Sharma', 'Mitchell Starc', 'Kuldeep Yadav', 'T Natarajan', 'Mukesh Kumar', 'Mohit Sharma'] },
+      { id: 'pbks', name: 'Punjab Kings', short: 'PBKS', color: '#e11d48', squad: ['Prabhsimran Singh', 'Josh Inglis', 'Shreyas Iyer', 'Glenn Maxwell', 'Marcus Stoinis', 'Shashank Singh', 'Nehal Wadhera', 'Marco Jansen', 'Arshdeep Singh', 'Yuzvendra Chahal', 'Lockie Ferguson'] },
+      { id: 'gt', name: 'Gujarat Titans', short: 'GT', color: '#0f766e', squad: ['Shubman Gill', 'Jos Buttler', 'Sai Sudharsan', 'Glenn Phillips', 'Shahrukh Khan', 'Rahul Tewatia', 'Washington Sundar', 'Rashid Khan', 'Kagiso Rabada', 'Mohammed Siraj', 'Prasidh Krishna'] },
+      { id: 'lsg', name: 'Lucknow Super Giants', short: 'LSG', color: '#0284c7', squad: ['Aiden Markram', 'Mitchell Marsh', 'Nicholas Pooran', 'Rishabh Pant', 'David Miller', 'Ayush Badoni', 'Abdul Samad', 'Ravi Bishnoi', 'Mayank Yadav', 'Avesh Khan', 'Akash Deep'] },
+      { id: 'ind', name: 'India XI', short: 'IND', color: '#0284c7', squad: ['Rohit Sharma', 'Yashasvi Jaiswal', 'Virat Kohli', 'Suryakumar Yadav', 'Rishabh Pant', 'Hardik Pandya', 'Ravindra Jadeja', 'Axar Patel', 'Kuldeep Yadav', 'Jasprit Bumrah', 'Arshdeep Singh'] },
+      { id: 'aus', name: 'Australia XI', short: 'AUS', color: '#ca8a04', squad: ['Travis Head', 'David Warner', 'Mitchell Marsh', 'Steve Smith', 'Glenn Maxwell', 'Marcus Stoinis', 'Josh Inglis', 'Pat Cummins', 'Mitchell Starc', 'Josh Hazlewood', 'Adam Zampa'] },
+      { id: 'eng', name: 'England XI', short: 'ENG', color: '#dc2626', squad: ['Phil Salt', 'Jos Buttler', 'Will Jacks', 'Joe Root', 'Harry Brook', 'Ben Stokes', 'Liam Livingstone', 'Sam Curran', 'Jofra Archer', 'Mark Wood', 'Adil Rashid'] },
+      { id: 'sa', name: 'South Africa XI', short: 'SA', color: '#16a34a', squad: ['Quinton de Kock', 'Ryan Rickelton', 'Aiden Markram', 'Heinrich Klaasen', 'Tristan Stubbs', 'David Miller', 'Faf du Plessis', 'Marco Jansen', 'Kagiso Rabada', 'Anrich Nortje', 'Dale Steyn'] },
+      { id: 'nz', name: 'New Zealand XI', short: 'NZ', color: '#334155', squad: ['Devon Conway', 'Rachin Ravindra', 'Kane Williamson', 'Daryl Mitchell', 'Glenn Phillips', 'Mitchell Santner', 'Matt Henry', 'Trent Boult', 'Lockie Ferguson', 'Tim David', 'Adam Zampa'] },
+      { id: 'pak', name: 'Pakistan XI', short: 'PAK', color: '#15803d', squad: ['Babar Azam', 'Mohammad Rizwan', 'Fakhar Zaman', 'Shadab Khan', 'Shaheen Afridi', 'Naseem Shah', 'Haris Rauf', 'Rashid Khan', 'Noor Ahmad', 'Shimron Hetmyer', 'Wanindu Hasaranga'] },
+      { id: 'legends', name: 'World Legends XI', short: 'LEG', color: '#d97706', squad: ['Sachin Tendulkar', 'Chris Gayle', 'Virat Kohli', 'AB de Villiers', 'Suresh Raina', 'Yuvraj Singh', 'MS Dhoni', 'Dwayne Bravo', 'Shane Warne', 'Dale Steyn', 'Lasith Malinga'] },
+      { id: 'custom', name: 'Custom Franchise', short: 'CUS', color: '#059669', squad: [] }
+    ];
+
+    const Builder = {
+      squadSize: 11,
+      teams: {
+        A: { name: 'Royal Challengers', short: 'RCB', color: '#dc2626', presetId: 'rcb', players: [], captainUid: null, wkUid: null },
+        B: { name: 'Mumbai Indians', short: 'MI', color: '#2563eb', presetId: 'mi', players: [], captainUid: null, wkUid: null }
+      },
+
+      init() {
+        this.populatePresets();
+        const loaded = this.loadFromStorage();
+        if (!loaded) {
+          document.getElementById('preset-team-A').value = 'rcb';
+          document.getElementById('preset-team-B').value = 'mi';
+          this.loadPresetSquad('A', true);
+          this.loadPresetSquad('B', true);
+        } else {
+          this.renderBoth();
+        }
+        if (location.hash === '#bulk') this.openBulkModal();
+        if (location.hash === '#ind-aus') this.loadWorldMatchup();
+
+        document.addEventListener('click', (e) => {
+          ['A', 'B'].forEach(s => {
+            const dd = document.getElementById(`dropdown-${s}`);
+            const inp = document.getElementById(`input-search-${s}`);
+            if (dd && inp && !dd.contains(e.target) && e.target !== inp) dd.classList.add('hidden');
+          });
+        });
+      },
+
+      populatePresets() {
+        const opts = FRANCHISE_PRESETS.map(f => `<option value="${f.id}">${f.name} (${f.short})</option>`).join('');
+        ['A', 'B'].forEach(s => {
+          const el = document.getElementById(`preset-team-${s}`);
+          if (el) el.innerHTML = opts;
+        });
+      },
+
+      changeSquadSize() {
+        const sz = parseInt(document.getElementById('cfg-squad-size').value, 10) || 11;
+        this.squadSize = sz;
+        ['A', 'B'].forEach(s => {
+          if (this.teams[s].players.length > sz) this.teams[s].players = this.teams[s].players.slice(0, sz);
+          this.ensureLeadership(s);
+        });
+        this.renderBoth();
+      },
+
+      selectPreset(side) {
+        const id = document.getElementById(`preset-team-${side}`).value;
+        const p = FRANCHISE_PRESETS.find(f => f.id === id);
+        if (!p) return;
+        this.teams[side].presetId = id;
+        if (id !== 'custom') {
+          this.teams[side].name = p.name;
+          this.teams[side].short = p.short;
+          this.teams[side].color = p.color;
+          document.getElementById(`team${side}-name`).value = p.name;
+          document.getElementById(`team${side}-short`).value = p.short;
+          document.getElementById(`team${side}-color`).value = p.color;
+          document.getElementById(`card-team-${side}`).style.borderTopColor = p.color;
+        }
+        this.updateFairnessMeter();
+        this.saveToStorage();
+      },
+
+      loadPresetSquad(side, silent = false) {
+        const id = document.getElementById(`preset-team-${side}`).value;
+        const p = FRANCHISE_PRESETS.find(f => f.id === id);
+        if (!p) return;
+        this.selectPreset(side);
+        if (!p.squad.length) { this.autoFillTeam(side); return; }
+        this.teams[side].players = p.squad.slice(0, this.squadSize).map(name => {
+          const found = PLAYER_DB.find(x => x.name.toLowerCase() === name.toLowerCase());
+          return found ? { ...found, uid: 'P' + Math.random().toString(36).slice(2, 9) } : generateCustomPlayer(name);
+        });
+        this.ensureLeadership(side);
+        this.renderTeam(side);
+        if (!silent) UI.toast(`Loaded ${p.name} XI!`, 'success');
+      },
+
+      loadWorldMatchup() {
+        document.getElementById('preset-team-A').value = 'ind';
+        document.getElementById('preset-team-B').value = 'aus';
+        this.loadPresetSquad('A', true);
+        this.loadPresetSquad('B', true);
+        UI.toast('Loaded India XI vs Australia XI!', 'success');
+      },
+
+      updateMeta(side) {
+        this.teams[side].name = document.getElementById(`team${side}-name`).value.trim() || `Team ${side}`;
+        this.teams[side].short = (document.getElementById(`team${side}-short`).value.trim() || `T${side}`).toUpperCase().slice(0, 4);
+        this.teams[side].color = document.getElementById(`team${side}-color`).value || '#059669';
+        document.getElementById(`card-team-${side}`).style.borderTopColor = this.teams[side].color;
+        this.updateFairnessMeter();
+        this.saveToStorage();
+      },
+
+      swapTeams() {
+        const tmp = this.teams.A; this.teams.A = this.teams.B; this.teams.B = tmp;
+        ['A', 'B'].forEach(s => {
+          document.getElementById(`team${s}-name`).value = this.teams[s].name;
+          document.getElementById(`team${s}-short`).value = this.teams[s].short;
+          document.getElementById(`team${s}-color`).value = this.teams[s].color;
+          document.getElementById(`preset-team-${s}`).value = this.teams[s].presetId || 'custom';
+          document.getElementById(`card-team-${s}`).style.borderTopColor = this.teams[s].color;
+        });
+        this.renderBoth();
+        UI.toast('Swapped Team A and Team B!', 'info');
+      },
+
+      openBulkModal() {
+        const m = document.getElementById('modal-bulk-import');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      },
+      closeBulkModal() {
+        const m = document.getElementById('modal-bulk-import');
+        m.classList.add('hidden'); m.classList.remove('flex');
+      },
+      applyBulkImport() {
+        const side = document.getElementById('bulk-target-side').value;
+        const names = document.getElementById('bulk-names-input').value.split(/[\n,]+/).map(x => x.trim()).filter(Boolean);
+        if (!names.length) { UI.toast('Paste at least one player name!', 'warn'); return; }
+        let added = 0;
+        for (const n of names) {
+          if (this.teams[side].players.length >= this.squadSize) break;
+          const exact = PLAYER_DB.find(p => p.name.toLowerCase() === n.toLowerCase() || p.searchKey.includes(n.toLowerCase()));
+          const obj = exact ? { ...exact, uid: 'P' + Math.random().toString(36).slice(2, 9) } : generateCustomPlayer(n);
+          if (!this.teams[side].players.some(x => x.name.toLowerCase() === obj.name.toLowerCase())) {
+            this.teams[side].players.push(obj); added++;
+          }
+        }
+        this.ensureLeadership(side);
+        this.renderTeam(side);
+        document.getElementById('bulk-names-input').value = '';
+        this.closeBulkModal();
+        UI.toast(`Imported ${added} player(s) into ${this.teams[side].short}!`, 'success');
+      },
+
+      onSearch(side) {
+        const q = document.getElementById(`input-search-${side}`).value.trim().toLowerCase();
+        const dd = document.getElementById(`dropdown-${side}`);
+        if (!q) { dd.classList.add('hidden'); return; }
+        const matches = PLAYER_DB.filter(p => p.searchKey.includes(q)).slice(0, 8);
+        let html = matches.map(p => `
+          <button type="button" onclick="Builder.addFromDB('${side}', '${p.name.replace(/'/g, "\\'")}')" class="w-full text-left px-3 py-2 hover:bg-slate-800 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-white truncate">${p.name} <span class="text-[10px] font-normal text-slate-400">(${p.nat})</span></div>
+              <div class="text-[10px] text-emerald-400 truncate">${p.role} · ${p.ability}</div>
+            </div>
+            <div class="text-right shrink-0 font-mono text-[10px]">
+              <div class="font-bold text-amber-400">OVR ${p.ovr}</div>
+              <div class="text-slate-400">B:${p.bat} W:${p.bowl}</div>
+            </div>
+          </button>
+        `).join('');
+        html += `<button type="button" onclick="Builder.addTypedPlayer('${side}')" class="w-full text-left px-3 py-2 bg-slate-950/60 hover:bg-slate-800 text-xs text-sky-400 font-semibold">+ Add "${document.getElementById(`input-search-${side}`).value.trim()}" as Custom Player</button>`;
+        dd.innerHTML = html;
+        dd.classList.remove('hidden');
+      },
+
+      handleEnter(e, side) { if (e.key === 'Enter') { e.preventDefault(); this.addTypedPlayer(side); } },
+
+      addFromDB(side, name) {
+        const t = this.teams[side];
+        if (t.players.length >= this.squadSize) { UI.toast(`${t.short} already has ${this.squadSize} players!`, 'warn'); return; }
+        const found = PLAYER_DB.find(p => p.name === name);
+        if (!found) return;
+        if (t.players.some(p => p.name.toLowerCase() === found.name.toLowerCase())) { UI.toast(`${found.name} is already in ${t.short}!`, 'warn'); return; }
+        t.players.push({ ...found, uid: 'P' + Math.random().toString(36).slice(2, 9) });
+        document.getElementById(`input-search-${side}`).value = '';
+        document.getElementById(`dropdown-${side}`).classList.add('hidden');
+        this.ensureLeadership(side);
+        this.renderTeam(side);
+      },
+
+      addTypedPlayer(side) {
+        const inp = document.getElementById(`input-search-${side}`);
+        const val = inp.value.trim();
+        if (!val) return;
+        const exact = PLAYER_DB.find(p => p.name.toLowerCase() === val.toLowerCase() || p.searchKey.split(' ').includes(val.toLowerCase()));
+        if (exact) { this.addFromDB(side, exact.name); return; }
+        const t = this.teams[side];
+        if (t.players.length >= this.squadSize) { UI.toast(`${t.short} already has ${this.squadSize} players!`, 'warn'); return; }
+        t.players.push(generateCustomPlayer(val));
+        inp.value = '';
+        document.getElementById(`dropdown-${side}`).classList.add('hidden');
+        this.ensureLeadership(side);
+        this.renderTeam(side);
+        UI.toast(`Added custom player ${val}!`, 'success');
+      },
+
+      autoFillTeam(side) {
+        const t = this.teams[side];
+        const otherNames = new Set([...this.teams.A.players, ...this.teams.B.players].map(p => p.name.toLowerCase()));
+        const pool = PLAYER_DB.filter(p => !otherNames.has(p.name.toLowerCase()));
+        while (t.players.length < this.squadSize && pool.length) {
+          const idx = Math.floor(Math.random() * pool.length);
+          const pick = pool.splice(idx, 1)[0];
+          t.players.push({ ...pick, uid: 'P' + Math.random().toString(36).slice(2, 9) });
+        }
+        this.ensureLeadership(side);
+        this.renderTeam(side);
+      },
+
+      ensureLeadership(side) {
+        const t = this.teams[side];
+        if (!t.players.length) { t.captainUid = null; t.wkUid = null; return; }
+        if (!t.players.some(p => p.uid === t.captainUid)) t.captainUid = t.players[0].uid;
+        if (!t.players.some(p => p.uid === t.wkUid)) {
+          const wk = t.players.find(p => p.role === 'WK-Batter') || t.players[0];
+          t.wkUid = wk.uid;
+        }
+      },
+
+      movePlayer(side, idx, dir) {
+        const arr = this.teams[side].players;
+        const ni = idx + dir;
+        if (ni < 0 || ni >= arr.length) return;
+        const tmp = arr[idx]; arr[idx] = arr[ni]; arr[ni] = tmp;
+        this.renderTeam(side);
+      },
+
+      setLeader(side, uid, type) {
+        if (type === 'C') this.teams[side].captainUid = uid;
+        if (type === 'WK') this.teams[side].wkUid = uid;
+        this.renderTeam(side);
+      },
+
+      removePlayer(side, uid) {
+        this.teams[side].players = this.teams[side].players.filter(p => p.uid !== uid);
+        this.ensureLeadership(side);
+        this.renderTeam(side);
+      },
+
+      clearTeam(side) {
+        this.teams[side].players = [];
+        this.teams[side].captainUid = null;
+        this.teams[side].wkUid = null;
+        this.renderTeam(side);
+      },
+
+      resetDefaults() {
+        this.squadSize = 11;
+        document.getElementById('cfg-squad-size').value = '11';
+        document.getElementById('preset-team-A').value = 'rcb';
+        document.getElementById('preset-team-B').value = 'mi';
+        this.loadPresetSquad('A', true);
+        this.loadPresetSquad('B', true);
+        UI.toast('Squads reset to RCB vs MI!', 'info');
+      },
+
+      openEditModal(side, uid) {
+        const p = this.teams[side].players.find(x => x.uid === uid);
+        if (!p) return;
+        document.getElementById('edit-uid').value = uid;
+        document.getElementById('edit-side').value = side;
+        document.getElementById('edit-name').value = p.name;
+        document.getElementById('edit-role').value = p.role;
+        document.getElementById('edit-ability').value = p.ability;
+        document.getElementById('edit-bat').value = p.bat;
+        document.getElementById('edit-bowl').value = p.bowl;
+        document.getElementById('edit-field').value = p.field;
+        document.getElementById('edit-points').value = p.points;
+        const m = document.getElementById('modal-edit-player');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      },
+      closeEditModal() {
+        const m = document.getElementById('modal-edit-player');
+        m.classList.add('hidden'); m.classList.remove('flex');
+      },
+      saveEditedPlayer() {
+        const side = document.getElementById('edit-side').value;
+        const uid = document.getElementById('edit-uid').value;
+        const idx = this.teams[side].players.findIndex(x => x.uid === uid);
+        if (idx < 0) return;
+        const old = this.teams[side].players[idx];
+        const name = document.getElementById('edit-name').value.trim() || old.name;
+        const role = document.getElementById('edit-role').value;
+        const ability = document.getElementById('edit-ability').value.trim() || old.ability;
+        const bat = Math.max(10, Math.min(99, parseInt(document.getElementById('edit-bat').value, 10) || old.bat));
+        const bowl = Math.max(5, Math.min(99, parseInt(document.getElementById('edit-bowl').value, 10) || old.bowl));
+        const field = Math.max(20, Math.min(99, parseInt(document.getElementById('edit-field').value, 10) || old.field));
+        const points = Math.max(100, Math.min(1500, parseInt(document.getElementById('edit-points').value, 10) || old.points));
+        const updated = createPlayerObj(name, role, bat, bowl, field, old.nat, ability, points, role === 'Spinner' ? 'Leg-Spin' : old.bowlStyle);
+        updated.uid = uid;
+        this.teams[side].players[idx] = updated;
+        this.closeEditModal();
+        this.renderTeam(side);
+        UI.toast(`Updated ${updated.name}!`, 'success');
+      },
+
+      enterMatchRoom() {
+        if (this.teams.A.players.length < 2 || this.teams.B.players.length < 2) {
+          UI.toast('Both teams need at least 2 players!', 'warn');
+          return;
+        }
+        this.saveToStorage();
+        window.location.href = 'setup.html';
+      },
+
+      renderBoth() { this.renderTeam('A'); this.renderTeam('B'); },
+
+      renderTeam(side) {
+        const t = this.teams[side];
+        document.getElementById(`count-team-${side}`).textContent = `${t.players.length} / ${this.squadSize} Players`;
+        const listEl = document.getElementById(`list-team-${side}`);
+        if (!t.players.length) {
+          listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-500 border border-dashed border-slate-800 rounded-lg">No players selected. Search above, load a preset XI, or click Auto-Fill XI.</div>`;
+        } else {
+          listEl.innerHTML = t.players.map((p, i) => {
+            const isC = t.captainUid === p.uid;
+            const isWK = t.wkUid === p.uid;
+            return `
+              <div class="flex items-center justify-between gap-2 bg-slate-900 hover:bg-slate-800/80 border border-slate-800 rounded-lg px-2.5 py-2 text-xs transition-colors">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="font-mono text-[10px] font-bold text-slate-500 w-4">${i + 1}</span>
+                  <div class="min-w-0">
+                    <div class="font-bold text-white truncate flex items-center gap-1">${p.name}
+                      ${isC ? '<span class="px-1 rounded bg-amber-500/20 text-amber-400 text-[9px] font-extrabold">C</span>' : ''}
+                      ${isWK ? '<span class="px-1 rounded bg-sky-500/20 text-sky-400 text-[9px] font-extrabold">WK</span>' : ''}
+                    </div>
+                    <div class="text-[10px] text-slate-400 truncate">${p.role} · <span class="text-emerald-400 font-medium">${p.ability}</span></div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="font-mono px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-amber-400 font-bold text-[10px]">OVR ${p.ovr}</span>
+                  <button onclick="Builder.movePlayer('${side}', ${i}, -1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300" title="Move Up">↑</button>
+                  <button onclick="Builder.movePlayer('${side}', ${i}, 1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300" title="Move Down">↓</button>
+                  <button onclick="Builder.setLeader('${side}', '${p.uid}', 'C')" class="px-1.5 py-0.5 rounded ${isC ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400'} text-[10px]">C</button>
+                  <button onclick="Builder.setLeader('${side}', '${p.uid}', 'WK')" class="px-1.5 py-0.5 rounded ${isWK ? 'bg-sky-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400'} text-[10px]">W</button>
+                  <button onclick="Builder.openEditModal('${side}', '${p.uid}')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-200">Edit</button>
+                  <button onclick="Builder.removePlayer('${side}', '${p.uid}')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-900/60 text-[10px] text-rose-400">✕</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const n = t.players.length || 1;
+        const avgOvr = t.players.length ? Math.round(t.players.reduce((s, p) => s + p.ovr, 0) / n) : 0;
+        const avgBat = t.players.length ? Math.round(t.players.reduce((s, p) => s + p.bat, 0) / n) : 0;
+        const avgBowl = t.players.length ? Math.round(t.players.reduce((s, p) => s + p.bowl, 0) / n) : 0;
+        const totalPts = t.players.reduce((s, p) => s + p.points, 0);
+
+        document.getElementById(`team${side}-summary`).innerHTML = `
+          <div><div class="text-[10px] text-slate-500">OVR</div><div class="font-bold text-white">${avgOvr}</div></div>
+          <div><div class="text-[10px] text-slate-500">BAT</div><div class="font-bold text-emerald-400">${avgBat}</div></div>
+          <div><div class="text-[10px] text-slate-500">BOWL</div><div class="font-bold text-sky-400">${avgBowl}</div></div>
+          <div><div class="text-[10px] text-slate-500">POINTS</div><div class="font-bold text-amber-300">${totalPts}</div></div>
+        `;
+        this.updateFairnessMeter();
+        this.saveToStorage();
+      },
+
+      updateFairnessMeter() {
+        const avg = t => t.players.length ? Math.round(t.players.reduce((s, p) => s + p.ovr, 0) / t.players.length) : 0;
+        const a = avg(this.teams.A), b = avg(this.teams.B);
+        const tot = (a + b) || 1;
+        const pctA = Math.round((a / tot) * 100);
+        document.getElementById('fairness-bar-A').style.width = `${a || b ? pctA : 50}%`;
+        document.getElementById('fairness-bar-B').style.width = `${a || b ? (100 - pctA) : 50}%`;
+        document.getElementById('fairness-label-A').textContent = `${this.teams.A.short} ${a}`;
+        document.getElementById('fairness-label-B').textContent = `${this.teams.B.short} ${b}`;
+        const diff = Math.abs(a - b);
+        const badge = document.getElementById('fairness-badge');
+        if (diff <= 3) { badge.textContent = 'Dead Even Match'; badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300'; }
+        else if (diff <= 7) { badge.textContent = `Slight Edge (${a > b ? this.teams.A.short : this.teams.B.short})`; badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300'; }
+        else { badge.textContent = `Underdog Challenge (+${diff} OVR)`; badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300'; }
+      },
+
+      saveToStorage() {
+        try {
+          localStorage.setItem('cricketverse_teams_v2', JSON.stringify({ squadSize: this.squadSize, teams: this.teams }));
+        } catch (e) {}
+      },
+
+      loadFromStorage() {
+        try {
+          const raw = localStorage.getItem('cricketverse_teams_v2');
+          if (!raw) return false;
+          const data = JSON.parse(raw);
+          if (!data || !data.teams || !data.teams.A || !data.teams.B) return false;
+          this.squadSize = data.squadSize || 11;
+          this.teams = data.teams;
+          document.getElementById('cfg-squad-size').value = String(this.squadSize);
+          ['A', 'B'].forEach(s => {
+            document.getElementById(`team${s}-name`).value = this.teams[s].name;
+            document.getElementById(`team${s}-short`).value = this.teams[s].short;
+            document.getElementById(`team${s}-color`).value = this.teams[s].color;
+            const presetEl = document.getElementById(`preset-team-${s}`);
+            if (presetEl && this.teams[s].presetId) presetEl.value = this.teams[s].presetId;
+            document.getElementById(`card-team-${s}`).style.borderTopColor = this.teams[s].color;
+          });
+          return true;
+        } catch (e) { return false; }
+      }
+    };
+
+    window.onload = function () {
+      ThemeMgr.init();
+      Builder.init();
+    };
+  </script>
+</body>
+</html>
