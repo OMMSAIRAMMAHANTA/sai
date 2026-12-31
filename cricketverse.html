@@ -199,13 +199,18 @@
     #stadium-wrapper {
       position: relative;
       width: 100%;
-      height: 340px;
-      border-radius: 1rem;
+      height: clamp(195px, 31vh, 245px);
+      border-radius: 0.85rem;
       overflow: hidden;
       background: #070d1e;
     }
     @media (min-width: 768px) {
-      #stadium-wrapper { height: 380px; }
+      #stadium-wrapper { height: 380px; border-radius: 1rem; }
+    }
+    /* Hide bulky multi-row header on phones during live match so Stadium + Controls fit on 1 screen */
+    @media (max-width: 1023px) {
+      body.in-match header.app-header { display: none; }
+      body.in-match main { padding: 0.45rem 0.5rem 1.25rem; }
     }
     #stadium-canvas {
       display: block;
@@ -618,80 +623,81 @@
     </section>
 
     <!-- ==================== VIEW 3: LIVE 3D STADIUM & MATCH ==================== -->
-    <section id="view-match" class="hidden space-y-4">
+    <section id="view-match" class="hidden space-y-2 sm:space-y-4">
       <!-- BROADCAST SCOREBOARD STRIP -->
-      <div class="card rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div id="hud-bat-badge" class="px-3.5 py-1.5 rounded-lg font-display font-extrabold text-lg text-white keep-white bg-emerald-600 shadow-sm">RCB</div>
-          <div>
-            <div class="flex items-baseline gap-2.5">
-              <span id="hud-score" class="font-score text-3xl sm:text-4xl font-extrabold text-white leading-none">0/0</span>
-              <span id="hud-overs" class="font-score text-base font-bold text-slate-400">(0.0 / 20)</span>
+      <div class="card rounded-xl px-2.5 py-2 sm:p-3.5 flex flex-wrap items-center justify-between gap-1.5 sm:gap-3">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div id="hud-bat-badge" class="px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg font-display font-extrabold text-sm sm:text-lg text-white keep-white bg-emerald-600 shadow-sm shrink-0">RCB</div>
+          <div class="min-w-0">
+            <div class="flex items-baseline gap-1.5 sm:gap-2">
+              <span id="hud-score" class="font-score text-xl sm:text-4xl font-extrabold text-white leading-none">0/0</span>
+              <span id="hud-overs" class="font-score text-xs sm:text-base font-bold text-slate-400">(0.0 / 20)</span>
             </div>
-            <p id="hud-venue-label" class="text-[11px] text-slate-400 font-medium"></p>
+            <p id="hud-venue-label" class="hidden sm:block text-[11px] text-slate-400 font-medium"></p>
+            <p id="hud-mini-crease" class="sm:hidden text-[10px] text-emerald-400 font-semibold truncate max-w-[175px]"></p>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5 text-xs">
-          <div class="bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5">
+        <div class="flex items-center gap-1 sm:gap-2.5 text-[10px] sm:text-xs shrink-0">
+          <div class="bg-slate-900 border border-slate-800 rounded-lg px-1.5 sm:px-3 py-1 sm:py-1.5">
             <span class="text-slate-400 font-semibold">CRR</span>
-            <span id="hud-crr" class="font-mono font-bold text-emerald-400 ml-1">0.00</span>
+            <span id="hud-crr" class="font-mono font-bold text-emerald-400 ml-0.5 sm:ml-1">0.00</span>
           </div>
-          <div id="hud-chase-box" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-1.5">
+          <div id="hud-chase-box" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-lg px-1.5 sm:px-3 py-1 sm:py-1.5">
             <span id="hud-chase-text" class="font-bold text-amber-400"></span>
           </div>
-          <span id="hud-phase-badge" class="px-2.5 py-1 rounded-md bg-sky-500/15 border border-sky-500/25 text-sky-400 font-bold text-[11px] tracking-wide">POWERPLAY</span>
-          <button onclick="UI.toggleScorecardModal()" class="btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold">Scorecard</button>
-          <button onclick="App.switchView('builder')" class="btn px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-900/50 border border-slate-700 text-slate-300 font-semibold">Exit</button>
+          <span id="hud-phase-badge" class="hidden sm:inline-block px-2.5 py-1 rounded-md bg-sky-500/15 border border-sky-500/25 text-sky-400 font-bold text-[11px] tracking-wide">POWERPLAY</span>
+          <button onclick="AudioFX.toggle()" class="lg:hidden btn px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-semibold" title="Toggle Sound">🔊</button>
+          <button onclick="UI.toggleScorecardModal()" class="btn px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold">Card</button>
+          <button onclick="App.switchView('builder')" class="btn px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-slate-900 hover:bg-rose-900/50 border border-slate-700 text-slate-300 font-semibold">Exit</button>
         </div>
       </div>
 
-      <!-- MAIN MATCH GRID -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- LEFT 8 COLS: 3D STADIUM + CREASE + COMMENTARY -->
-        <div class="lg:col-span-8 space-y-4">
-          <!-- 3D STADIUM VIEWPORT -->
+      <!-- MAIN MATCH GRID (Mobile: Stadium -> Ultra-Compact Controls -> Stats; Desktop: 8/4 Split) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 sm:gap-4 items-start">
+        <!-- 1. 3D STADIUM VIEWPORT (Always Top) -->
+        <div class="lg:col-span-8 lg:col-start-1 lg:row-start-1">
           <div id="stadium-wrapper" class="border border-slate-700/80 shadow-lg">
             <canvas id="stadium-canvas"></canvas>
 
             <!-- CAMERA SWITCHER -->
-            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10">
-              <button onclick="Stadium3D.setCamera('broadcast')" class="btn px-2.5 py-1 rounded-md bg-slate-950/80 hover:bg-slate-900 border border-slate-700 text-[10px] font-bold text-white uppercase tracking-wider">Broadcast</button>
-              <button onclick="Stadium3D.setCamera('action')" class="btn px-2.5 py-1 rounded-md bg-slate-950/80 hover:bg-slate-900 border border-slate-700 text-[10px] font-bold text-amber-300 uppercase tracking-wider">Action Cam</button>
-              <button onclick="Stadium3D.setCamera('bowler')" class="btn px-2.5 py-1 rounded-md bg-slate-950/80 hover:bg-slate-900 border border-slate-700 text-[10px] font-bold text-white uppercase tracking-wider">Bowler</button>
-              <button onclick="Stadium3D.setCamera('batter')" class="btn px-2.5 py-1 rounded-md bg-slate-950/80 hover:bg-slate-900 border border-slate-700 text-[10px] font-bold text-white uppercase tracking-wider">Batter</button>
-              <button onclick="Stadium3D.setCamera('overhead')" class="btn px-2.5 py-1 rounded-md bg-slate-950/80 hover:bg-slate-900 border border-slate-700 text-[10px] font-bold text-white uppercase tracking-wider">Overhead</button>
+            <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1 z-10">
+              <button onclick="Stadium3D.setCamera('broadcast')" class="btn px-2 py-1 rounded-md bg-slate-950/80 hover:bg-slate-900 border border-slate-700 text-[9px] sm:text-[10px] font-bold text-white uppercase tracking-wider">Broadcast</button>
+              <button onclick="Stadium3D.setCamera('action')" class="btn px-2 py-1 rounded-md bg-slate-950/80 hover:bg-slate-900 border border-slate-700 text-[9px] sm:text-[10px] font-bold text-amber-300 uppercase tracking-wider">Action</button>
+              <button onclick="Stadium3D.setCamera('bowler')" class="btn px-2 py-1 rounded-md bg-slate-950/80 hover:bg-slate-900 border border-slate-700 text-[9px] sm:text-[10px] font-bold text-white uppercase tracking-wider">Bowler</button>
+              <button onclick="Stadium3D.setCamera('batter')" class="btn px-2 py-1 rounded-md bg-slate-950/80 hover:bg-slate-900 border border-slate-700 text-[9px] sm:text-[10px] font-bold text-white uppercase tracking-wider">Batter</button>
+              <button onclick="Stadium3D.setCamera('overhead')" class="hidden sm:inline-block btn px-2 py-1 rounded-md bg-slate-950/80 hover:bg-slate-900 border border-slate-700 text-[10px] font-bold text-white uppercase tracking-wider">Overhead</button>
             </div>
 
             <!-- BALL SPEED / SHOT TAG -->
-            <div id="hud-ball-speed" class="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-slate-950/80 border border-slate-700 font-mono text-[10px] font-bold text-emerald-400 z-10">
+            <div id="hud-ball-speed" class="absolute top-2.5 right-2.5 px-2 py-1 rounded-md bg-slate-950/80 border border-slate-700 font-mono text-[9px] sm:text-[10px] font-bold text-emerald-400 z-10">
               Drag to orbit 3D
             </div>
 
             <!-- CROWD HYPE & SHOT DISTANCE PILL -->
-            <div id="hud-hype-bar" class="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-slate-950/80 border border-slate-700 text-[10px] font-bold text-amber-300 z-10 flex items-center gap-2">
-              <span class="uppercase tracking-wider text-slate-300">Crowd Hype</span>
-              <div class="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="hud-hype-bar" class="absolute bottom-2.5 left-2.5 px-2 py-1 rounded-md bg-slate-950/80 border border-slate-700 text-[9px] sm:text-[10px] font-bold text-amber-300 z-10 flex items-center gap-1.5 sm:gap-2">
+              <span class="uppercase tracking-wider text-slate-300">Hype</span>
+              <div class="w-12 sm:w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden">
                 <div id="hud-hype-fill" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-300" style="width: 35%"></div>
               </div>
               <span id="hud-shot-dist" class="font-mono text-emerald-300"></span>
             </div>
 
             <!-- INTERACTIVE TOUCH / SWIPE TIMING & BOWLING ACCURACY OVERLAY -->
-            <div id="skill-overlay" class="hidden absolute inset-x-3 bottom-12 sm:bottom-11 z-20 bg-slate-950/92 backdrop-blur-md border border-emerald-400/60 rounded-xl p-3 shadow-2xl select-none">
-              <div class="flex items-center justify-between text-[11px] font-bold mb-1.5">
+            <div id="skill-overlay" class="hidden absolute inset-x-2.5 bottom-9 sm:bottom-11 z-20 bg-slate-950/92 backdrop-blur-md border border-emerald-400/60 rounded-xl p-2.5 sm:p-3 shadow-2xl select-none">
+              <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-bold mb-1">
                 <span id="skill-title" class="text-emerald-300 uppercase tracking-wider">SWIPE STADIUM OR TAP TO HIT!</span>
-                <span id="skill-sub" class="font-mono text-amber-300 text-[10px]">Green = PERFECT SIX/FOUR</span>
+                <span id="skill-sub" class="font-mono text-amber-300 text-[9px] sm:text-[10px]">Green = PERFECT SIX/FOUR</span>
               </div>
               <!-- OSCILLATING TIMING BAR -->
-              <div class="relative h-6 rounded-lg overflow-hidden bg-rose-900/90 border border-slate-600">
+              <div class="relative h-5 sm:h-6 rounded-lg overflow-hidden bg-rose-900/90 border border-slate-600">
                 <div id="skill-zone-yellow" class="absolute top-0 bottom-0 bg-amber-500/85" style="left: 25%; width: 50%;"></div>
                 <div id="skill-zone-green" class="absolute top-0 bottom-0 bg-emerald-500 shadow-[0_0_12px_#10b981]" style="left: 40%; width: 20%;"></div>
                 <div id="skill-cursor" class="absolute top-0 bottom-0 w-2 -ml-1 bg-white shadow-[0_0_10px_#ffffff] rounded-full" style="left: 50%;"></div>
               </div>
-              <div class="mt-2 flex items-center justify-between gap-2">
-                <span id="skill-hint" class="text-[10px] text-slate-300">Swipe Left/Up/Right on pitch for shot direction or press Space</span>
-                <button id="skill-action-btn" onclick="SkillPlay.lockTiming()" class="btn px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider shrink-0">
+              <div class="mt-1.5 flex items-center justify-between gap-2">
+                <span id="skill-hint" class="text-[9px] sm:text-[10px] text-slate-300">Swipe Left/Up/Right on pitch or tap button</span>
+                <button id="skill-action-btn" onclick="SkillPlay.lockTiming()" class="btn px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] sm:text-xs uppercase tracking-wider shrink-0">
                   SWING NOW!
                 </button>
               </div>
@@ -699,35 +705,114 @@
 
             <!-- 1-SECOND REFLEX CATCH MINI-GAME POPUP -->
             <div id="catch-popup" class="hidden absolute inset-0 z-30 bg-slate-950/55 backdrop-blur-[2px] flex flex-col items-center justify-center p-4">
-              <button onclick="MatchCtrl.handleCatch(true)" class="catch-pulse btn px-7 py-4 rounded-2xl bg-amber-500 hover:bg-amber-400 border-2 border-white text-slate-950 font-display text-3xl tracking-wider shadow-2xl">
+              <button onclick="MatchCtrl.handleCatch(true)" class="catch-pulse btn px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 border-2 border-white text-slate-950 font-display text-2xl sm:text-3xl tracking-wider shadow-2xl">
                 ⚡ TAP TO CATCH!
               </button>
-              <div class="w-48 h-2 bg-slate-800 rounded-full overflow-hidden mt-3 border border-slate-600">
+              <div class="w-44 h-2 bg-slate-800 rounded-full overflow-hidden mt-2.5 border border-slate-600">
                 <div id="catch-timer-bar" class="h-full bg-amber-400 transition-none" style="width: 100%"></div>
               </div>
-              <p id="catch-msg" class="text-xs font-bold text-white mt-1.5 drop-shadow">Ball in the air! Tap before it drops!</p>
+              <p id="catch-msg" class="text-[11px] font-bold text-white mt-1.5 drop-shadow">Ball in the air! Tap before it drops!</p>
             </div>
 
             <!-- BIG EVENT OVERLAY -->
             <div id="event-banner" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-20">
-              <div id="event-banner-inner" class="event-pop px-8 py-3.5 rounded-xl font-display text-4xl sm:text-5xl font-extrabold tracking-wider text-white keep-white shadow-2xl border-2"></div>
+              <div id="event-banner-inner" class="event-pop px-7 py-3 rounded-xl font-display text-3xl sm:text-5xl font-extrabold tracking-wider text-white keep-white shadow-2xl border-2"></div>
             </div>
 
             <!-- DRS PROMPT BAR -->
-            <div id="drs-bar" class="hidden absolute bottom-3 left-3 right-3 z-20 bg-slate-950/95 border border-amber-400/60 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs">
-                <span class="font-extrabold text-amber-400 uppercase tracking-wider">DRS Review Available</span>
-                <p id="drs-msg" class="text-slate-200 mt-0.5"></p>
+            <div id="drs-bar" class="hidden absolute bottom-2.5 left-2.5 right-2.5 z-20 bg-slate-950/95 border border-amber-400/60 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-[11px] sm:text-xs text-white keep-white font-semibold">
+                <span id="drs-msg">Umpire raises the finger! Take DRS review?</span>
               </div>
-              <div class="flex gap-2">
-                <button onclick="MatchCtrl.handleDRS(true)" class="btn px-3.5 py-1.5 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">Take Review</button>
-                <button onclick="MatchCtrl.handleDRS(false)" class="btn px-3.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs">Accept Decision</button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="MatchCtrl.handleDRS(true)" class="btn px-3 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] uppercase tracking-wider">Review (DRS)</button>
+                <button onclick="MatchCtrl.handleDRS(false)" class="btn px-3 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-white keep-white font-bold text-[11px] uppercase tracking-wider">Accept</button>
               </div>
             </div>
           </div>
+        </div>
 
+        <!-- 2. TACTICAL CONTROL DECK (Zero-Scroll Compact on Phone; Sticky Right on Desktop) -->
+        <div class="lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-20">
+          <div class="card rounded-xl p-2.5 sm:p-4 space-y-2 sm:space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+              <h3 class="font-display text-sm sm:text-lg font-bold text-white leading-none">Tactical Controls</h3>
+              <div class="flex items-center gap-1.5">
+                <span id="pitch-aim-label" class="lg:hidden font-mono text-[10px] font-bold text-sky-400">Good · Stumps</span>
+                <span id="control-role-badge" class="text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">BATTING</span>
+              </div>
+            </div>
+
+            <!-- BATTING CONTROLS -->
+            <div id="controls-batting" class="space-y-1 sm:space-y-2">
+              <div class="hidden sm:block text-[11px] font-bold uppercase tracking-wider text-slate-400">Batting Intent</div>
+              <div id="intent-btn-grid" class="grid grid-cols-3 lg:grid-cols-2 gap-1 sm:gap-2"></div>
+            </div>
+
+            <!-- BOWLING CONTROLS (Side-by-Side Aim Pad + Plan on Phone to prevent scrolling) -->
+            <div id="controls-bowling" class="hidden">
+              <div class="grid grid-cols-12 lg:grid-cols-1 gap-2 sm:gap-3 items-stretch">
+                <!-- INTERACTIVE TOUCH PITCH AIM PAD -->
+                <div class="col-span-5 lg:col-span-1 flex flex-col">
+                  <div class="hidden lg:flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                    <span>Touch Pitch to Aim</span>
+                    <span class="font-mono text-sky-400">Drag / Tap</span>
+                  </div>
+                  <div id="pitch-aim-pad" class="relative flex-1 min-h-[92px] lg:h-28 w-full rounded-xl border-2 border-slate-700 overflow-hidden cursor-crosshair select-none">
+                    <div class="absolute inset-x-0 top-1 flex justify-center pointer-events-none">
+                      <span class="text-[8px] font-bold uppercase tracking-wider bg-slate-950/70 text-amber-300 px-1.5 py-0.5 rounded">Yorker</span>
+                    </div>
+                    <div class="absolute inset-x-0 bottom-1 flex justify-center pointer-events-none">
+                      <span class="text-[8px] font-bold uppercase tracking-wider bg-slate-950/60 text-slate-200 px-1.5 py-0.5 rounded">Bouncer</span>
+                    </div>
+                    <div class="absolute left-1/2 top-0 bottom-0 w-px bg-white/30 pointer-events-none"></div>
+                    <div id="pitch-aim-dot" class="absolute w-4 h-4 -ml-2 -mt-2 rounded-full border-2 border-white bg-sky-500/90 shadow-[0_0_10px_#38bdf8] pointer-events-none" style="left: 50%; top: 52%;"></div>
+                  </div>
+                </div>
+
+                <!-- DELIVERY PLAN & FIELD PRESET -->
+                <div class="col-span-7 lg:col-span-1 flex flex-col justify-between gap-1.5 sm:gap-2.5">
+                  <div>
+                    <div class="hidden lg:block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Delivery Plan</div>
+                    <div id="delivery-btn-grid" class="grid grid-cols-2 gap-1 sm:gap-1.5"></div>
+                  </div>
+                  <div>
+                    <div class="hidden lg:block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Field Placement</div>
+                    <div id="field-btn-grid" class="grid grid-cols-3 gap-1 sm:gap-1.5"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ACTION BUTTONS (Single Compact Row on Phone) -->
+            <div class="space-y-1.5 pt-1.5 border-t border-slate-800">
+              <div class="flex lg:flex-col gap-1.5 sm:gap-2">
+                <button id="btn-bowl-ball" onclick="MatchCtrl.playBall()" class="btn flex-1 py-2.5 sm:py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white keep-white font-display font-bold text-sm sm:text-base tracking-wider shadow-sm">
+                  Play Next Ball (Touch Skill)
+                </button>
+                <div class="flex lg:grid lg:grid-cols-2 gap-1 sm:gap-2 shrink-0">
+                  <button onclick="MatchCtrl.simOver()" class="btn px-2.5 lg:px-0 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold text-[11px] sm:text-xs whitespace-nowrap">Sim Ov</button>
+                  <button onclick="MatchCtrl.simInnings()" class="btn px-2.5 lg:px-0 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 font-semibold text-[11px] sm:text-xs whitespace-nowrap">Sim Inn</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <label class="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-emerald-400 font-semibold cursor-pointer select-none">
+                  <input id="cfg-touch-skill" type="checkbox" checked onchange="MatchCtrl.updatePlayBtnLabel()" class="rounded accent-emerald-600" />
+                  <span>Touch Skill Mode</span>
+                </label>
+                <label class="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-400 cursor-pointer select-none">
+                  <input id="cfg-auto-tactics" type="checkbox" checked class="rounded accent-emerald-600" />
+                  <span>Auto-Sim Tactics</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. CREASE TRACKER, COMMENTARY & WORM GRAPH (Below Controls on Phone; Left Col on Desktop) -->
+        <div class="lg:col-span-8 lg:col-start-1 lg:row-start-2 space-y-3 sm:space-y-4">
           <!-- CREASE & OVER TRACKER -->
-          <div class="card rounded-xl p-3.5 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="card rounded-xl p-3 sm:p-3.5 grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-3 text-xs">
             <div class="bg-slate-900 rounded-lg p-2.5 border border-slate-800">
               <div class="text-[10px] uppercase text-slate-400 font-bold tracking-wider mb-1">Batters at Crease</div>
               <div id="hud-striker" class="font-bold text-emerald-400"></div>
@@ -745,80 +830,16 @@
           </div>
 
           <!-- COMMENTARY & WORM GRAPH -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="card rounded-xl p-3.5 flex flex-col h-60">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+            <div class="card rounded-xl p-3.5 flex flex-col h-56 sm:h-60">
               <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Ball-by-Ball Commentary</div>
               <div id="commentary-feed" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs"></div>
             </div>
-            <div class="card rounded-xl p-3.5 flex flex-col h-60">
+            <div class="card rounded-xl p-3.5 flex flex-col h-56 sm:h-60">
               <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Run Progression (Worm)</div>
               <div class="flex-1 relative min-h-0">
                 <canvas id="worm-chart"></canvas>
               </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- RIGHT 4 COLS: CAPTAINCY CONTROLS -->
-        <div class="lg:col-span-4 space-y-4">
-          <div class="card rounded-xl p-4 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-              <h3 class="font-display text-lg font-bold text-white">Tactical Control Deck</h3>
-              <span id="control-role-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">BATTING</span>
-            </div>
-
-            <!-- BATTING CONTROLS -->
-            <div id="controls-batting" class="space-y-2">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Batting Intent</div>
-              <div id="intent-btn-grid" class="grid grid-cols-2 gap-2"></div>
-            </div>
-
-            <!-- BOWLING CONTROLS -->
-            <div id="controls-bowling" class="hidden space-y-3">
-              <!-- INTERACTIVE TOUCH PITCH AIM PAD -->
-              <div>
-                <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                  <span>Touch Pitch to Aim</span>
-                  <span id="pitch-aim-label" class="font-mono text-sky-400">Good · Stumps</span>
-                </div>
-                <div id="pitch-aim-pad" class="relative h-28 w-full rounded-xl border-2 border-slate-700 overflow-hidden cursor-crosshair select-none">
-                  <div class="absolute inset-x-0 top-1 flex justify-center pointer-events-none">
-                    <span class="text-[9px] font-bold uppercase tracking-widest bg-slate-950/65 text-amber-300 px-2 py-0.5 rounded">Batter Stumps (Yorker)</span>
-                  </div>
-                  <div class="absolute inset-x-0 bottom-1 flex justify-center pointer-events-none">
-                    <span class="text-[9px] font-bold uppercase tracking-widest bg-slate-950/55 text-slate-200 px-2 py-0.5 rounded">Short / Bouncer</span>
-                  </div>
-                  <div class="absolute left-1/2 top-0 bottom-0 w-px bg-white/30 pointer-events-none"></div>
-                  <div id="pitch-aim-dot" class="absolute w-5 h-5 -ml-2.5 -mt-2.5 rounded-full border-2 border-white bg-sky-500/80 shadow-[0_0_12px_#38bdf8] pointer-events-none" style="left: 50%; top: 52%;"></div>
-                </div>
-              </div>
-              <div>
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Delivery Plan</div>
-                <div id="delivery-btn-grid" class="grid grid-cols-2 gap-2"></div>
-              </div>
-              <div>
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Field Placement</div>
-                <div id="field-btn-grid" class="grid grid-cols-3 gap-1.5"></div>
-              </div>
-            </div>
-
-            <!-- ACTION BUTTONS -->
-            <div class="space-y-2.5 pt-2.5 border-t border-slate-800">
-              <button id="btn-bowl-ball" onclick="MatchCtrl.playBall()" class="btn w-full py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white keep-white font-display font-bold text-base tracking-wider shadow-sm">
-                Play Next Ball (Touch Skill)
-              </button>
-              <div class="grid grid-cols-2 gap-2">
-                <button onclick="MatchCtrl.simOver()" class="btn py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs">Sim Over</button>
-                <button onclick="MatchCtrl.simInnings()" class="btn py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 font-semibold text-xs">Sim Innings</button>
-              </div>
-              <label class="flex items-center gap-2 text-[11px] text-emerald-400 font-semibold cursor-pointer select-none pt-1">
-                <input id="cfg-touch-skill" type="checkbox" checked onchange="MatchCtrl.updatePlayBtnLabel()" class="rounded accent-emerald-600" />
-                <span>Interactive Touch Skill Mode (Swipe Bat · Aim Bowl · Catch)</span>
-              </label>
-              <label class="flex items-center gap-2 text-[11px] text-slate-400 cursor-pointer select-none">
-                <input id="cfg-auto-tactics" type="checkbox" checked class="rounded accent-emerald-600" />
-                <span>Use Smart Auto-Tactics during Sim Over / Innings</span>
-              </label>
             </div>
           </div>
         </div>
@@ -2933,7 +2954,6 @@
               const diff = inn1.score - inn2.score;
               this.result = { winner: inn1.batTeam, margin: `Won by ${diff} run${diff > 1 ? 's' : ''}${this.isSuperOver ? ' (Super Over)' : ''}` };
             } else {
-              // Tied -> Trigger Super Over!
               this.isSuperOver = true;
               this.inningsNum = 1;
               this.curr = this.createInnings(inn2.batTeam, inn1.batTeam, 6, null);
@@ -3257,6 +3277,7 @@
       },
 
       switchView(name) {
+        document.body.classList.toggle('in-match', name === 'match');
         ['auction', 'builder', 'setup', 'match', 'postmatch'].forEach(v => {
           document.getElementById(`view-${v}`).classList.toggle('hidden', v !== name);
           const nav = document.getElementById(`nav-${v}`);
@@ -3266,6 +3287,7 @@
               : 'btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-white uppercase tracking-wider text-[11px]';
           }
         });
+        if (name === 'match') setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       },
 
@@ -3393,21 +3415,21 @@
 
       renderTacticalButtons() {
         document.getElementById('intent-btn-grid').innerHTML = BATTING_INTENTS.map(i => `
-          <button onclick="MatchCtrl.setIntent('${i.id}')" id="btn-intent-${i.id}" class="btn p-2 rounded-xl border text-left text-xs ${this.selectedIntent === i.id ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-bold' : 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'}">
-            <div class="font-bold">${i.label}</div>
-            <div class="text-[10px] opacity-80">${i.sub}</div>
+          <button onclick="MatchCtrl.setIntent('${i.id}')" id="btn-intent-${i.id}" class="btn px-1.5 py-1.5 sm:p-2 rounded-lg sm:rounded-xl border text-center lg:text-left text-[10px] sm:text-xs ${this.selectedIntent === i.id ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-bold' : 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'}">
+            <div class="font-bold truncate">${i.label}</div>
+            <div class="hidden lg:block text-[10px] opacity-80">${i.sub}</div>
           </button>
         `).join('');
 
         document.getElementById('delivery-btn-grid').innerHTML = DELIVERY_TYPES.map(d => `
-          <button onclick="MatchCtrl.setDelivery('${d.id}')" id="btn-del-${d.id}" class="btn p-2 rounded-xl border text-left text-xs ${this.selectedDelivery === d.id ? 'bg-sky-500 text-slate-950 border-sky-400 font-bold' : 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'}">
-            <div class="font-bold">${d.label}</div>
-            <div class="text-[10px] opacity-80">${d.sub}</div>
+          <button onclick="MatchCtrl.setDelivery('${d.id}')" id="btn-del-${d.id}" class="btn px-1.5 py-1 sm:p-2 rounded-lg sm:rounded-xl border text-center lg:text-left text-[10px] sm:text-xs ${this.selectedDelivery === d.id ? 'bg-sky-500 text-slate-950 border-sky-400 font-bold' : 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'}">
+            <div class="font-bold truncate">${d.label}</div>
+            <div class="hidden lg:block text-[10px] opacity-80">${d.sub}</div>
           </button>
         `).join('');
 
         document.getElementById('field-btn-grid').innerHTML = FIELD_PRESETS.map(f => `
-          <button onclick="MatchCtrl.setField('${f.id}')" id="btn-fld-${f.id}" class="btn py-2 px-1.5 rounded-xl border text-center text-[11px] font-bold ${this.selectedField === f.id ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'}">
+          <button onclick="MatchCtrl.setField('${f.id}')" id="btn-fld-${f.id}" class="btn py-1 sm:py-2 px-1 rounded-lg sm:rounded-xl border text-center text-[9px] sm:text-[11px] font-bold truncate ${this.selectedField === f.id ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'}">
             ${f.label}
           </button>
         `).join('');
@@ -3686,38 +3708,86 @@
         document.getElementById('hud-nonstriker').textContent = ns ? `  ${ns.player.name} — ${ns.runs} (${ns.balls})` : '-';
         document.getElementById('hud-bowler').textContent = bw ? `${bw.player.name} — ${bw.wickets}/${bw.runs} (${eng.formatOvers(bw.balls)})` : '-';
         document.getElementById('hud-partnership').textContent = `Partnership: ${c.partnershipRuns} (${c.partnershipBalls}b)`;
+        const miniCrease = document.getElementById('hud-mini-crease');
+        if (miniCrease && s && bw) {
+          miniCrease.textContent = `*${s.player.name.split(' ').pop()} ${s.runs}(${s.balls}) • ${bw.player.name.split(' ').pop()} ${bw.wickets}/${bw.runs}`;
+        }
 
-        document.getElementById('this-over-pills').innerHTML = c.thisOver.map(x => {
-          const cls = x === 'W' ? 'bg-rose-600 text-white' : (x === '6' || x === '4') ? 'bg-emerald-500 text-slate-950 font-extrabold' : 'bg-slate-800 text-slate-200';
-          return `<span class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${cls}">${x}</span>`;
-        }).join('');
+        const pillsEl = document.getElementById('this-over-pills');
+        if (pillsEl) {
+          pillsEl.innerHTML = c.thisOver.length
+            ? c.thisOver.map(b => {
+                const cls = b === 'W' ? 'bg-rose-600 text-white keep-white'
+                  : b === '6' ? 'bg-emerald-600 text-white keep-white'
+                  : b === '4' ? 'bg-sky-600 text-white keep-white'
+                  : (b === 'Wd' || b === 'Nb') ? 'bg-amber-500 text-slate-950'
+                  : 'bg-slate-800 text-slate-200';
+                return `<span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold ${cls}">${b}</span>`;
+              }).join('')
+            : '<span class="text-slate-500 text-[11px]">New over</span>';
+        }
 
-        const isUserBat = eng.isHumanBatting();
-        const isUserBowl = eng.isHumanBowling();
-        document.getElementById('controls-batting').classList.toggle('hidden', !isUserBat);
-        document.getElementById('controls-bowling').classList.toggle('hidden', !isUserBowl);
-        Stadium3D.setAimMarker(SkillPlay.aimX, SkillPlay.aimY, isUserBowl);
+        const humanBat = eng.isHumanBatting();
+        const humanBowl = eng.isHumanBowling();
+        const batPanel = document.getElementById('controls-batting');
+        const bowlPanel = document.getElementById('controls-bowling');
+        const roleBadge = document.getElementById('control-role-badge');
+
+        if (eng.matchMode === 'two_player') {
+          batPanel.classList.remove('hidden');
+          bowlPanel.classList.remove('hidden');
+          roleBadge.textContent = `${c.batTeam.short} BAT · ${c.bowlTeam.short} BOWL`;
+          roleBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 border border-amber-500/25';
+        } else if (humanBat) {
+          batPanel.classList.remove('hidden');
+          bowlPanel.classList.add('hidden');
+          roleBadge.textContent = 'BATTING';
+          roleBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/25';
+        } else if (humanBowl) {
+          batPanel.classList.add('hidden');
+          bowlPanel.classList.remove('hidden');
+          roleBadge.textContent = 'BOWLING';
+          roleBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-400 border border-sky-500/25';
+        } else {
+          batPanel.classList.add('hidden');
+          bowlPanel.classList.add('hidden');
+          roleBadge.textContent = 'AI SPECTATOR';
+          roleBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700';
+        }
+
+        Stadium3D.setAimMarker(SkillPlay.aimX, SkillPlay.aimY, humanBowl);
         this.updatePlayBtnLabel();
-        document.getElementById('control-role-badge').textContent = (isUserBat && isUserBowl) ? '2P CONTROL' : isUserBat ? 'BATTING' : isUserBowl ? 'BOWLING' : 'AI VS AI';
-        document.getElementById('control-role-badge').className = isUserBat
-          ? 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300'
-          : 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300';
       },
 
       initWormChart() {
-        if (typeof Chart === 'undefined') return;
-        const ctx = document.getElementById('worm-chart').getContext('2d');
-        if (this.wormChart) this.wormChart.destroy();
-        this.wormChart = new Chart(ctx, {
+        const canvas = document.getElementById('worm-chart');
+        if (!canvas || typeof Chart === 'undefined') return;
+        if (this.wormChart) {
+          this.wormChart.destroy();
+          this.wormChart = null;
+        }
+        this.wormChart = new Chart(canvas.getContext('2d'), {
           type: 'line',
-          data: { labels: ['0'], datasets: [] },
+          data: { labels: ['Ov 0'], datasets: [] },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 } } } },
+            animation: false,
+            plugins: {
+              legend: {
+                labels: { color: '#94a3b8', font: { size: 11, weight: 'bold' } }
+              }
+            },
             scales: {
-              x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: '#1e293b' } },
-              y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: '#1e293b' } }
+              x: {
+                ticks: { color: '#94a3b8', font: { size: 10 } },
+                grid: { color: 'rgba(148, 163, 184, 0.12)' }
+              },
+              y: {
+                beginAtZero: true,
+                ticks: { color: '#94a3b8', font: { size: 10 } },
+                grid: { color: 'rgba(148, 163, 184, 0.12)' }
+              }
             }
           }
         });
